@@ -30,7 +30,7 @@ only when the user opens them).
 | 2.4.5 self-updating, other install routes | Fixed: `APP_STORE=true` removes the GitHub updater. |
 | 2.5.2 downloading code | OK. The web shell runs commands on the user's server, nothing runs on the phone. |
 | 3.1 payments | OK. Free, no in-app purchases, no ads. |
-| 4.1 / 5.2 copycats, trademarks | **Decision needed.** "TrueNAS" is iXsystems' trademark and the home screen name today is "TrueNAS Mobile", which can read as the official app. Use "NAS Companion for TrueNAS" as the store name (as on Play), say "unofficial" in the description, and consider "NAS Companion" as the home screen name (`CFBundleDisplayName`, two Info.plist files). The icon has no TrueNAS logo. |
+| 4.1 / 5.2 copycats, trademarks | Done. "TrueNAS" is iXsystems' trademark and the home screen name today is "TrueNAS Mobile", which can read as the official app. The store name is "NAS Companion for TrueNAS" (as on Play) and the home screen name (`CFBundleDisplayName`, both Info.plist files) is now "NAS Companion"; the description says the app is independent. The icon has no TrueNAS logo. |
 | 4.2 minimum functionality | OK, a full admin tool. |
 | 4.8 login services | OK. No third-party sign-in. |
 | 5.1.1 privacy policy, data collection | OK. Policy at `PRIVACY.md` and in Settings > About. Nothing is collected by the developer. |

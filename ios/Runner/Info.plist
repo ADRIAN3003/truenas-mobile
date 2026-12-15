@@ -9,7 +9,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>TrueNAS Mobile</string>
+	<string>NAS Companion</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -76,7 +76,7 @@
 		<true/>
 	</dict>
 	<key>NSFaceIDUsageDescription</key>
-	<string>TrueNAS Mobile uses Face ID to unlock the app when you turn on the app lock.</string>
+	<string>NAS Companion uses Face ID to unlock the app when you turn on the app lock.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSSupportsLiveActivities</key>
@@ -84,7 +84,7 @@
 	<key>NSSupportsLiveActivitiesFrequentUpdates</key>
 	<true/>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>TrueNAS Mobile connects to TrueNAS servers on your local network.</string>
+	<string>NAS Companion connects to TrueNAS servers on your local network.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>fetch</string>

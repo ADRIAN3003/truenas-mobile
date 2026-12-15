@@ -190,7 +190,9 @@ void main() {
           actions: [dialogAction(context, label: 'OK', onPressed: () {})],
         ),
       );
-      final card = tester.widget<lg.GlassCard>(find.byType(lg.GlassCard));
+      final card = tester.widget<lg.GlassContainer>(
+        find.byType(lg.GlassContainer),
+      );
       expect(
         (card.shape as lg.LiquidRoundedSuperellipse).borderRadius,
         greaterThanOrEqualTo(30),
@@ -200,7 +202,7 @@ void main() {
                   .widget<DecoratedBox>(
                     find
                         .descendant(
-                          of: find.byType(lg.GlassCard),
+                          of: find.byType(lg.GlassContainer),
                           matching: find.byType(DecoratedBox),
                         )
                         .first,

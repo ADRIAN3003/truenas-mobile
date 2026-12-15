@@ -241,7 +241,7 @@ class _GlassPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fill = AppPalette.of(context).card.withValues(alpha: 0.86);
-    return lg.GlassCard(
+    return lg.GlassContainer.card(
       useOwnLayer: true,
       shape: lg.LiquidRoundedSuperellipse(borderRadius: radius),
       padding: EdgeInsets.zero,

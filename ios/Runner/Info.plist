@@ -77,6 +77,8 @@
 	</dict>
 	<key>NSFaceIDUsageDescription</key>
 	<string>TrueNAS Mobile uses Face ID to unlock the app when you turn on the app lock.</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>NSSupportsLiveActivitiesFrequentUpdates</key>

@@ -3,6 +3,8 @@
 
   header-5244x2950.png   16:9
   header-3840x1646.png   wider
+  header-3840x2560.png   3:2, for the Search Results slot (also 1920x1280;
+                         5244x2950 serves both slots)
 
 The key content (icon, name, two phones) sits in a centred box so it stays in
 view however the store crops the header. The phones are the plain screenshots
@@ -22,7 +24,10 @@ ROOT = Path(__file__).resolve().parent.parent
 SHOTS = ROOT / "docs" / "app-store" / "iphone-6.3"
 ICON = ROOT / "ios/Runner/Assets.xcassets/AppIcon.appiconset/AppIcon.png"
 OUT = ROOT / "docs" / "app-store" / "header"
-SIZES = [(5244, 2950), (3840, 1646)]
+# Header: 5244x2950 and 3840x1646. Search results: 5244x2950, 3840x2560 and
+# 1920x1280 (the 3:2 one is what a search result card shows, so it is made
+# a little bolder).
+SIZES = [(5244, 2950), (3840, 1646), (3840, 2560), (1920, 1280)]
 
 
 def font(weight: str, size: int) -> ImageFont.FreeTypeFont:
@@ -76,7 +81,7 @@ def phone(canvas, name, x, y, height):
 def make(size) -> Image.Image:
     w, h = size
     canvas = gradient(size, (26, 167, 236), (0, 85, 150)).convert("RGBA")
-    box_h = round(min(h * 0.78, w * 0.8 / 2.25))
+    box_h = round(min(h * 0.78, w * (0.88 if w / h < 1.6 else 0.8) / 2.25))
     top = (h - box_h) // 2
     ph = box_h  # the front phone is as tall as the box
     pw = round(ph * 1206 / 2436)

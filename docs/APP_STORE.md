@@ -41,7 +41,7 @@ only when the user opens them).
 | App Transport Security | `NSAllowsArbitraryLoads` is on, because users connect to a NAS by IP address or name over plain `http` or with a self-signed certificate. App Review asks for a reason: use the text below. |
 | Background modes | Only `fetch` (the 15-minute alert check). No location, audio or VoIP. |
 | Live Activities, widgets, Siri | OK, optional features, no push server. |
-| Screenshots | Made: `docs/app-store/iphone` (1320x2868, 7 images) and `docs/app-store/ipad` (2752x2064 landscape, 7 images), regenerated with `SCREENSHOTS=1 flutter test test/screenshots --update-goldens --plain-name "app store"`. They show the made-up demo server, not real data. The test renderer cannot draw the iOS glass, so the tab bar is a frosted look-alike; swap in Simulator shots if you want the real glass. |
+| Screenshots | Made: `docs/app-store/iphone-6.3` (1206x2622, what the "medium display" slot takes), `docs/app-store/iphone` (1320x2868, 6.9" slot, 7 images each) and `docs/app-store/ipad` (2752x2064 landscape, 7 images), regenerated with `SCREENSHOTS=1 flutter test test/screenshots --update-goldens --plain-name "app store"`. They show the made-up demo server, not real data. The test renderer cannot draw the iOS glass, so the tab bar is a frosted look-alike; swap in Simulator shots if you want the real glass. |
 | Age rating | 4+ (no objectionable content). |
 
 ## One-time Apple setup

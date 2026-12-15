@@ -261,10 +261,10 @@ void main() {
     await close(tester);
   });
 
-  // App Store screenshots, iOS look: iPhone 6.9" (1320 x 2868) and iPad 13"
-  // (2752 x 2064, landscape), the sizes App Store Connect asks for. Written to
-  // docs/app-store/. The test renderer draws the glass chrome as a frosted
-  // fallback, not the refraction a phone shows.
+  // App Store screenshots, iOS look: iPhone 6.3" (1206 x 2622), iPhone 6.9"
+  // (1320 x 2868) and iPad 13" (2752 x 2064, landscape), the sizes App Store
+  // Connect asks for. Written to docs/app-store/. The test renderer draws the
+  // glass chrome as a frosted fallback, not the refraction a phone shows.
   for (final device in _appStoreDevices) {
     testWidgets('app store ${device.name}', skip: _skip, (tester) async {
       final dir = 'app-store/${device.name}';
@@ -364,6 +364,12 @@ class _Device {
 }
 
 const _appStoreDevices = [
+  _Device(
+    'iphone-6.3',
+    Size(1206, 2622),
+    3,
+    FakeViewPadding(top: 186, bottom: 102),
+  ),
   _Device(
     'iphone',
     Size(1320, 2868),

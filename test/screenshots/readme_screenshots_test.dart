@@ -87,9 +87,14 @@ void main() {
     Brightness brightness, {
     TargetPlatform platform = TargetPlatform.android,
     bool play = false,
+    _Device? device,
   }) async {
     debugDisableShadows = false;
-    if (platform == TargetPlatform.iOS) {
+    if (device != null) {
+      tester.view.physicalSize = device.size;
+      tester.view.padding = device.padding;
+      tester.view.devicePixelRatio = device.pixelRatio;
+    } else if (platform == TargetPlatform.iOS) {
       // An iPhone with a Dynamic Island and a home indicator.
       tester.view.physicalSize = const Size(1179, 2556);
       tester.view.padding = const FakeViewPadding(top: 177, bottom: 102);
@@ -256,6 +261,37 @@ void main() {
     await close(tester);
   });
 
+  // App Store screenshots, iOS look: iPhone 6.9" (1320 x 2868) and iPad 13"
+  // (2752 x 2064, landscape), the sizes App Store Connect asks for. Written to
+  // docs/app-store/. The test renderer draws the glass chrome as a frosted
+  // fallback, not the refraction a phone shows.
+  for (final device in _appStoreDevices) {
+    testWidgets('app store ${device.name}', skip: _skip, (tester) async {
+      final dir = 'app-store/${device.name}';
+      const ios = TargetPlatform.iOS;
+      await open(tester, Brightness.light, platform: ios, device: device);
+      await openServer(tester);
+      await shot(tester, '1-dashboard', dir: dir);
+      await tap(tester, 'Storage');
+      await shot(tester, '2-storage', dir: dir);
+      await tap(tester, 'Apps');
+      await shot(tester, '3-apps', dir: dir);
+      await tap(tester, 'Shares');
+      await shot(tester, '4-shares', dir: dir);
+      await close(tester);
+
+      await open(tester, Brightness.dark, platform: ios, device: device);
+      await openServer(tester);
+      await shot(tester, '5-dashboard-dark', dir: dir);
+      await tap(tester, 'More');
+      await shot(tester, '6-more-dark', dir: dir);
+      await tap(tester, 'Storage');
+      await tap(tester, 'Data protection');
+      await shot(tester, '7-data-protection-dark', dir: dir);
+      await close(tester);
+    });
+  }
+
   // One picture of every screenshot for the README: phones and the GitHub
   // app ignore image widths, so separate images stack in a narrow column.
   testWidgets('overview', skip: _skip, (tester) async {
@@ -316,6 +352,26 @@ Future<void> _composeOverview() async {
   await File('docs/screenshots/overview.png')
       .writeAsBytes(png!.buffer.asUint8List());
 }
+
+/// A screen size App Store Connect accepts for screenshots.
+class _Device {
+  const _Device(this.name, this.size, this.pixelRatio, this.padding);
+
+  final String name;
+  final Size size;
+  final double pixelRatio;
+  final FakeViewPadding padding;
+}
+
+const _appStoreDevices = [
+  _Device(
+    'iphone',
+    Size(1320, 2868),
+    3,
+    FakeViewPadding(top: 186, bottom: 102),
+  ),
+  _Device('ipad', Size(2752, 2064), 2, FakeViewPadding(top: 48, bottom: 40)),
+];
 
 const _tib = 1 << 40;
 

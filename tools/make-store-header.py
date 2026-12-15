@@ -100,7 +100,9 @@ def make(size) -> Image.Image:
     isz = round(name_size * 1.9)
     gap = round(name_size * 0.28)
     total = isz + gap + name_size + round(gap * 0.6) + sub_size
-    y = (h - total) // 2
+    # The product page covers the bottom of the header and the buttons cover
+    # the top, so the header sizes carry the text higher than the 3:2 ones.
+    y = round(h * (0.38 if w / h > 1.6 else 0.5) - total / 2)
     icon = Image.open(ICON).convert("RGB").resize((isz, isz), Image.LANCZOS)
     canvas.alpha_composite(rounded(icon, round(isz * 0.22)), ((w - isz) // 2, y))
     y += isz + gap

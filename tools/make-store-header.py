@@ -6,8 +6,8 @@
   header-3840x2560.png   3:2, for the Search Results slot (also 1920x1280;
                          5244x2950 serves both slots)
 
-The key content (icon, name, two phones) sits in a centred box so it stays in
-view however the store crops the header. The phones are the plain screenshots
+The icon and name sit in a narrow middle column so they stay in view however
+the store crops the header; the phones on each side are decoration. The phones are the plain screenshots
 from docs/app-store/iphone-6.3 (see make-store-screenshots.py).
 
   python3 tools/make-store-header.py
@@ -79,36 +79,43 @@ def phone(canvas, name, x, y, height):
 
 
 def make(size) -> Image.Image:
+    """Icon and name in the middle, a phone on each side.
+
+    The store crops these images (the search result card and the product page
+    header show different slices of the middle), so everything that matters
+    is in a column about 36% of the width, and the phones are only decoration.
+    """
     w, h = size
     canvas = gradient(size, (26, 167, 236), (0, 85, 150)).convert("RGBA")
-    box_h = round(min(h * 0.78, w * (0.88 if w / h < 1.6 else 0.8) / 2.25))
-    top = (h - box_h) // 2
-    ph = box_h  # the front phone is as tall as the box
-    pw = round(ph * 1206 / 2436)
-    text_w = round(box_h * 1.45)
-    total = text_w + round(pw * 1.55)
-    left = (w - total) // 2
-    # Text block, vertically centred.
-    icon = Image.open(ICON).convert("RGB")
-    isz = round(box_h * 0.26)
-    canvas.alpha_composite(rounded(icon.resize((isz, isz), Image.LANCZOS), round(isz * 0.22)), (left, top + round(box_h * 0.12)))
     draw = ImageDraw.Draw(canvas)
-    y = top + round(box_h * 0.12) + isz + round(box_h * 0.06)
-    draw.text((left, y), "NAS Companion", font=font("Bold", round(box_h * 0.13)), fill="white")
-    y += round(box_h * 0.16)
-    draw.text((left, y), "for TrueNAS", font=font("Medium", round(box_h * 0.08)), fill=(214, 238, 255))
-    y += round(box_h * 0.13)
-    draw.text(
-        (left, y),
-        "Monitor and manage your servers,\nstorage, apps and shares.",
-        font=font("Regular", round(box_h * 0.052)),
-        fill="white",
-        spacing=round(box_h * 0.02),
-    )
-    # Two phones, the dark one behind and a little lower.
-    px = left + text_w
-    phone(canvas, "5-dashboard-dark", px + round(pw * 0.55), top + round(box_h * 0.1), round(ph * 0.9))
-    phone(canvas, "1-dashboard", px, top, ph)
+    # Name: as wide as the middle column allows, but not taller than the
+    # image can take.
+    col = w * 0.36
+    name_size = round(min(h * 0.17, col / 6.6))
+    name_font = font("Bold", name_size)
+    while draw.textlength("NAS Companion", font=name_font) > col:
+        name_size -= 4
+        name_font = font("Bold", name_size)
+    sub_size = round(name_size * 0.52)
+    isz = round(name_size * 1.9)
+    gap = round(name_size * 0.28)
+    total = isz + gap + name_size + round(gap * 0.6) + sub_size
+    y = (h - total) // 2
+    icon = Image.open(ICON).convert("RGB").resize((isz, isz), Image.LANCZOS)
+    canvas.alpha_composite(rounded(icon, round(isz * 0.22)), ((w - isz) // 2, y))
+    y += isz + gap
+    tw = draw.textlength("NAS Companion", font=name_font)
+    draw.text(((w - tw) / 2, y), "NAS Companion", font=name_font, fill="white")
+    y += name_size + round(gap * 0.6)
+    sub_font = font("Medium", sub_size)
+    tw = draw.textlength("for TrueNAS", font=sub_font)
+    draw.text(((w - tw) / 2, y), "for TrueNAS", font=sub_font, fill=(214, 238, 255))
+    # Phones: light on the left, dark on the right, partly off the edges.
+    ph = round(h * 0.7)
+    pw = round(ph * 1206 / 2436)
+    top = (h - ph) // 2
+    phone(canvas, "1-dashboard", round(w * 0.16) - pw // 2, top, ph)
+    phone(canvas, "5-dashboard-dark", round(w * 0.84) - pw // 2, top, ph)
     return canvas.convert("RGB")
 
 

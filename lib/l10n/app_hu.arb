@@ -1119,5 +1119,64 @@
   "webshareHomeBase": "Saját mappák",
   "webshareHomeBaseHint": "Itt jön létre minden felhasználó saját mappája. Ez csak egy megosztásnál lehet bekapcsolva.",
   "webshareUnlicensed": "A WebShare-hez licenc szükséges",
-  "webshareAccessHint": "A bejelentkezéshez a fióknak WebShare-hozzáférés kell. Ezt a fiókon kapcsolhatja be a Felhasználók között."
+  "webshareAccessHint": "A bejelentkezéshez a fióknak WebShare-hozzáférés kell. Ezt a fiókon kapcsolhatja be a Felhasználók között.",
+  "nvmetAddSubsystem": "Alrendszer hozzáadása",
+  "nvmetName": "Név",
+  "nvmetRename": "Átnevezés",
+  "nvmetDeleteSubsystem": "Alrendszer törlése",
+  "nvmetDeleteTitle": "{name} törlése?",
+  "@nvmetDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "nvmetDeleteBody": "A csatlakozó gépek elveszítik a lemezeit. A zvolok és fájlok megmaradnak.",
+  "nvmetDeleted": "Alrendszer törölve",
+  "nvmetNqn": "NQN",
+  "nvmetStorage": "Megosztott tárhely",
+  "nvmetAddStorage": "Zvol vagy fájl hozzáadása",
+  "nvmetNoStorage": "Még nincs semmi megosztva. Adj hozzá egy zvolt vagy fájlt.",
+  "nvmetZvol": "Zvol",
+  "nvmetFile": "Fájl",
+  "nvmetFileName": "Fájlnév",
+  "nvmetFileNameInvalid": "Adj meg egy fájlnevet / jel nélkül",
+  "nvmetFileSize": "Méret (GiB)",
+  "nvmetFileSizeHelp": "Hagyd üresen, ha már meglévő fájlt osztasz meg.",
+  "nvmetNoZvols": "Nincs szabad zvol. Hozz létre egyet a Tárhely alatt, vagy ossz meg egy fájlt.",
+  "nvmetRemove": "Eltávolítás",
+  "nvmetRemoveTitle": "{name} eltávolítása?",
+  "@nvmetRemoveTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "nvmetRemoveStorageBody": "A csatlakozó gépek elveszítik ezt a lemezt. A zvol vagy fájl megmarad.",
+  "nvmetPorts": "Portok",
+  "nvmetAddPort": "Port hozzáadása",
+  "nvmetNewPort": "Új port…",
+  "nvmetNoPorts": "A hálózatról még nem érhető el. Adj hozzá egy portot.",
+  "nvmetPortAddress": "IP-cím",
+  "nvmetPortAddressHelp": "A szerver címe. Csak a fix címek jelennek meg.",
+  "nvmetPortNumber": "Portszám",
+  "nvmetPortCount": "{count, plural, =0{Nincs port} other{{count} port}}",
+  "@nvmetPortCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nvmetRemovePortBody": "A gépek ezen a címen többé nem érik el az alrendszert. Maga a port megmarad.",
+  "nvmetAccess": "Ki csatlakozhat",
+  "nvmetAllowAny": "Bármely gép engedélyezése",
+  "nvmetAddHost": "Gép hozzáadása",
+  "nvmetNewHost": "Új gép…",
+  "nvmetHostNqn": "A gép NQN-je",
+  "nvmetHostNqnHelp": "A másik gépen: /etc/nvme/hostnqn",
+  "nvmetNoHosts": "Egy gép sincs engedélyezve, így semmi sem tud csatlakozni. Adj hozzá egyet, vagy engedélyezz bármely gépet.",
+  "nvmetRemoveHostBody": "Ez a gép többé nem csatlakozhat ehhez az alrendszerhez."
 }

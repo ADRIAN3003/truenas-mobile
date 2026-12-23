@@ -9,6 +9,7 @@ import '../../shared/ui.dart';
 import '../storage/storage_helpers.dart';
 import 'block_shares_screen.dart';
 import 'nfs_shares_screen.dart';
+import 'nvmet_screen.dart';
 import 's3_screen.dart';
 import 'services_screen.dart';
 import 'sharing_widgets.dart';

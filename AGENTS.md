@@ -555,6 +555,25 @@ owner's say-so.
   and keeps anything else (`*/7`, ranges, month lists) in the advanced mode as typed;
   `CronField.accepts` validates. `cronDescription` turns a cron into words. Unconfirmed on a real
   NAS: that 25.04 takes lists and steps in every field (it is croniter underneath).
+- NVMe-oF (`lib/features/sharing/nvmet_screen.dart`, `nvmet_dialogs.dart`,
+  `SharingApi.nvmetConfig` and the `*Nvmet*` calls, 25.10 and newer): the
+  subsystem list, then one screen per subsystem with its shared storage
+  (`nvmet.namespace.*`), ports (`nvmet.port_subsys.*`, `nvmet.port.create`,
+  TCP only) and who may connect (`allow_any_host`, `nvmet.host.*`,
+  `nvmet.host_subsys.*`). Every action is gated on its own method in
+  `core.get_methods` (`NvmetConfig.can`), which also hides what the user's role
+  may not do. Zvols come from `iscsi.extent.disk_choices` (the unused ones;
+  without it only files are offered); a file needs a size only when it does not
+  exist yet. `nvmet.port.transport_address_choices` lists static addresses
+  only, so on DHCP the address is typed. Removing storage never sends
+  `remove`, so zvols and files stay; deleting a subsystem sends `force`, which
+  drops its namespaces and links. Unused ports and hosts are kept, and RDMA,
+  FC, DH-CHAP keys, ANA and `nvmet.global.config` are left to the web UI. The
+  payloads are written from the middleware source (`TS-25.10.10`, `TS-27.0.1`)
+  and unconfirmed on a real NAS: check the query row shapes (`subsys.id`,
+  `port.id`, `host.id`), a DHCP server's address list and a zvol whose name has
+  a space. Fake server: `nvmet`, `nvmetReadOnly`, `nvmetRejection`,
+  `nvmetAddresses`.
 - System updates and power (`SystemApi`, `lib/features/system/updates_screen.dart`,
   `power_actions.dart`): `UpdateInfo` is normalised across `update.status`
   (code `REBOOT_REQUIRED`, `new_version.filesize/changelog`, both optional) and

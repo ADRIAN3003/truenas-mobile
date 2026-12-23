@@ -967,8 +967,13 @@ class FakeTrueNasServer {
       );
       socket.listen((raw) {
         // A message that was already on its way when the connection was
-        // dropped (dropConnections) gets no answer.
-        if (socket.readyState != WebSocket.open) return;
+        // dropped (dropConnections) gets no answer. The state alone does not
+        // tell: it stays open for a moment after close(), when the socket can
+        // no longer be written to.
+        if (!_apiSockets.contains(socket) ||
+            socket.readyState != WebSocket.open) {
+          return;
+        }
         final message = jsonDecode(raw as String) as Map<String, dynamic>;
         final params = message['params'] as List<dynamic>;
         Object? result;

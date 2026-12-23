@@ -1,7 +1,7 @@
 # Privacy policy
 
 **TrueNAS Mobile** (package `hu.adrian.truenasmobile`)
-Last updated: 8 November 2026
+Last updated: 23 December 2026
 
 TrueNAS Mobile is a free, open-source app for managing a TrueNAS server from
 a phone. This policy says what the app stores, what it sends and where. The
@@ -31,6 +31,9 @@ All of this stays on the phone. None of it is uploaded to the developer.
 - **Settings**: theme, language, haptics, shell font and keys, which
   notifications you want, muted alert types, hidden job types, the default
   server, and similar choices.
+- **Rating prompt bookkeeping** (Google Play and App Store versions): on how
+  many days you used the app and when it last asked for a rating, so it asks
+  rarely.
 - **Notification bookkeeping**: which alert and job ids were already reported,
   so each one is announced once.
 - **Error log**: the newest 500 problems (for example a refused request, a
@@ -78,6 +81,11 @@ error log removes those. Uninstalling the app removes everything it stored.
   that address, which is a host run by the catalog's publisher or the app's
   maintainers, not by the developer. That host sees your IP address, as with
   any image on a web page.
+- **Store rating.** The versions from Google Play and the App Store may now and
+  then show the store's own rating window. It belongs to Google or Apple: what
+  you write there goes to them under their privacy terms, and the app is not
+  told whether you rated or what you chose. The APK and IPA from GitHub never
+  show it.
 - **Links you open.** Links such as "Source code" or this policy open in your
   phone's browser, which is then governed by that website.
 

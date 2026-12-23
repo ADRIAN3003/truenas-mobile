@@ -9,6 +9,7 @@ import 'package:truenas_mobile/core/instances/instance_repository.dart';
 import 'package:truenas_mobile/core/instances/instances_provider.dart';
 import 'package:truenas_mobile/core/instances/server_instance.dart';
 import 'package:truenas_mobile/core/quick_actions/quick_actions.dart';
+import 'package:truenas_mobile/core/review/review_service.dart';
 import 'package:truenas_mobile/core/settings/app_settings.dart';
 import 'package:truenas_mobile/core/settings/settings_provider.dart';
 import 'package:truenas_mobile/core/widgets/home_widgets.dart';
@@ -20,6 +21,7 @@ import 'package:truenas_mobile/l10n/generated/app_localizations.dart';
 import '../../support/fake_truenas_server.dart';
 import '../../support/home_widget_fakes.dart';
 import '../../support/memory_store.dart';
+import '../../support/review_fakes.dart';
 
 void main() {
   late FakeTrueNasServer server;
@@ -140,6 +142,126 @@ void main() {
     expect(find.text('Alerts'), findsWidgets);
     expect(find.text('Pool tank state is DEGRADED'), findsOneWidget);
     await close(tester);
+  });
+
+  group('the rating request', () {
+    late FakeReviewPrompter prompter;
+    late MemoryStore history;
+    late ReviewService review;
+
+    // Enough use, long enough ago, that the next calm moment may ask.
+    setUp(() async {
+      prompter = FakeReviewPrompter();
+      history = MemoryStore();
+      var day = DateTime.now().subtract(const Duration(days: 30));
+      review = ReviewService(
+        store: history,
+        prompter: prompter,
+        appVersion: () async => '1.0.0',
+        now: () => day,
+      );
+      for (var i = 0; i < ReviewService.minDaysUsed; i++) {
+        await review.recordUse();
+        day = day.add(const Duration(days: 2));
+      }
+      day = DateTime.now();
+    });
+
+    List<Override> overrides({Duration delay = const Duration(seconds: 1)}) => [
+      reviewServiceProvider.overrideWithValue(review),
+      reviewDelayProvider.overrideWithValue(delay),
+    ];
+
+    /// A server with nothing wrong and nothing running.
+    void quiet(FakeTrueNasServer server) {
+      server.alerts.clear();
+      server.scrubRunning = false;
+    }
+
+    /// Lets the delay run out, in real time like the connection.
+    Future<void> wait(WidgetTester tester) async {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 1200)),
+      );
+      await settle(tester);
+    }
+
+    testWidgets('comes after a quiet while on the dashboard', (tester) async {
+      await open(
+        tester,
+        const Size(400, 800),
+        overrides: overrides(),
+        before: quiet,
+      );
+      await wait(tester);
+      expect(prompter.requests, 1);
+      await close(tester);
+    });
+
+    testWidgets('waits for another time with a critical alert', (tester) async {
+      await open(tester, const Size(400, 800), overrides: overrides());
+      await wait(tester);
+      expect(prompter.requests, 0);
+      await close(tester);
+    });
+
+    testWidgets('waits for another time while a job runs', (tester) async {
+      await open(
+        tester,
+        const Size(400, 800),
+        overrides: overrides(),
+        before: (server) => server.alerts.clear(),
+      );
+      await wait(tester);
+      expect(prompter.requests, 0);
+      await close(tester);
+    });
+
+    testWidgets('does not interrupt another tab', (tester) async {
+      await open(
+        tester,
+        const Size(400, 800),
+        overrides: overrides(delay: const Duration(seconds: 2)),
+        before: quiet,
+      );
+      await tester.tap(find.text('Storage'));
+      await tester.pump();
+      await wait(tester);
+      await wait(tester);
+      expect(prompter.requests, 0);
+      await close(tester);
+    });
+
+    testWidgets('does not come over a screen opened meanwhile', (tester) async {
+      await open(
+        tester,
+        const Size(400, 800),
+        overrides: overrides(delay: const Duration(seconds: 2)),
+        before: quiet,
+      );
+      await tester.tap(find.byIcon(Icons.settings_outlined));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      await wait(tester);
+      await wait(tester);
+      expect(prompter.requests, 0);
+      await close(tester);
+    });
+
+    testWidgets('is left out when the app was opened for a task', (
+      tester,
+    ) async {
+      await open(
+        tester,
+        const Size(400, 800),
+        overrides: overrides(),
+        openAlertsOnStart: true,
+        before: quiet,
+      );
+      await wait(tester);
+      expect(prompter.requests, 0);
+      await close(tester);
+    });
   });
 
   group('a home screen shortcut', () {

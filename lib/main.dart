@@ -4,8 +4,10 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 import 'app.dart';
+import 'core/distribution.dart';
 import 'core/instances/instance_repository.dart';
 import 'core/jobs/live_progress.dart';
 import 'core/logging/file_log_store.dart';
@@ -13,6 +15,8 @@ import 'core/notifications/alert_taps.dart';
 import 'core/notifications/background_alerts.dart';
 import 'core/notifications/local_alert_notifier.dart';
 import 'core/quick_actions/quick_actions.dart';
+import 'core/review/review_prompter.dart';
+import 'core/review/review_service.dart';
 import 'core/security/biometric_auth.dart';
 import 'core/settings/app_settings.dart';
 import 'core/settings/settings_provider.dart';
@@ -78,6 +82,15 @@ Future<void> main() async {
         const Duration(milliseconds: 400),
       ),
       liveProgressProvider.overrideWithValue(const PlatformLiveProgress()),
+      // Only a build from a store has a listing to rate.
+      if (onPhone && installedFromStore)
+        reviewServiceProvider.overrideWithValue(
+          ReviewService(
+            store: const SecureKeyValueStore(),
+            prompter: const StoreReviewPrompter(),
+            appVersion: () async => (await PackageInfo.fromPlatform()).version,
+          ),
+        ),
       if (alerts != null)
         homeWidgetsBridgeProvider.overrideWithValue(
           const PlatformHomeWidgets(),

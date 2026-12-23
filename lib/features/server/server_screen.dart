@@ -9,7 +9,9 @@ import '../../core/instances/server_instance.dart';
 import '../../core/jobs/job_monitor.dart';
 import '../../core/jobs/job_tracker.dart';
 import '../../core/jobs/live_progress.dart';
+import '../../core/models/alert.dart';
 import '../../core/quick_actions/quick_actions.dart';
+import '../../core/review/review_service.dart';
 import '../../core/settings/settings_provider.dart';
 import '../../core/session/truenas_session.dart';
 import '../../core/session/wait_for_server.dart';
@@ -94,6 +96,9 @@ class _ServerScreenState extends ConsumerState<ServerScreen>
   var _appUpdates = 0;
   Timer? _appUpdateTimer;
 
+  /// Runs out once the dashboard of a connected server has been up a while.
+  Timer? _reviewTimer;
+
   ServerInstance? get _instance => ref
       .read(instancesProvider)
       .value
@@ -130,6 +135,7 @@ class _ServerScreenState extends ConsumerState<ServerScreen>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _appUpdateTimer?.cancel();
+    _reviewTimer?.cancel();
     _token?.cancel();
     _jobs?.dispose();
     _widgets?.dispose();
@@ -213,6 +219,7 @@ class _ServerScreenState extends ConsumerState<ServerScreen>
     final previous = _session;
     _session = null;
     _appUpdateTimer?.cancel();
+    _reviewTimer?.cancel();
     _appUpdates = 0;
     final previousJobs = _jobs;
     _jobs = null;
@@ -275,6 +282,7 @@ class _ServerScreenState extends ConsumerState<ServerScreen>
       final info = await session.systemInfo();
       if (!mounted) return;
       setState(() => _info = info);
+      _planReview(session);
       if (widget.openAlertsOnStart && !_openedAlerts) {
         _openedAlerts = true;
         WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -295,6 +303,49 @@ class _ServerScreenState extends ConsumerState<ServerScreen>
         });
       }
     }
+  }
+
+  /// Counts this use of the app and, in the store builds, may later ask for a
+  /// rating. Not when the server was opened to do something (a tapped
+  /// notification, a home screen shortcut).
+  void _planReview(TrueNasSession session) {
+    final review = ref.read(reviewServiceProvider);
+    if (review == null) return;
+    unawaited(review.recordUse());
+    if (widget.openAlertsOnStart || widget.quickAction != null) return;
+    _reviewTimer = Timer(
+      ref.read(reviewDelayProvider),
+      () => _askForReview(review, session),
+    );
+  }
+
+  /// Asks only in a calm moment: the dashboard in front, no job running and
+  /// nothing critical. Otherwise another visit will do.
+  Future<void> _askForReview(
+    ReviewService review,
+    TrueNasSession session,
+  ) async {
+    bool calm() {
+      if (!mounted || session != _session || _tab != 0) return false;
+      // A pushed screen or an open dialog covers this one.
+      if (!(ModalRoute.of(context)?.isCurrent ?? false)) return false;
+      final state = WidgetsBinding.instance.lifecycleState;
+      if (state != null && state != AppLifecycleState.resumed) return false;
+      return !(_jobs?.tracker.snapshot.hasActive ?? false);
+    }
+
+    if (!calm()) return;
+    try {
+      final alerts = await session.alerts();
+      if (alerts.any(
+        (a) => !a.dismissed && a.level.severity == AlertSeverity.critical,
+      )) {
+        return;
+      }
+    } catch (_) {
+      return;
+    }
+    if (calm()) await review.askIfDue();
   }
 
   /// Asks before closing an open server, whose shells and live views end with

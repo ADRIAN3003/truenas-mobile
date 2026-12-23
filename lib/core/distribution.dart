@@ -21,3 +21,7 @@ const appStoreBuild = bool.fromEnvironment('APP_STORE');
 /// start-up check are left out. The release notes stay: they only read GitHub
 /// when the user opens them.
 bool get selfUpdateAllowed => appFlavor != playFlavor && !appStoreBuild;
+
+/// Whether this build came from an app store (Google Play or the Apple App
+/// Store), so there is a store listing the user can rate it on.
+bool get installedFromStore => appFlavor == playFlavor || appStoreBuild;

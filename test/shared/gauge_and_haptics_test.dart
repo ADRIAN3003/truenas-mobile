@@ -30,6 +30,13 @@ void main() {
     return [for (final (fraction as double, _) in segments) fraction];
   }
 
+  testWidgets('the usage bar segments are as tall as the bar', (tester) async {
+    await tester.pumpWidget(
+      host(const SegmentedBar(height: 8, segments: [(0.5, _blue)])),
+    );
+    expect(tester.getSize(find.byType(DecoratedBox).last).height, 8);
+  });
+
   group('RingGauge', () {
     testWidgets('sweeps in, then glides to a new value', (tester) async {
       await tester.pumpWidget(

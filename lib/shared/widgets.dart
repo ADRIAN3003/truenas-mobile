@@ -98,7 +98,9 @@ class SegmentedBar extends StatelessWidget {
     final visible = segments.where((s) => s.$1 > 0.002).toList();
     return SizedBox(
       height: height,
+      // Stretched, or the childless segments are laid out with no height.
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (var i = 0; i < visible.length; i++) ...[
             if (i > 0) const SizedBox(width: 2),

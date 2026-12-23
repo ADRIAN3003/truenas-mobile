@@ -1,5 +1,8 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
+import '../../core/models/protection.dart';
 import '../../core/models/storage.dart';
 import '../../core/session/truenas_session.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -27,6 +30,10 @@ class _StorageTabState extends State<StorageTab> {
   List<PoolDetail>? _pools;
   Object? _error;
 
+  /// For the summaries on the rows below the pools; null until known.
+  List<Disk>? _disks;
+  List<ProtectionTask>? _tasks;
+
   @override
   void initState() {
     super.initState();
@@ -41,14 +48,46 @@ class _StorageTabState extends State<StorageTab> {
         _pools = pools;
         _error = null;
       });
+      await _loadSummaries();
     } catch (error) {
       if (mounted) setState(() => _error = error);
     }
   }
 
+  /// A summary that cannot be read just keeps the row's description.
+  Future<void> _loadSummaries() async {
+    try {
+      final disks = await widget.session.storage.disks();
+      if (mounted) setState(() => _disks = disks);
+    } catch (_) {}
+    try {
+      final tasks = await widget.session.protection.allTasks();
+      if (mounted) {
+        setState(() => _tasks = [for (final list in tasks.values) ...list]);
+      }
+    } catch (_) {}
+  }
+
+  String _diskSummary(AppLocalizations l10n) {
+    final disks = _disks;
+    if (disks == null || disks.isEmpty) return l10n.disksSubtitle;
+    final temperatures = [for (final d in disks) ?d.temperature];
+    return [
+      l10n.storageDiskCount(disks.length),
+      if (temperatures.isNotEmpty)
+        l10n.storageHottest(temperatures.reduce(math.max).toStringAsFixed(0)),
+    ].join(' · ');
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final tasks = _tasks;
+    final failed =
+        tasks
+            ?.where((t) => t.enabled && t.status == TaskStatus.failed)
+            .length ??
+        0;
     return AsyncBody<List<PoolDetail>>(
       value: _pools,
       error: _error,
@@ -85,25 +124,39 @@ class _StorageTabState extends State<StorageTab> {
                 icon: Icons.album_rounded,
                 color: AppPalette.tileSlate,
                 title: l10n.disksTitle,
-                subtitle: l10n.disksSubtitle,
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute<void>(
-                    builder: (_) => DisksScreen(session: widget.session),
-                  ),
-                ),
+                subtitle: _diskSummary(l10n),
+                onTap: () async {
+                  await Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (_) => DisksScreen(session: widget.session),
+                    ),
+                  );
+                  await _loadSummaries();
+                },
               ),
               NavRow(
                 icon: Icons.shield_rounded,
                 color: AppPalette.tileGreen,
                 title: l10n.protectionTitle,
-                subtitle: l10n.protectionSubtitle,
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute<void>(
-                    builder: (_) => ProtectionScreen(session: widget.session),
-                  ),
-                ),
+                subtitle: tasks == null || tasks.isEmpty
+                    ? l10n.protectionSubtitle
+                    : l10n.storageTaskCount(tasks.length),
+                detail: failed == 0
+                    ? null
+                    : StatusPill(
+                        label: l10n.storageTasksFailed(failed),
+                        tone: StatusTone.critical,
+                      ),
+                onTap: () async {
+                  await Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (_) => ProtectionScreen(session: widget.session),
+                    ),
+                  );
+                  await _loadSummaries();
+                },
               ),
             ],
           ),

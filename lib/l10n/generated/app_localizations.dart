@@ -6445,6 +6445,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Also destroy its disks (deletes their data)'**
   String get vmDeleteDisks;
+
+  /// No description provided for @jobsActive.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get jobsActive;
+
+  /// No description provided for @jobsFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished'**
+  String get jobsFinished;
+
+  /// No description provided for @storageDiskCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 disk} other{{count} disks}}'**
+  String storageDiskCount(int count);
+
+  /// No description provided for @storageHottest.
+  ///
+  /// In en, this message translates to:
+  /// **'warmest {temp} °C'**
+  String storageHottest(String temp);
+
+  /// No description provided for @storageTaskCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 task} other{{count} tasks}}'**
+  String storageTaskCount(int count);
+
+  /// No description provided for @storageTasksFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 task failed} other{{count} tasks failed}}'**
+  String storageTasksFailed(int count);
+
+  /// No description provided for @dashboardUptime.
+  ///
+  /// In en, this message translates to:
+  /// **'up {time}'**
+  String dashboardUptime(String time);
+
+  /// No description provided for @commonYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get commonYes;
+
+  /// No description provided for @commonNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get commonNo;
 }
 
 class _AppLocalizationsDelegate

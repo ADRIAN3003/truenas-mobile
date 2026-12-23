@@ -172,6 +172,7 @@ class _DashboardTabState extends State<DashboardTab> {
           },
         ),
     ];
+    final about = _SystemCard(info: widget.info, session: widget.session);
     return AppRefreshIndicator(
       edgeOffset: ChromeInsets.of(context).top,
       onRefresh: _refresh,
@@ -182,14 +183,15 @@ class _DashboardTabState extends State<DashboardTab> {
             const EdgeInsets.fromLTRB(16, 4, 16, 24),
           ),
           children: constraints.maxWidth < 840
-              ? [...system, ...live, ...pools]
-              // Two columns on wide screens: system and pools beside the
-              // live charts.
+              ? [...system, ...pools, ...live, about]
+              // Two columns on wide screens: health beside the live charts.
               : [
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(child: Column(children: [...system, ...pools])),
+                      Expanded(
+                        child: Column(children: [...system, ...pools, about]),
+                      ),
                       const SizedBox(width: 16),
                       Expanded(child: Column(children: live)),
                     ],
@@ -237,7 +239,38 @@ class _DashCard extends StatelessWidget {
   }
 }
 
-/// The server's name, connection state and key facts on a blue gradient.
+/// The facts that rarely matter, at the end of the page.
+class _SystemCard extends StatelessWidget {
+  const _SystemCard({required this.info, required this.session});
+
+  final Map<String, dynamic> info;
+  final TrueNasSession session;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final memory = info['physmem'];
+    final facts = <(String, String?)>[
+      (l10n.infoApiVersion, session.apiVersion),
+      (l10n.infoModel, info['model']?.toString()),
+      (l10n.infoCores, info['cores']?.toString()),
+      (l10n.infoMemory, memory is num ? formatBytes(memory) : null),
+      (l10n.infoSignedInAs, session.userInfo?['pw_name']?.toString()),
+    ];
+    return _DashCard(
+      icon: Icons.info_outline_rounded,
+      title: l10n.systemTitle,
+      child: Column(
+        children: [
+          for (final (label, value) in facts)
+            if (value != null && value.isNotEmpty) InfoRow(label, value),
+        ],
+      ),
+    );
+  }
+}
+
+/// The server's name, connection state, version and uptime on a blue gradient.
 class _ServerHeader extends StatelessWidget {
   const _ServerHeader({required this.info, required this.session});
 
@@ -250,22 +283,12 @@ class _ServerHeader extends StatelessWidget {
     final theme = Theme.of(context);
     final palette = AppPalette.of(context);
     final uptime = info['uptime_seconds'];
-    final memory = info['physmem'];
-    final cores = info['cores'];
-    final model = info['model']?.toString();
-    final facts = <(String, String?)>[
-      (l10n.infoVersion, info['version']?.toString()),
-      (l10n.infoApiVersion, session.apiVersion),
-      (
-        l10n.infoUptime,
-        uptime is num
-            ? formatDuration(Duration(seconds: uptime.round()))
-            : null,
-      ),
-      (l10n.infoMemory, memory is num ? formatBytes(memory) : null),
-      (l10n.infoCores, cores?.toString()),
-      (l10n.infoSignedInAs, session.userInfo?['pw_name']?.toString()),
-    ];
+    final version = info['version']?.toString();
+    final summary = [
+      if (version != null && version.isNotEmpty) 'TrueNAS $version',
+      if (uptime is num)
+        l10n.dashboardUptime(formatDuration(Duration(seconds: uptime.round()))),
+    ].join(' · ');
     const onHero = Colors.white;
     final onHeroMuted = Colors.white.withValues(alpha: 0.72);
     return Container(
@@ -306,10 +329,10 @@ class _ServerHeader extends StatelessWidget {
                         color: onHero,
                       ),
                     ),
-                    if (model != null && model.isNotEmpty)
+                    if (summary.isNotEmpty)
                       Text(
-                        model,
-                        maxLines: 1,
+                        summary,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: onHeroMuted,
@@ -348,53 +371,6 @@ class _ServerHeader extends StatelessWidget {
                 ),
               ),
             ],
-          ),
-          const SizedBox(height: 18),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              // Three facts per row, evenly spaced.
-              final width = (constraints.maxWidth - 2 * 12) / 3;
-              return Wrap(
-                spacing: 12,
-                runSpacing: 14,
-                children: [
-                  for (final (label, value) in facts)
-                    if (value != null && value.isNotEmpty)
-                      SizedBox(
-                        width: width,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: Alignment.centerLeft,
-                              child: Text(
-                                label,
-                                maxLines: 1,
-                                style: theme.textTheme.labelSmall?.copyWith(
-                                  color: onHeroMuted,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: Alignment.centerLeft,
-                              child: Text(
-                                value,
-                                maxLines: 1,
-                                style: theme.textTheme.bodyMedium?.copyWith(
-                                  color: onHero,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                ],
-              );
-            },
           ),
         ],
       ),

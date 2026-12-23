@@ -6,6 +6,7 @@ import '../../core/models/vm_config.dart';
 import '../../core/models/workloads.dart';
 import '../../core/session/truenas_session.dart';
 import '../../l10n/generated/app_localizations.dart';
+import 'action_grid.dart';
 import '../../shared/connect_dialogs.dart';
 import '../../shared/dialogs.dart';
 import '../../shared/formatting.dart';
@@ -211,40 +212,42 @@ class _VmScreenState extends State<VmScreen> with LoadState<VmScreen, _Loaded> {
             ),
         ],
       ),
-      body: AppRefreshIndicator(
-        onRefresh: load,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-          children: [
-            _summary(context, vm),
-            if (loaded != null)
-              ..._details(context, vm, loaded)
-            else if (error != null)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 24),
-                child: Column(
-                  children: [
-                    Text(
-                      describeConnectError(l10n, error!),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 12),
-                    FilledButton.tonal(
-                      onPressed: () {
-                        setState(() => error = null);
-                        load();
-                      },
-                      child: Text(l10n.retry),
-                    ),
-                  ],
+      body: ReadableWidth(
+        child: AppRefreshIndicator(
+          onRefresh: load,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+            children: [
+              _summary(context, vm),
+              if (loaded != null)
+                ..._details(context, vm, loaded)
+              else if (error != null)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 24),
+                  child: Column(
+                    children: [
+                      Text(
+                        describeConnectError(l10n, error!),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 12),
+                      FilledButton.tonal(
+                        onPressed: () {
+                          setState(() => error = null);
+                          load();
+                        },
+                        child: Text(l10n.retry),
+                      ),
+                    ],
+                  ),
+                )
+              else
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 48),
+                  child: Center(child: CircularProgressIndicator.adaptive()),
                 ),
-              )
-            else
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 48),
-                child: Center(child: CircularProgressIndicator.adaptive()),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -282,10 +285,8 @@ class _VmScreenState extends State<VmScreen> with LoadState<VmScreen, _Loaded> {
             if (_busy)
               const LinearProgressIndicator()
             else
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
+              ActionGrid(
+                buttons: [
                   for (final action in actions)
                     OutlinedButton(
                       onPressed: () => _run(vm, action),
@@ -334,7 +335,10 @@ class _VmScreenState extends State<VmScreen> with LoadState<VmScreen, _Loaded> {
               ),
               if (raw['bootloader'] != null)
                 InfoRow(l10n.vmBootloader, raw['bootloader'].toString()),
-              InfoRow(l10n.vmAutostartField, vm.autostart ? '✓' : '–'),
+              InfoRow(
+                l10n.vmAutostartField,
+                vm.autostart ? l10n.commonYes : l10n.commonNo,
+              ),
               if (raw['shutdown_timeout'] != null)
                 InfoRow(
                   l10n.vmShutdownTimeout,

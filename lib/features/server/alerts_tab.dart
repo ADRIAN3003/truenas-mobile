@@ -171,26 +171,28 @@ class _AlertsTabState extends ConsumerState<AlertsTab> {
         muted: muted.contains(alert.klass),
       ),
     );
-    return AppRefreshIndicator(
-      onRefresh: _load,
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-        children: [
-          ...groupedSection(l10n.alertsActive, indent: 72, [
-            if (active.isEmpty)
-              ListTile(
-                leading: SoftIcon(
-                  Icons.check_circle_rounded,
-                  AppPalette.of(context).good,
+    return ReadableWidth(
+      child: AppRefreshIndicator(
+        onRefresh: _load,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+          children: [
+            ...groupedSection(l10n.alertsActive, indent: 72, [
+              if (active.isEmpty)
+                ListTile(
+                  leading: SoftIcon(
+                    Icons.check_circle_rounded,
+                    AppPalette.of(context).good,
+                  ),
+                  title: Text(l10n.alertsNone),
                 ),
-                title: Text(l10n.alertsNone),
-              ),
-            for (final alert in active) row(alert),
-          ]),
-          ...groupedSection(l10n.alertsDismissed, indent: 72, [
-            for (final alert in dismissed) row(alert),
-          ]),
-        ],
+              for (final alert in active) row(alert),
+            ]),
+            ...groupedSection(l10n.alertsDismissed, indent: 72, [
+              for (final alert in dismissed) row(alert),
+            ]),
+          ],
+        ),
       ),
     );
   }

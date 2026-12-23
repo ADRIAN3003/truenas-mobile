@@ -143,75 +143,84 @@ class _JobsTabState extends ConsumerState<JobsTab> {
     ref.listen(settingsProvider.select((s) => s.hiddenJobMethods), (_, _) {
       _load();
     });
-    final all = _jobs;
-    // Waiting and running jobs first, each group keeping the server's order.
-    final jobs = all == null
-        ? null
-        : [
-            ...all.where((j) => j.state.isActive),
-            ...all.where((j) => !j.state.isActive),
-          ];
+    final jobs = _jobs;
     if (jobs == null) {
       return _error == null
           ? const Center(child: CircularProgressIndicator.adaptive())
           : LoadErrorView(error: _error!, onRetry: _load);
     }
-    return AppRefreshIndicator(
-      onRefresh: _load,
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-        children: [
-          if (jobs.isEmpty) ...[
-            const SizedBox(height: 112),
-            Center(
-              child: Text(hidden.isEmpty ? l10n.jobsEmpty : l10n.jobsAllHidden),
-            ),
-            const SizedBox(height: 24),
-          ] else
-            GroupedCard(
-              indent: 72,
-              children: [
-                for (final job in jobs)
-                  _JobTile(job, onAbort: _abort, onHide: _hide),
-              ],
-            ),
-          if (hidden.isNotEmpty) ...[
-            const SizedBox(height: 16),
-            GroupedCard(
-              children: [
-                NavRow(
-                  icon: Icons.visibility_off_rounded,
-                  color: AppPalette.tileSlate,
-                  title: l10n.hiddenJobsTitle,
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        '${hidden.length}',
-                        style: TextStyle(color: AppPalette.of(context).muted),
+    return ReadableWidth(
+      child: AppRefreshIndicator(
+        onRefresh: _load,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+          children: [
+            if (jobs.isEmpty) ...[
+              const SizedBox(height: 112),
+              Center(
+                child: Text(
+                  hidden.isEmpty ? l10n.jobsEmpty : l10n.jobsAllHidden,
+                ),
+              ),
+              const SizedBox(height: 24),
+            ] else
+              for (final (title, group) in [
+                (l10n.jobsActive, jobs.where((j) => j.state.isActive)),
+                (l10n.jobsFinished, jobs.where((j) => !j.state.isActive)),
+              ])
+                if (group.isNotEmpty)
+                  ...groupedSection(title, indent: 72, [
+                    for (final job in group)
+                      _JobTile(
+                        job,
+                        key: ValueKey(job.id),
+                        onAbort: _abort,
+                        onHide: _hide,
                       ),
-                      const SizedBox(width: 4),
-                      const Chevron(),
-                    ],
-                  ),
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute<void>(
-                      builder: (_) => const HiddenJobsScreen(),
+                  ]),
+            if (hidden.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              GroupedCard(
+                children: [
+                  NavRow(
+                    icon: Icons.visibility_off_rounded,
+                    color: AppPalette.tileSlate,
+                    title: l10n.hiddenJobsTitle,
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          '${hidden.length}',
+                          style: TextStyle(color: AppPalette.of(context).muted),
+                        ),
+                        const SizedBox(width: 4),
+                        const Chevron(),
+                      ],
+                    ),
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute<void>(
+                        builder: (_) => const HiddenJobsScreen(),
+                      ),
                     ),
                   ),
-                ),
-              ],
-            ),
+                ],
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
 }
 
 class _JobTile extends StatelessWidget {
-  const _JobTile(this.job, {required this.onAbort, required this.onHide});
+  const _JobTile(
+    this.job, {
+    super.key,
+    required this.onAbort,
+    required this.onHide,
+  });
 
   final TrueNasJob job;
   final ValueChanged<TrueNasJob> onAbort;
@@ -251,38 +260,27 @@ class _JobTile extends StatelessWidget {
       if (started != null) DateFormat.MMMd(locale).add_jm().format(started),
     ].join(' · ');
     final percent = job.percent;
-    return ListTile(
+    return DetailRow(
       leading: SoftIcon(
         icon,
         statusColors(context, color).$1,
         semanticLabel: label,
       ),
-      title: Text(
-        jobLabel(l10n, job),
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-      ),
-      subtitle: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(meta),
-          if (job.state == JobState.running) ...[
-            const SizedBox(height: 6),
-            LinearProgressIndicator(
-              value: percent == null ? null : percent / 100,
+      title: jobLabel(l10n, job),
+      details: [
+        Text(meta),
+        if (job.state == JobState.running) ...[
+          LinearProgressIndicator(
+            value: percent == null ? null : percent / 100,
+          ),
+          if (job.progressText.isNotEmpty)
+            Text(
+              job.progressText,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
-            if (job.progressText.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text(
-                  job.progressText,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-          ],
         ],
-      ),
+      ],
       trailing: job.state.isActive && job.abortable || job.method.isNotEmpty
           ? Row(
               mainAxisSize: MainAxisSize.min,

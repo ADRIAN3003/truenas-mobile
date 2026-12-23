@@ -555,6 +555,100 @@ List<Widget> groupedSection(
     GroupedCard(indent: indent, children: rows),
 ];
 
+/// A list row whose details run under both the title and the controls beside
+/// it, so the controls never squeeze them. The icon stays centred on the row.
+class DetailRow extends StatelessWidget {
+  const DetailRow({
+    super.key,
+    required this.leading,
+    required this.title,
+    required this.details,
+    this.trailing,
+    this.end,
+    this.onTap,
+  });
+
+  final Widget leading;
+  final String title;
+  final List<Widget> details;
+
+  /// Controls on the title's line.
+  final Widget? trailing;
+
+  /// Centred on the whole row, such as a chevron.
+  final Widget? end;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 10, 8, 12),
+        child: Row(
+          children: [
+            leading,
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 32),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.listTileTheme.titleTextStyle,
+                          ),
+                        ),
+                        ?trailing,
+                      ],
+                    ),
+                  ),
+                  if (details.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2, right: 8),
+                      child: DefaultTextStyle.merge(
+                        style: theme.listTileTheme.subtitleTextStyle,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          spacing: 4,
+                          children: details,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            if (end case final end?)
+              Padding(padding: const EdgeInsets.only(right: 8), child: end),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Keeps a page's content a readable width on a tablet or a phone on its side.
+class ReadableWidth extends StatelessWidget {
+  const ReadableWidth({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 760),
+      child: child,
+    ),
+  );
+}
+
 /// A glyph in [color] on a soft tint of it, for status-coloured rows.
 class SoftIcon extends StatelessWidget {
   const SoftIcon(this.icon, this.color, {super.key, this.semanticLabel});

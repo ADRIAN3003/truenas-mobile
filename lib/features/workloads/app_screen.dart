@@ -8,6 +8,7 @@ import '../../core/api/workloads_api.dart';
 import '../../core/models/workloads.dart';
 import '../../core/session/truenas_session.dart';
 import '../../l10n/generated/app_localizations.dart';
+import 'action_grid.dart';
 import '../../shared/theme.dart';
 import '../../shared/ui.dart';
 import '../server/add_shortcut.dart';
@@ -105,227 +106,183 @@ class _AppScreenState extends ConsumerState<AppScreen> {
           ),
         ],
       ),
-      body: AppRefreshIndicator(
-        onRefresh: _reload,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-          children: [
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        AppIcon(url: app.iconUrl, size: 48),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            app.title ?? app.name,
-                            style: theme.textTheme.titleMedium,
-                          ),
-                        ),
-                        WorkloadStateLabel(state: app.state),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    InfoRow(l10n.appVersion, app.version),
-                    if (app.upgradeAvailable && app.latestVersion != null)
-                      InfoRow(l10n.appLatestVersion, app.latestVersion!),
-                    InfoRow(l10n.appContainersRunning, '${app.containers}'),
-                    if (app.customApp) InfoRow(l10n.appCustom, '✓'),
-                    if (app.imageUpdatesAvailable)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 4),
-                        child: Text(
-                          l10n.appImageUpdates,
-                          style: theme.textTheme.bodySmall,
-                        ),
-                      ),
-                    const SizedBox(height: 12),
-                    if (_busy)
-                      const LinearProgressIndicator()
-                    else
-                      _ActionGrid(
-                        primary: actions.contains(WorkloadAction.upgrade)
-                            ? FilledButton.icon(
-                                onPressed: () => _run(WorkloadAction.upgrade),
-                                icon: const Icon(Icons.upgrade),
-                                label: Text(
-                                  actionLabel(l10n, WorkloadAction.upgrade),
-                                ),
-                              )
-                            : null,
-                        buttons: [
-                          for (final action in actions)
-                            if (action != WorkloadAction.upgrade)
-                              OutlinedButton(
-                                onPressed: () => _run(action),
-                                child: Text(actionLabel(l10n, action)),
-                              ),
-                          if (app.state.isUp ||
-                              app.state == WorkloadState.crashed)
-                            OutlinedButton.icon(
-                              onPressed: () => openAppLogs(
-                                context,
-                                widget.session,
-                                app.name,
-                              ),
-                              icon: const Icon(Icons.article_outlined),
-                              label: Text(l10n.appLogsTitle),
-                            ),
-                          if (app.state == WorkloadState.running)
-                            OutlinedButton.icon(
-                              onPressed: () => openAppShell(
-                                context,
-                                widget.session,
-                                app.name,
-                              ),
-                              icon: const Icon(Icons.terminal),
-                              label: Text(l10n.shellTitle),
-                            ),
-                        ],
-                        wide: [
-                          if (_canEdit)
-                            OutlinedButton.icon(
-                              onPressed: _edit,
-                              icon: const Icon(Icons.tune_rounded),
-                              label: Text(l10n.appEditConfig),
-                            ),
-                          if (canAddShortcut(ref))
-                            OutlinedButton.icon(
-                              onPressed: () => addAppShortcut(
-                                context,
-                                ref,
-                                widget.session,
-                                app.name,
-                              ),
-                              icon: const Icon(Icons.add_to_home_screen),
-                              label: Text(l10n.shortcutAdd),
-                            ),
-                        ],
-                      ),
-                  ],
-                ),
-              ),
-            ),
-            if (app.portals.isNotEmpty) ...[
-              SectionHeader(l10n.appPortals),
-              GroupedCard(
-                indent: 72,
-                children: [
-                  for (final MapEntry(key: label, value: url)
-                      in app.portals.entries)
-                    ListTile(
-                      leading: const IconTile(
-                        Icons.open_in_browser_rounded,
-                        AppPalette.tileBlue,
-                        size: 40,
-                      ),
-                      title: Text(label),
-                      subtitle: SelectableText(url),
-                      trailing: IconButton(
-                        tooltip: MaterialLocalizations.of(context)
-                            .copyButtonLabel,
-                        icon: const Icon(Icons.copy),
-                        onPressed: () async {
-                          await Clipboard.setData(ClipboardData(text: url));
-                          if (!context.mounted) return;
-                          ScaffoldMessenger.of(
-                            context,
-                          ).showSnackBar(SnackBar(content: Text(l10n.copied)));
-                        },
-                      ),
-                    ),
-                ],
-              ),
-            ],
-            if (app.images.isNotEmpty) ...[
-              SectionHeader(l10n.appImages),
-              GroupedCard(
-                indent: 56,
-                children: [
-                  for (final image in app.images)
-                    ListTile(
-                      dense: true,
-                      leading: Icon(
-                        Icons.layers_rounded,
-                        color: AppPalette.of(context).muted,
-                      ),
-                      title: Text(image),
-                    ),
-                ],
-              ),
-            ],
-            if (app.notes != null && app.notes!.trim().isNotEmpty) ...[
-              SectionHeader(l10n.appNotes),
+      body: ReadableWidth(
+        child: AppRefreshIndicator(
+          onRefresh: _reload,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+            children: [
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(16),
-                  // Catalog notes are Markdown, often with links.
-                  child: MarkdownBody(
-                    data: app.notes!.trim(),
-                    selectable: true,
-                    onTapLink: (_, href, _) {
-                      final uri = href == null ? null : Uri.tryParse(href);
-                      if (uri != null) {
-                        launchUrl(uri, mode: LaunchMode.externalApplication);
-                      }
-                    },
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          AppIcon(url: app.iconUrl, size: 48),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              app.title ?? app.name,
+                              style: theme.textTheme.titleMedium,
+                            ),
+                          ),
+                          WorkloadStateLabel(state: app.state),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      InfoRow(l10n.appVersion, app.version),
+                      if (app.upgradeAvailable && app.latestVersion != null)
+                        InfoRow(l10n.appLatestVersion, app.latestVersion!),
+                      InfoRow(l10n.appContainersRunning, '${app.containers}'),
+                      if (app.customApp) InfoRow(l10n.appCustom, '✓'),
+                      if (app.imageUpdatesAvailable)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 4),
+                          child: Text(
+                            l10n.appImageUpdates,
+                            style: theme.textTheme.bodySmall,
+                          ),
+                        ),
+                      const SizedBox(height: 12),
+                      if (_busy)
+                        const LinearProgressIndicator()
+                      else
+                        ActionGrid(
+                          primary: actions.contains(WorkloadAction.upgrade)
+                              ? FilledButton.icon(
+                                  onPressed: () => _run(WorkloadAction.upgrade),
+                                  icon: const Icon(Icons.upgrade),
+                                  label: Text(
+                                    actionLabel(l10n, WorkloadAction.upgrade),
+                                  ),
+                                )
+                              : null,
+                          buttons: [
+                            for (final action in actions)
+                              if (action != WorkloadAction.upgrade)
+                                OutlinedButton(
+                                  onPressed: () => _run(action),
+                                  child: Text(actionLabel(l10n, action)),
+                                ),
+                            if (app.state.isUp ||
+                                app.state == WorkloadState.crashed)
+                              OutlinedButton.icon(
+                                onPressed: () => openAppLogs(
+                                  context,
+                                  widget.session,
+                                  app.name,
+                                ),
+                                icon: const Icon(Icons.article_outlined),
+                                label: Text(l10n.appLogsTitle),
+                              ),
+                            if (app.state == WorkloadState.running)
+                              OutlinedButton.icon(
+                                onPressed: () => openAppShell(
+                                  context,
+                                  widget.session,
+                                  app.name,
+                                ),
+                                icon: const Icon(Icons.terminal),
+                                label: Text(l10n.shellTitle),
+                              ),
+                          ],
+                          wide: [
+                            if (_canEdit)
+                              OutlinedButton.icon(
+                                onPressed: _edit,
+                                icon: const Icon(Icons.tune_rounded),
+                                label: Text(l10n.appEditConfig),
+                              ),
+                            if (canAddShortcut(ref))
+                              OutlinedButton.icon(
+                                onPressed: () => addAppShortcut(
+                                  context,
+                                  ref,
+                                  widget.session,
+                                  app.name,
+                                ),
+                                icon: const Icon(Icons.add_to_home_screen),
+                                label: Text(l10n.shortcutAdd),
+                              ),
+                          ],
+                        ),
+                    ],
                   ),
                 ),
               ),
+              if (app.portals.isNotEmpty) ...[
+                SectionHeader(l10n.appPortals),
+                GroupedCard(
+                  indent: 72,
+                  children: [
+                    for (final MapEntry(key: label, value: url)
+                        in app.portals.entries)
+                      ListTile(
+                        leading: const IconTile(
+                          Icons.open_in_browser_rounded,
+                          AppPalette.tileBlue,
+                          size: 40,
+                        ),
+                        title: Text(label),
+                        subtitle: SelectableText(url),
+                        trailing: IconButton(
+                          tooltip: MaterialLocalizations.of(context)
+                              .copyButtonLabel,
+                          icon: const Icon(Icons.copy),
+                          onPressed: () async {
+                            await Clipboard.setData(ClipboardData(text: url));
+                            if (!context.mounted) return;
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text(l10n.copied)),
+                            );
+                          },
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+              if (app.images.isNotEmpty) ...[
+                SectionHeader(l10n.appImages),
+                GroupedCard(
+                  indent: 56,
+                  children: [
+                    for (final image in app.images)
+                      ListTile(
+                        dense: true,
+                        leading: Icon(
+                          Icons.layers_rounded,
+                          color: AppPalette.of(context).muted,
+                        ),
+                        title: Text(image),
+                      ),
+                  ],
+                ),
+              ],
+              if (app.notes != null && app.notes!.trim().isNotEmpty) ...[
+                SectionHeader(l10n.appNotes),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    // Catalog notes are Markdown, often with links.
+                    child: MarkdownBody(
+                      data: app.notes!.trim(),
+                      selectable: true,
+                      onTapLink: (_, href, _) {
+                        final uri = href == null ? null : Uri.tryParse(href);
+                        if (uri != null) {
+                          launchUrl(uri, mode: LaunchMode.externalApplication);
+                        }
+                      },
+                    ),
+                  ),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
   }
-}
-
-/// The app's actions as buttons of one width: the main one on its own line,
-/// the others side by side.
-class _ActionGrid extends StatelessWidget {
-  const _ActionGrid({
-    required this.primary,
-    required this.buttons,
-    required this.wide,
-  });
-
-  final Widget? primary;
-
-  /// Short labels, shared out over rows.
-  final List<Widget> buttons;
-
-  /// Long labels, each on a row of its own so no word is broken.
-  final List<Widget> wide;
-
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) {
-      // One button a line at large text, so words are not broken.
-      final columns = MediaQuery.textScalerOf(context).scale(1) > 1.3
-          ? 1
-          : constraints.maxWidth >= 480
-          ? 3
-          : 2;
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 8,
-        children: [
-          ?primary,
-          for (var i = 0; i < buttons.length; i += columns)
-            Row(
-              spacing: 8,
-              children: [
-                for (final button in buttons.skip(i).take(columns))
-                  Expanded(child: button),
-              ],
-            ),
-          ...wide,
-        ],
-      );
-    },
-  );
 }

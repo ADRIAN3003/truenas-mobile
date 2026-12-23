@@ -79,31 +79,45 @@ class _DisksScreenState extends State<DisksScreen> {
         : disk.rotationRate != null
         ? l10n.diskRpm(disk.rotationRate!)
         : null;
-    return ListTile(
+    return DetailRow(
       leading: IconTile(
         disk.isSsd ? Icons.memory_rounded : Icons.album_rounded,
         disk.isSsd ? AppPalette.tileTeal : AppPalette.tileSlate,
         size: 40,
       ),
-      title: Text([disk.name, formatBytes(disk.size), ?kind].join(' · ')),
-      subtitle: Text(
-        [
-          if (disk.model != null && disk.model!.isNotEmpty) disk.model!,
-          if (disk.serial != null && disk.serial!.isNotEmpty)
-            l10n.diskSerial(disk.serial!),
-          disk.pool == null ? l10n.diskUnused : l10n.diskPool(disk.pool!),
-        ].join('\n'),
-      ),
-      isThreeLine: true,
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (temperature != null)
-            Text(l10n.cpuTemperature(temperature.toStringAsFixed(0))),
-          const SizedBox(width: 4),
-          const Chevron(),
-        ],
-      ),
+      title: [disk.name, formatBytes(disk.size), ?kind].join(' · '),
+      details: [
+        Text(
+          [
+            if (disk.model != null && disk.model!.isNotEmpty) disk.model!,
+            if (disk.serial != null && disk.serial!.isNotEmpty)
+              l10n.diskSerial(disk.serial!),
+          ].join(' · '),
+        ),
+        Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          children: [
+            StatusPill(
+              label: disk.pool == null
+                  ? l10n.diskUnused
+                  : l10n.diskPool(disk.pool!),
+              tone: StatusTone.neutral,
+            ),
+            if (temperature != null)
+              StatusPill(
+                label: l10n.cpuTemperature(temperature.toStringAsFixed(0)),
+                // Drives are rated to about 60 °C; 50 is worth a look.
+                tone: temperature >= 60
+                    ? StatusTone.critical
+                    : temperature >= 50
+                    ? StatusTone.warning
+                    : StatusTone.good,
+              ),
+          ],
+        ),
+      ],
+      end: const Chevron(),
       onTap: () async {
         await Navigator.push(
           context,

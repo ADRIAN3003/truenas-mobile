@@ -109,44 +109,54 @@ class _ApiExplorerScreenState extends State<ApiExplorerScreen>
             (services[m.service] ??= []).add(m);
           }
           final names = services.keys.toList();
-          return ListView.builder(
-            itemCount: names.length,
-            itemBuilder: (context, i) {
-              final name = names[i];
-              final list = services[name]!;
-              return ListTile(
-                leading: const IconTile(
-                  Icons.folder_rounded,
-                  AppPalette.tileSlate,
-                ),
-                title: Text(name),
-                subtitle: Text(l10n.explorerMethodCount(list.length)),
-                trailing: const Chevron(),
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute<void>(
-                    builder: (_) => Scaffold(
-                      appBar: AppBar(title: Text(name)),
-                      body: ListView(
-                        children: [
-                          for (final m in list)
-                            MethodTile(
-                              method: m,
-                              onTap: () => _open(m),
-                              short: true,
-                            ),
-                        ],
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(16, 2, 16, 24),
+            children: [
+              GroupedCard(
+                indent: 72,
+                children: [
+                  for (final name in names)
+                    ListTile(
+                      leading: const IconTile(
+                        Icons.folder_rounded,
+                        AppPalette.tileSlate,
                       ),
+                      title: Text(name),
+                      subtitle: Text(
+                        l10n.explorerMethodCount(services[name]!.length),
+                      ),
+                      trailing: const Chevron(),
+                      onTap: () => _openService(name, services[name]!),
                     ),
-                  ),
-                ),
-              );
-            },
+                ],
+              ),
+            ],
           );
         },
       ),
     );
   }
+
+  void _openService(String name, List<ApiMethod> list) => Navigator.push(
+    context,
+    MaterialPageRoute<void>(
+      builder: (_) => Scaffold(
+        appBar: AppBar(title: Text(name)),
+        body: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          children: [
+            GroupedCard(
+              indent: 72,
+              children: [
+                for (final m in list)
+                  MethodTile(method: m, onTap: () => _open(m), short: true),
+              ],
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 /// A method in a list: its name, first line of documentation and badges.

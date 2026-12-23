@@ -3909,4 +3909,59 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vmDeleteDisks => 'Also destroy its disks (deletes their data)';
+
+  @override
+  String get jobsActive => 'In progress';
+
+  @override
+  String get jobsFinished => 'Finished';
+
+  @override
+  String storageDiskCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count disks',
+      one: '1 disk',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String storageHottest(String temp) {
+    return 'warmest $temp °C';
+  }
+
+  @override
+  String storageTaskCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tasks',
+      one: '1 task',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String storageTasksFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tasks failed',
+      one: '1 task failed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dashboardUptime(String time) {
+    return 'up $time';
+  }
+
+  @override
+  String get commonYes => 'Yes';
+
+  @override
+  String get commonNo => 'No';
 }

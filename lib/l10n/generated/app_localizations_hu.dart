@@ -3881,4 +3881,59 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get vmDeleteDisks =>
       'A lemezei megsemmisítése is (az adatok törlődnek)';
+
+  @override
+  String get jobsActive => 'Folyamatban';
+
+  @override
+  String get jobsFinished => 'Befejezett';
+
+  @override
+  String storageDiskCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lemez',
+      one: '1 lemez',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String storageHottest(String temp) {
+    return 'legmelegebb $temp °C';
+  }
+
+  @override
+  String storageTaskCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count feladat',
+      one: '1 feladat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String storageTasksFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count feladat sikertelen',
+      one: '1 feladat sikertelen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dashboardUptime(String time) {
+    return '$time óta fut';
+  }
+
+  @override
+  String get commonYes => 'Igen';
+
+  @override
+  String get commonNo => 'Nem';
 }

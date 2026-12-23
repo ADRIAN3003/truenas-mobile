@@ -301,48 +301,37 @@ class _TaskTile extends StatelessWidget {
       TaskStatus.never => (Icons.remove_circle_outline, muted, l10n.taskNever),
     };
     final lastRun = task.lastRun;
-    return ListTile(
+    return DetailRow(
       leading: IconTile(kindIcon(task.kind), kindColor(task.kind), size: 40),
-      title: Text(task.name),
+      title: task.name,
       onTap: task.kind != ProtectionKind.snapshot
           ? () => onAction('edit')
           : null,
-      subtitle: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (detail.isNotEmpty)
-            Text(detail, maxLines: 3, overflow: TextOverflow.ellipsis),
-          Padding(
-            padding: const EdgeInsets.only(top: 4),
-            child: Wrap(
-              spacing: 12,
-              children: [
-                StatusLabel(icon: icon, color: color, label: label),
-                if (lastRun != null && !running)
-                  Text(
-                    l10n.taskLastRun(
-                      DateFormat.MMMd(locale)
-                          .add_jm()
-                          .format(lastRun.toLocal()),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          if (task.error case final error?
-              when task.status == TaskStatus.failed)
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Text(
-                error,
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: theme.colorScheme.error),
+      details: [
+        if (detail.isNotEmpty)
+          Text(detail, maxLines: 3, overflow: TextOverflow.ellipsis),
+        Wrap(
+          spacing: 12,
+          runSpacing: 4,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            StatusLabel(icon: icon, color: color, label: label),
+            if (lastRun != null && !running)
+              Text(
+                l10n.taskLastRun(
+                  DateFormat.MMMd(locale).add_jm().format(lastRun.toLocal()),
+                ),
               ),
-            ),
-        ],
-      ),
-      isThreeLine: true,
+          ],
+        ),
+        if (task.error case final error? when task.status == TaskStatus.failed)
+          Text(
+            error,
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(color: theme.colorScheme.error),
+          ),
+      ],
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

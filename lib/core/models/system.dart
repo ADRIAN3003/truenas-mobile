@@ -16,6 +16,7 @@ class LocalUser {
     this.groupIds = const [],
     this.shell = '',
     this.sshPublicKey = '',
+    this.webshare,
   });
 
   factory LocalUser.fromJson(Map<String, dynamic> json) => LocalUser(
@@ -35,6 +36,7 @@ class LocalUser {
     ],
     shell: (json['shell'] ?? '').toString(),
     sshPublicKey: (json['sshpubkey'] ?? '').toString(),
+    webshare: json['webshare'] as bool?,
   );
 
   /// `group` is an object with an `id` on a user from `user.query`; the
@@ -57,6 +59,9 @@ class LocalUser {
   final bool locked;
   final bool smb;
   final bool twoFactor;
+
+  /// May use WebShare (TrueNAS 27); null on servers without it.
+  final bool? webshare;
   final String? email;
 
   /// The database id of the primary group, when the server said which.

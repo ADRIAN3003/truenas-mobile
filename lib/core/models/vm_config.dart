@@ -132,7 +132,8 @@ class VmDraft {
       ..hypervEnlightenments = json['hyperv_enlightenments'] == true
       ..trustedPlatformModule = json.containsKey('trusted_platform_module')
           ? json['trusted_platform_module'] == true
-          : null;
+          : null
+      ..videoModel = json['video_model'] as String?;
   }
 
   String name = '';
@@ -165,6 +166,10 @@ class VmDraft {
   /// Null when the server has no such setting, so nothing is sent.
   bool? trustedPlatformModule;
 
+  /// `VGA`, `VIRTIO` or `QXL` (TrueNAS 27). Null when the server has no
+  /// such setting, or for a new machine, which gets the server's default.
+  String? videoModel;
+
   /// Total virtual CPUs.
   int get totalCpus => vcpus * cores * threads;
 
@@ -186,6 +191,7 @@ class VmDraft {
     'ensure_display_device': ensureDisplayDevice,
     'hyperv_enlightenments': hypervEnlightenments,
     'trusted_platform_module': ?trustedPlatformModule,
+    'video_model': ?videoModel,
   };
 
   /// Only what differs from [original] (a `vm.query` row), which is all

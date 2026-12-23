@@ -129,6 +129,19 @@ void main() {
     });
   }
 
+  test('snapshots of a 27 server keep their sizes and dates', () async {
+    await connect();
+    server.v27 = true;
+    final snapshots = await session.storage.snapshots('tank/media');
+    expect(snapshots.map((s) => s.name), ['auto-2', 'auto-1']);
+    expect(snapshots.first.used, 1024);
+    expect(snapshots.first.referenced, 4096);
+    expect(
+      snapshots.first.created,
+      DateTime.fromMillisecondsSinceEpoch(1760100000000),
+    );
+  });
+
   test('rollback sends clone and force options only when asked', () async {
     await connect();
     await session.storage.rollbackSnapshot(

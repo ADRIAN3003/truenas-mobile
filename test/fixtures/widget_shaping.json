@@ -479,6 +479,34 @@
       "arguments": [
        9
       ]
+     },
+     {
+      "id": 4,
+      "method": "zpool.scrub.run",
+      "state": "RUNNING",
+      "progress": {
+       "percent": 0,
+       "description": ""
+      },
+      "arguments": [
+       {
+        "pool_name": "boot-pool"
+       }
+      ]
+     },
+     {
+      "id": 5,
+      "method": "zpool.scrub.run",
+      "state": "RUNNING",
+      "progress": {
+       "percent": 7,
+       "description": "Scrub in progress"
+      },
+      "arguments": [
+       {
+        "pool_name": "tank"
+       }
+      ]
      }
     ],
     "apps": [
@@ -538,6 +566,12 @@
        "kind": "cloudSync",
        "title": "Cloud sync",
        "detail": "Waiting"
+      },
+      {
+       "kind": "scrub",
+       "title": "Scrub · tank",
+       "percent": 7.0,
+       "detail": "Scrub in progress"
       }
      ]
     },

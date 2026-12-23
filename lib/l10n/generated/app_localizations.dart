@@ -2018,6 +2018,12 @@ abstract class AppLocalizations {
   /// **'Update available'**
   String get appUpdateAvailable;
 
+  /// Badge on an app that asks for something to be done.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs attention'**
+  String get appActionRequired;
+
   /// Badge on an app with newer container images.
   ///
   /// In en, this message translates to:
@@ -2173,6 +2179,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Added {name}'**
   String userCreated(String name);
+
+  /// Switch for a user's access to WebShare (files in a browser).
+  ///
+  /// In en, this message translates to:
+  /// **'Allow WebShare access'**
+  String get userWebshare;
 
   /// Status for a locked user.
   ///
@@ -6025,6 +6037,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Advanced'**
   String get vmSectionAdvanced;
+
+  /// Which video card a virtual machine emulates.
+  ///
+  /// In en, this message translates to:
+  /// **'Video adapter'**
+  String get vmVideoModel;
 
   /// Virtual machine editor: Add a display device
   ///

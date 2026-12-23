@@ -34,6 +34,24 @@ void main() {
       expect(app?.target, 'plex');
     });
 
+    test('knows the scrubs of a 27 server', () {
+      final scrub = TrackedJob.of(
+        TrueNasJob.fromJson(
+          jobJson(
+            1,
+            'zpool.scrub.run',
+            text: 'Scrub in progress',
+            arguments: [
+              {'pool_name': 'tank'},
+            ],
+          ),
+        ),
+      );
+      expect(scrub?.kind, JobKind.scrub);
+      expect(scrub?.target, 'tank');
+      expect(scrub?.isNoop, isFalse);
+    });
+
     test('counts "update all apps" (core.bulk) as an app update', () {
       final bulk = TrackedJob.of(
         TrueNasJob.fromJson(
@@ -88,6 +106,19 @@ void main() {
       expect(tracker.snapshot.jobs.map((t) => t.id), [1]);
       expect(tracker.snapshot.jobs.single.job.percent, 12);
       expect(tracker.snapshot.connected, isTrue);
+    });
+
+    test('shows a 27 scrub only once it really scrubs', () async {
+      source.active.add(jobJson(1, 'zpool.scrub.run'));
+      tracker.start();
+      await settle();
+      expect(tracker.snapshot.jobs, isEmpty);
+
+      source.emit('changed', 1, {
+        'progress': {'percent': 3, 'description': 'Scrub in progress'},
+      });
+      await settle();
+      expect(tracker.snapshot.jobs.single.job.percent, 3);
     });
 
     test('follows progress events and the end of a job', () async {

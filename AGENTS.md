@@ -65,6 +65,19 @@ owner's say-so.
   `update.check_available/update.update` (25.04) vs
   `update.status/update.run` (25.10+); SMB `ro` vs `readonly`.
 - 25.04 `group.query` cannot `order_by` name; sort client side.
+- 27 (checked against the `TS-27.0.1` middleware source, not on a real NAS):
+  `pool.snapshot.query` returns no properties unless `extra.properties` names
+  them, and `creation` is in seconds (`{$date}` before). Scheduled scrubs are
+  `zpool.scrub.run` jobs, and so is the daily "is one due?" check, which ends
+  at once without a progress description (`TrackedJob.isNoop`).
+  `pool.scrub.scrub` is deprecated but served. `vm.device.nic_attach_choices`
+  groups names under `BRIDGE`/`MACVLAN`. `virt.instance.*`, `smart.test.*`
+  and `disk.smart_attributes` are gone. New fields the app shows:
+  `action_required` on apps, `video_model` on VMs, `webshare` on users.
+- To check a new release, compare the models under
+  `src/middlewared/middlewared/api/<version>` in `truenas/middleware` at its
+  tag, then read the plugin behind each method the app calls: the snapshot
+  change above does not show in the models.
 - Login is tied to the socket. Phones drop sockets in the background, so
   `ReconnectingJsonRpcClient` reconnects and signs in again; event
   subscriptions renew on its `reconnected` stream.

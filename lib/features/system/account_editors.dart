@@ -65,6 +65,7 @@ class _UserEditorState extends State<UserEditor>
   late final _sshKey = TextEditingController(text: _user.sshPublicKey);
   final _password = TextEditingController();
   late bool _smb = _user.smb;
+  late bool? _webshare = _user.webshare;
   late bool _locked = _user.locked;
   late String _shell = _user.shell;
   late int? _primaryGroup = _user.primaryGroupId;
@@ -112,6 +113,7 @@ class _UserEditorState extends State<UserEditor>
         'email': blankToNull(_email.text),
       if (_password.text.isNotEmpty) 'password': _password.text,
       if (!user.builtin && _smb != user.smb) 'smb': _smb,
+      if (!user.builtin && _webshare != user.webshare) 'webshare': _webshare,
       if (!user.builtin && _locked != user.locked) 'locked': _locked,
       if (_shell != user.shell && _shell.isNotEmpty) 'shell': _shell,
       if (_sshKey.text.trim() != user.sshPublicKey.trim())
@@ -268,6 +270,12 @@ class _UserEditorState extends State<UserEditor>
                       value: _smb,
                       onChanged: (v) => setState(() => _smb = v),
                     ),
+                    if (_webshare case final webshare?)
+                      AppSwitchTile(
+                        title: Text(l10n.userWebshare),
+                        value: webshare,
+                        onChanged: (v) => setState(() => _webshare = v),
+                      ),
                     AppSwitchTile(
                       title: Text(l10n.userLocked),
                       value: _locked,

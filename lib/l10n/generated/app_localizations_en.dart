@@ -1151,6 +1151,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appUpdateAvailable => 'Update available';
 
   @override
+  String get appActionRequired => 'Needs attention';
+
+  @override
   String get appImageUpdates => 'Newer images available';
 
   @override
@@ -1232,6 +1235,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String userCreated(String name) {
     return 'Added $name';
   }
+
+  @override
+  String get userWebshare => 'Allow WebShare access';
 
   @override
   String get userLocked => 'Locked';
@@ -3677,6 +3683,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vmSectionAdvanced => 'Advanced';
+
+  @override
+  String get vmVideoModel => 'Video adapter';
 
   @override
   String get vmEnsureDisplay => 'Add a display device';

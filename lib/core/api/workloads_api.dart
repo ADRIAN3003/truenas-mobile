@@ -304,9 +304,15 @@ class WorkloadsApi {
       try {
         if (!await _catalog.has(method)) return const {};
         final result = await _client.call(method);
-        return result is Map
-            ? {for (final e in result.entries) '${e.key}': '${e.value}'}
-            : const {};
+        if (result is! Map) return const {};
+        return {
+          for (final e in result.entries)
+            // 27 groups the NIC choices: `{BRIDGE: [br0], MACVLAN: [...]}`.
+            if (e.value case final List<dynamic> names)
+              for (final name in names) '$name': '$name'
+            else
+              '${e.key}': '${e.value}',
+        };
       } catch (_) {
         return const {};
       }

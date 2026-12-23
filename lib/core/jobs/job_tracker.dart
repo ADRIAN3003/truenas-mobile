@@ -88,7 +88,8 @@ class JobTracker {
   Stream<JobsSnapshot> get snapshots => _snapshots.stream;
 
   JobsSnapshot get snapshot {
-    final jobs = _jobs.values.toList()..sort((a, b) => a.id.compareTo(b.id));
+    final jobs = _jobs.values.where((t) => !t.isNoop).toList()
+      ..sort((a, b) => a.id.compareTo(b.id));
     return JobsSnapshot(jobs, connected: _connected);
   }
 

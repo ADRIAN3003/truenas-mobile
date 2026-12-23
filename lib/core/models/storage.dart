@@ -214,13 +214,15 @@ class Snapshot {
     final properties = asMap(json['properties']);
     Object? parsed(String key) => asMap(properties[key])['parsed'];
     final id = (json['id'] ?? json['name'] ?? '').toString();
+    // `{$date: ms}` up to 25.10, seconds since the epoch on 27.
+    final creation = parsed('creation');
     return Snapshot(
       id: id,
       dataset: (json['dataset'] ?? id.split('@').first).toString(),
       name: (json['snapshot_name'] ?? id.split('@').last).toString(),
       used: asInt(parsed('used')),
       referenced: asInt(parsed('referenced')),
-      created: asDate(parsed('creation')),
+      created: asDate(creation is num ? creation * 1000 : creation),
     );
   }
 

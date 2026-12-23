@@ -1618,6 +1618,10 @@
   "@appUpdateAvailable": {
     "description": "Badge on an app with a newer version."
   },
+  "appActionRequired": "Needs attention",
+  "@appActionRequired": {
+    "description": "Badge on an app that asks for something to be done."
+  },
   "appImageUpdates": "Newer images available",
   "@appImageUpdates": {
     "description": "Badge on an app with newer container images."
@@ -1734,6 +1738,10 @@
         "type": "String"
       }
     }
+  },
+  "userWebshare": "Allow WebShare access",
+  "@userWebshare": {
+    "description": "Switch for a user's access to WebShare (files in a browser)."
   },
   "userLocked": "Locked",
   "@userLocked": {
@@ -4941,6 +4949,10 @@
   "vmSectionAdvanced": "Advanced",
   "@vmSectionAdvanced": {
     "description": "Virtual machine editor: Advanced"
+  },
+  "vmVideoModel": "Video adapter",
+  "@vmVideoModel": {
+    "description": "Which video card a virtual machine emulates."
   },
   "vmEnsureDisplay": "Add a display device",
   "@vmEnsureDisplay": {

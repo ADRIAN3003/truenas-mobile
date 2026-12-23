@@ -65,6 +65,18 @@ void main() {
     expect(notifier.shownJobs, hasLength(1));
   });
 
+  test('the daily scrub check of 27 is not announced', () async {
+    await check();
+    // Not due: it ends without ever saying what it does. Then a real one.
+    server.jobs.add(job(200, 'zpool.scrub.run'));
+    server.jobs.add({
+      ...job(201, 'zpool.scrub.run'),
+      'progress': {'percent': 100, 'description': 'Scrub finished'},
+    });
+    await check();
+    expect(notifier.shownJobs, ['Home: job 201 done']);
+  });
+
   test('a job that was running is announced when it ends', () async {
     server.jobs.add(
       job(200, 'replication.run', state: 'RUNNING', arguments: [1]),

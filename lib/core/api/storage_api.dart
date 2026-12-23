@@ -27,8 +27,9 @@ class StorageApi {
   }
 
   /// Starts, pauses or stops a scrub. Returns the job id.
-  /// `pool.scrub.scrub` exists in every supported release (deprecated, but
-  /// still served, in 27).
+  /// `pool.scrub.scrub` exists in every supported release. 27 deprecates it
+  /// for `zpool.scrub.run`, which only logs a refused start as an alert, so
+  /// the old method stays while the server has it.
   Future<int> scrub(String pool, ScrubAction action) async => asInt(
     await _client.call('pool.scrub.scrub', [pool, action.name.toUpperCase()]),
   );
@@ -73,6 +74,13 @@ class StorageApi {
       [
         ['dataset', '=', dataset],
       ],
+      // 27 returns no properties unless they are named; older releases
+      // then read just these.
+      {
+        'extra': {
+          'properties': ['used', 'referenced', 'creation'],
+        },
+      },
     ]) as List<dynamic>;
     final snapshots = result.map((e) => Snapshot.fromJson(asMap(e))).toList()
       ..sort(

@@ -16,6 +16,7 @@ import '../../shared/theme.dart';
 import '../../shared/ui.dart';
 import '../../shared/viz_colors.dart';
 import '../../shared/widgets.dart';
+import '../storage/pool_screen.dart';
 import '../storage/storage_helpers.dart';
 import '../reporting/history_screen.dart';
 
@@ -156,7 +157,20 @@ class _DashboardTabState extends State<DashboardTab> {
           ];
     final pools = [
       if (_pools != null || _poolsError != null)
-        _PoolsCard(pools: _pools, error: _poolsError, onRetry: _loadPools),
+        _PoolsCard(
+          pools: _pools,
+          error: _poolsError,
+          onRetry: _loadPools,
+          onOpen: (id) async {
+            await Navigator.push(
+              context,
+              MaterialPageRoute<void>(
+                builder: (_) => PoolScreen(session: widget.session, poolId: id),
+              ),
+            );
+            if (mounted) await _loadPools();
+          },
+        ),
     ];
     return AppRefreshIndicator(
       edgeOffset: ChromeInsets.of(context).top,
@@ -351,22 +365,28 @@ class _ServerHeader extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              label,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.labelSmall?.copyWith(
-                                color: onHeroMuted,
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                label,
+                                maxLines: 1,
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: onHeroMuted,
+                                ),
                               ),
                             ),
                             const SizedBox(height: 2),
-                            Text(
-                              value,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                color: onHero,
-                                fontWeight: FontWeight.w600,
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                value,
+                                maxLines: 1,
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  color: onHero,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
                             ),
                           ],
@@ -592,11 +612,14 @@ class _NetworkCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(label, style: theme.textTheme.labelSmall),
-              Text(
-                formatBitRate(value),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.titleMedium,
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  formatBitRate(value),
+                  maxLines: 1,
+                  style: theme.textTheme.titleMedium,
+                ),
               ),
             ],
           ),
@@ -655,7 +678,15 @@ class _NetworkCard extends StatelessWidget {
 }
 
 class _PoolsCard extends StatelessWidget {
-  const _PoolsCard({required this.pools, this.error, this.onRetry});
+  const _PoolsCard({
+    required this.pools,
+    required this.onOpen,
+    this.error,
+    this.onRetry,
+  });
+
+  /// Opens the page of the pool with this id.
+  final ValueChanged<int> onOpen;
 
   /// Null while no list was ever loaded.
   final List<PoolSummary>? pools;
@@ -686,58 +717,62 @@ class _PoolsCard extends StatelessWidget {
           : Column(
               children: [
                 for (final (i, pool) in pools!.indexed)
-                  Padding(
-                    padding: EdgeInsets.only(top: i == 0 ? 0 : 16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                pool.name,
-                                style: theme.textTheme.titleMedium,
-                              ),
-                            ),
-                            StatusPill(
-                              label: pool.status,
-                              // Same colours as the Storage page: DEGRADED is
-                              // yellow, only a faulted or offline pool red.
-                              tone:
-                                  pool.status.toUpperCase() == 'ONLINE' &&
-                                      !pool.healthy
-                                  ? StatusTone.warning
-                                  : zfsStatusTone(pool.status.toUpperCase()),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 10),
-                        SegmentedBar(
-                          height: 8,
-                          segments: [
-                            (pool.usedFraction, colors.series1),
-                            (1 - pool.usedFraction, colors.track),
-                          ],
-                        ),
-                        const SizedBox(height: 6),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                l10n.poolUsage(
-                                  formatBytes(pool.allocated),
-                                  formatBytes(pool.size),
+                  InkWell(
+                    onTap: pool.id == null ? null : () => onOpen(pool.id!),
+                    borderRadius: BorderRadius.circular(8),
+                    child: Padding(
+                      padding: EdgeInsets.only(top: i == 0 ? 0 : 16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  pool.name,
+                                  style: theme.textTheme.titleMedium,
                                 ),
-                                style: theme.textTheme.bodySmall,
                               ),
-                            ),
-                            Text(
-                              '${(pool.usedFraction * 100).round()}%',
-                              style: theme.textTheme.labelMedium,
-                            ),
-                          ],
-                        ),
-                      ],
+                              StatusPill(
+                                label: pool.status,
+                                // Same colours as the Storage page: DEGRADED is
+                                // yellow, only a faulted or offline pool red.
+                                tone:
+                                    pool.status.toUpperCase() == 'ONLINE' &&
+                                        !pool.healthy
+                                    ? StatusTone.warning
+                                    : zfsStatusTone(pool.status.toUpperCase()),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          SegmentedBar(
+                            height: 8,
+                            segments: [
+                              (pool.usedFraction, colors.series1),
+                              (1 - pool.usedFraction, colors.track),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  l10n.poolUsage(
+                                    formatBytes(pool.allocated),
+                                    formatBytes(pool.size),
+                                  ),
+                                  style: theme.textTheme.bodySmall,
+                                ),
+                              ),
+                              Text(
+                                '${(pool.usedFraction * 100).round()}%',
+                                style: theme.textTheme.labelMedium,
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
                   ),
               ],

@@ -111,7 +111,17 @@ void main() {
   });
 
   group('Wake-on-LAN', () {
+    /// Unfolds the fields, which a server without them starts without.
+    Future<void> setUpWol(WidgetTester tester) async {
+      final button = find.text('Set up Wake-on-LAN');
+      if (button.evaluate().isEmpty) return;
+      await tester.ensureVisible(button);
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+    }
+
     Future<void> fill(WidgetTester tester, String key, String text) async {
+      await setUpWol(tester);
       await tester.ensureVisible(find.byKey(Key(key)));
       await tester.enterText(find.byKey(Key(key)), text);
     }
@@ -126,6 +136,7 @@ void main() {
       tester,
     ) async {
       await openForm(tester, edit: _saved);
+      expect(find.byKey(const Key('wolMac')), findsNothing);
       await save(tester);
       expect((await savedServer()).wol, isNull);
     });
@@ -191,6 +202,7 @@ void main() {
           secret: 'secret',
         ),
       );
+      await setUpWol(tester);
       await tester.ensureVisible(
         find.text('Get the MAC address from the server'),
       );

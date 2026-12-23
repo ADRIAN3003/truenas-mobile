@@ -84,7 +84,7 @@ mixin _EditorState<W extends StatefulWidget, T> on LoadState<W, T> {
                     // Keeps the form readable on tablets.
                     constraints: const BoxConstraints(maxWidth: 720),
                     child: Padding(
-                      padding: const EdgeInsets.only(top: 12),
+                      padding: const EdgeInsets.only(top: 16),
                       child: field,
                     ),
                   ),
@@ -220,6 +220,7 @@ class _ReplicationEditorState extends State<ReplicationEditor>
           validator: (v) => _required(l10n, v),
         ),
         DropdownButtonFormField<bool>(
+          style: Theme.of(context).textTheme.bodyLarge,
           initialValue: d.push,
           isExpanded: true,
           decoration: InputDecoration(labelText: l10n.directionLabel),
@@ -230,6 +231,7 @@ class _ReplicationEditorState extends State<ReplicationEditor>
           onChanged: (v) => setState(() => d.push = v!),
         ),
         DropdownButtonFormField<String>(
+          style: Theme.of(context).textTheme.bodyLarge,
           initialValue: d.transport,
           isExpanded: true,
           decoration: InputDecoration(labelText: l10n.replicationTransport),
@@ -252,6 +254,7 @@ class _ReplicationEditorState extends State<ReplicationEditor>
             )
           else
             DropdownButtonFormField<int>(
+              style: Theme.of(context).textTheme.bodyLarge,
               initialValue: options.ssh.any((o) => o.id == d.sshCredentials)
                   ? d.sshCredentials
                   : null,
@@ -351,6 +354,7 @@ class _ReplicationEditorState extends State<ReplicationEditor>
             onChanged: (v) => setState(() => d.schedule = v),
           ),
         DropdownButtonFormField<RetentionPolicy>(
+          style: Theme.of(context).textTheme.bodyLarge,
           initialValue: d.retention,
           isExpanded: true,
           decoration: InputDecoration(labelText: l10n.replicationRetention),
@@ -414,6 +418,7 @@ class LifetimeFields extends StatelessWidget {
         const SizedBox(width: 12),
         Expanded(
           child: DropdownButtonFormField<LifetimeUnit>(
+            style: Theme.of(context).textTheme.bodyLarge,
             initialValue: unit,
             isExpanded: true,
             items: [
@@ -512,6 +517,7 @@ class _CloudSyncEditorState extends State<CloudSyncEditor>
           )
         else
           DropdownButtonFormField<int>(
+            style: Theme.of(context).textTheme.bodyLarge,
             initialValue: options.credentials.any((o) => o.id == d.credentials)
                 ? d.credentials
                 : null,
@@ -565,6 +571,7 @@ class _CloudSyncEditorState extends State<CloudSyncEditor>
           },
         ),
         DropdownButtonFormField<bool>(
+          style: Theme.of(context).textTheme.bodyLarge,
           initialValue: d.push,
           isExpanded: true,
           decoration: InputDecoration(labelText: l10n.directionLabel),
@@ -575,6 +582,7 @@ class _CloudSyncEditorState extends State<CloudSyncEditor>
           onChanged: (v) => setState(() => d.push = v!),
         ),
         DropdownButtonFormField<String>(
+          style: Theme.of(context).textTheme.bodyLarge,
           initialValue: d.transferMode,
           isExpanded: true,
           decoration: InputDecoration(labelText: l10n.transferModeLabel),
@@ -690,6 +698,7 @@ class _RsyncEditorState extends State<RsyncEditor>
           validator: (v) => _required(l10n, v),
         ),
         DropdownButtonFormField<bool>(
+          style: Theme.of(context).textTheme.bodyLarge,
           initialValue: d.push,
           isExpanded: true,
           decoration: InputDecoration(labelText: l10n.directionLabel),
@@ -700,6 +709,7 @@ class _RsyncEditorState extends State<RsyncEditor>
           onChanged: (v) => setState(() => d.push = v!),
         ),
         DropdownButtonFormField<bool>(
+          style: Theme.of(context).textTheme.bodyLarge,
           initialValue: d.ssh,
           isExpanded: true,
           decoration: InputDecoration(labelText: l10n.rsyncMode),
@@ -711,6 +721,7 @@ class _RsyncEditorState extends State<RsyncEditor>
         ),
         if (d.ssh)
           DropdownButtonFormField<int?>(
+            style: Theme.of(context).textTheme.bodyLarge,
             initialValue: options.ssh.any((o) => o.id == d.sshCredentials)
                 ? d.sshCredentials
                 : null,
@@ -855,6 +866,7 @@ class _CloudBackupEditorState extends State<CloudBackupEditor>
           )
         else
           DropdownButtonFormField<int>(
+            style: Theme.of(context).textTheme.bodyLarge,
             initialValue: options.credentials.any((o) => o.id == d.credentials)
                 ? d.credentials
                 : null,

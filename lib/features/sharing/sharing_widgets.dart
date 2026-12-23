@@ -127,6 +127,7 @@ class SharePathField extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return DropdownButtonFormField<String>(
+      style: Theme.of(context).textTheme.bodyLarge,
       initialValue: value,
       isExpanded: true,
       decoration: InputDecoration(labelText: l10n.sharePath),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../../core/models/system.dart';
 import '../../core/session/truenas_session.dart';
@@ -127,6 +128,21 @@ class _NetworkScreenState extends State<NetworkScreen>
   }
 }
 
+/// The server's `Tue Oct 13 08:00:00 2026` as a date in the app's own
+/// style; anything else as it came.
+String _certificateDate(BuildContext context, String until) {
+  try {
+    final date = DateFormat(
+      'EEE MMM d HH:mm:ss yyyy',
+      'en_US',
+    ).parse(until.replaceAll(RegExp(r'\s+'), ' '));
+    return DateFormat.yMMMd(Localizations.localeOf(context).toLanguageTag())
+        .format(date);
+  } on FormatException {
+    return until;
+  }
+}
+
 /// Certificates and when they expire.
 class CertificatesScreen extends StatefulWidget {
   const CertificatesScreen({super.key, required this.session});
@@ -189,7 +205,11 @@ class _CertificatesScreenState extends State<CertificatesScreen>
                               ),
                             )
                           else if (cert.until case final until?)
-                            Text(l10n.certificateValidUntil(until)),
+                            Text(
+                              l10n.certificateValidUntil(
+                                _certificateDate(context, until),
+                              ),
+                            ),
                         ],
                       ),
                     ),

@@ -535,17 +535,24 @@ class _ChoiceRow<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final muted = AppPalette.of(context).muted;
     final current = options.firstWhere((o) => o.$1 == value).$2;
+    // A long choice, or large text, goes under the title; beside it the two
+    // would squeeze each other into a column of syllables.
+    final below =
+        current.length > 18 || MediaQuery.textScalerOf(context).scale(1) > 1.2;
     return ListTile(
       leading: IconTile(icon, color),
       title: Text(title),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(current, style: TextStyle(color: muted)),
-          const SizedBox(width: 4),
-          const Chevron(),
-        ],
-      ),
+      subtitle: below ? Text(current) : null,
+      trailing: below
+          ? const Chevron()
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(current, style: TextStyle(color: muted)),
+                const SizedBox(width: 4),
+                const Chevron(),
+              ],
+            ),
       onTap: () async {
         // A record, so choosing the "null" option is told apart from
         // dismissing the sheet.

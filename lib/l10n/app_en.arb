@@ -73,6 +73,18 @@
   "@fieldAddressHint": {
     "description": "Example address shown in the empty address field."
   },
+  "alertWasDismissed": "Alert dismissed",
+  "@alertWasDismissed": {
+    "description": "Snackbar after swiping an alert away."
+  },
+  "alertWasRestored": "Alert restored",
+  "@alertWasRestored": {
+    "description": "Snackbar after swiping a dismissed alert back."
+  },
+  "wolSetUp": "Set up Wake-on-LAN",
+  "@wolSetUp": {
+    "description": "Server form: button that shows the Wake-on-LAN fields."
+  },
   "wolSection": "Wake-on-LAN",
   "@wolSection": {
     "description": "Heading of the Wake-on-LAN part of the server form."

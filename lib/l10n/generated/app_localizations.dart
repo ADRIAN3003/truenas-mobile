@@ -200,6 +200,24 @@ abstract class AppLocalizations {
   /// **'nas.local or https://192.168.1.10'**
   String get fieldAddressHint;
 
+  /// Snackbar after swiping an alert away.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert dismissed'**
+  String get alertWasDismissed;
+
+  /// Snackbar after swiping a dismissed alert back.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert restored'**
+  String get alertWasRestored;
+
+  /// Server form: button that shows the Wake-on-LAN fields.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up Wake-on-LAN'**
+  String get wolSetUp;
+
   /// Heading of the Wake-on-LAN part of the server form.
   ///
   /// In en, this message translates to:

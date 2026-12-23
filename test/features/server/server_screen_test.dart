@@ -381,6 +381,32 @@ void main() {
     await close(tester);
   });
 
+  testWidgets('a list can be scrolled out from under the job card', (
+    tester,
+  ) async {
+    await open(tester, const Size(400, 800));
+    await tester.tap(find.text('More'));
+    await tester.pumpAndSettle();
+    final list = find.ancestor(
+      of: find.text('API keys'),
+      matching: find.byType(Scrollable),
+    );
+    final position = tester.state<ScrollableState>(list).position;
+    await tester.drag(list, const Offset(0, -2000));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getBottomLeft(find.text('Shut down server')).dy,
+      lessThan(tester.getTopLeft(find.text('Scrub · tank')).dy),
+    );
+
+    // Tapping the open tab again goes back to the top.
+    expect(position.pixels, greaterThan(0));
+    await tester.tap(find.text('More').last);
+    await tester.pumpAndSettle();
+    expect(position.pixels, 0);
+    await close(tester);
+  });
+
   testWidgets('phones get a bottom navigation bar', (tester) async {
     await open(tester, const Size(400, 800));
     expect(find.byType(NavigationBar), findsOneWidget);

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/instances/instances_provider.dart';
@@ -74,6 +75,13 @@ class _ServerScreenState extends ConsumerState<ServerScreen>
   Map<String, dynamic>? _info;
   Object? _error;
   var _tab = 0;
+
+  /// One scroll controller per tab, so tapping the open tab again can take
+  /// its list back to the top.
+  final _scrolls = List.generate(5, (_) => ScrollController());
+
+  /// How tall the floating job card is, so lists can end above it.
+  final _jobsHeight = ValueNotifier<double>(0);
   var _openedAlerts = false;
   var _ranQuickAction = false;
 
@@ -132,6 +140,10 @@ class _ServerScreenState extends ConsumerState<ServerScreen>
     _jobs?.dispose();
     _widgets?.dispose();
     _session?.close();
+    for (final controller in _scrolls) {
+      controller.dispose();
+    }
+    _jobsHeight.dispose();
     super.dispose();
   }
 
@@ -380,24 +392,59 @@ class _ServerScreenState extends ConsumerState<ServerScreen>
     const SizedBox(width: 4),
   ];
 
+  /// The floating job card, which reports its height as it comes and goes.
+  Widget _jobsCard(JobMonitor jobs, TrueNasSession session) => _ReportHeight(
+    onHeight: (height) {
+      if (mounted) _jobsHeight.value = height;
+    },
+    child: JobProgressBanner(
+      tracker: jobs.tracker,
+      onOpen: () => openJobs(context, session),
+    ),
+  );
+
+  /// [body] told how much of its bottom the chrome and the job card cover,
+  /// so the end of a list can be scrolled out from under them.
+  Widget _insetBody(Widget body, EdgeInsets chrome) =>
+      ValueListenableBuilder<double>(
+        valueListenable: _jobsHeight,
+        child: body,
+        builder: (context, height, child) => ChromeInsets(
+          insets: chrome + EdgeInsets.only(bottom: height),
+          child: child!,
+        ),
+      );
+
   /// [content] with the running jobs floating over its bottom edge.
   Widget _withJobs(Widget content, TrueNasSession session, double bottom) {
     final jobs = _jobs;
     if (jobs == null) return content;
     return Stack(
       children: [
-        content,
+        _insetBody(content, EdgeInsets.zero),
         Positioned(
           left: 12,
           right: 12,
           bottom: bottom,
-          child: JobProgressBanner(
-            tracker: jobs.tracker,
-            onOpen: () => openJobs(context, session),
-          ),
+          child: _jobsCard(jobs, session),
         ),
       ],
     );
+  }
+
+  /// Takes the open tab's list back to the top.
+  void _scrollToTop(int tab) {
+    final controller = _scrolls[tab];
+    if (!controller.hasClients) return;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      controller.jumpTo(0);
+    } else {
+      controller.animateTo(
+        0,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOutCubic,
+      );
+    }
   }
 
   Widget _screen(BuildContext context) {
@@ -425,24 +472,32 @@ class _ServerScreenState extends ConsumerState<ServerScreen>
         (Icons.widgets_outlined, Icons.widgets_rounded, l10n.tabApps),
         (Icons.more_horiz_rounded, Icons.more_horiz_rounded, l10n.tabMore),
       ];
+      final tabs = <Widget>[
+        DashboardTab(
+          session: session,
+          info: info,
+          onOpenAlerts: () => openAlerts(context, session),
+        ),
+        StorageTab(session: session),
+        SharesTab(session: session),
+        AppsTab(session: session, onUpdateCount: _setAppUpdates),
+        MoreTab(
+          session: session,
+          instanceId: widget.instanceId,
+          serverName: instance?.name ?? '',
+        ),
+      ];
       final body = IndexedStack(
         index: _tab,
         children: [
-          DashboardTab(
-            session: session,
-            info: info,
-            onOpenAlerts: () => openAlerts(context, session),
-          ),
-          StorageTab(session: session),
-          SharesTab(session: session),
-          AppsTab(session: session, onUpdateCount: _setAppUpdates),
-          MoreTab(
-            session: session,
-            instanceId: widget.instanceId,
-            serverName: instance?.name ?? '',
-          ),
+          for (final (i, tab) in tabs.indexed)
+            PrimaryScrollController(controller: _scrolls[i], child: tab),
         ],
       );
+      // The scaffold uses the open tab's controller, for the iOS tap on the
+      // status bar.
+      Widget scrolling(Widget scaffold) =>
+          PrimaryScrollController(controller: _scrolls[_tab], child: scaffold);
       const appsTab = 3;
       // The count of apps with an update, on the Apps tab's icon.
       Widget badged(int index, IconData icon) => index == appsTab
@@ -453,45 +508,53 @@ class _ServerScreenState extends ConsumerState<ServerScreen>
             )
           : Icon(icon);
       void select(int index) {
-        if (index != _tab) Haptics.selection();
+        if (index == _tab) {
+          _scrollToTop(index);
+          return;
+        }
+        Haptics.selection();
         setState(() => _tab = index);
       }
 
       final width = MediaQuery.sizeOf(context).width;
       // Tablets and landscape phones get a side rail instead of a bottom bar.
       if (width >= railBreakpoint) {
-        return Scaffold(
-          appBar: AppBar(
-            title: Text(instance?.name ?? ''),
-            actions: _actions(),
-          ),
-          body: SafeArea(
-            top: false,
-            child: Row(
-              children: [
-                NavigationRail(
-                  selectedIndex: _tab,
-                  onDestinationSelected: select,
-                  extended: width >= 1200,
-                  labelType: width >= 1200
-                      ? NavigationRailLabelType.none
-                      : NavigationRailLabelType.all,
-                  destinations: [
-                    for (final (i, (icon, selected, label))
-                        in destinations.indexed)
-                      NavigationRailDestination(
-                        icon: badged(i, icon),
-                        selectedIcon: badged(i, selected),
-                        label: Text(label),
-                      ),
-                  ],
-                ),
-                VerticalDivider(
-                  width: 1,
-                  color: Theme.of(context).colorScheme.outlineVariant,
-                ),
-                Expanded(child: _withJobs(body, session, 12)),
-              ],
+        return scrolling(
+          Scaffold(
+            appBar: AppBar(
+              title: Text(instance?.name ?? ''),
+              actions: _actions(),
+            ),
+            body: SafeArea(
+              top: false,
+              child: Row(
+                children: [
+                  NavigationRail(
+                    // A phone on its side is too short for five destinations.
+                    scrollable: true,
+                    selectedIndex: _tab,
+                    onDestinationSelected: select,
+                    extended: width >= 1200,
+                    labelType: width >= 1200
+                        ? NavigationRailLabelType.none
+                        : NavigationRailLabelType.all,
+                    destinations: [
+                      for (final (i, (icon, selected, label))
+                          in destinations.indexed)
+                        NavigationRailDestination(
+                          icon: badged(i, icon),
+                          selectedIcon: badged(i, selected),
+                          label: Text(label),
+                        ),
+                    ],
+                  ),
+                  VerticalDivider(
+                    width: 1,
+                    color: Theme.of(context).colorScheme.outlineVariant,
+                  ),
+                  Expanded(child: _withJobs(body, session, 12)),
+                ],
+              ),
             ),
           ),
         );
@@ -500,60 +563,70 @@ class _ServerScreenState extends ConsumerState<ServerScreen>
         // iOS: content scrolls under a transparent top bar and a floating
         // liquid glass tab bar.
         final insets = glassChromeInsets(context);
-        return Scaffold(
-          extendBodyBehindAppBar: true,
-          appBar: AppBar(
-            title: Text(instance?.name ?? ''),
-            actions: _actions(),
-            backgroundColor: Colors.transparent,
-          ),
-          body: Stack(
-            children: [
-              ChromeInsets(insets: insets, child: body),
-              Positioned(
-                left: 12,
-                right: 12,
-                bottom: insets.bottom - 4,
-                child: _jobs == null
-                    ? const SizedBox.shrink()
-                    : JobProgressBanner(
-                        tracker: _jobs!.tracker,
-                        onOpen: () => openJobs(context, session),
-                      ),
-              ),
-              GlassTopEdge(height: insets.top - 8),
-              GlassTabBar(
-                destinations: destinations,
-                badges: {appsTab: _appUpdates},
-                selectedIndex: _tab,
-                onSelected: select,
-              ),
-            ],
+        return scrolling(
+          Scaffold(
+            extendBodyBehindAppBar: true,
+            appBar: AppBar(
+              title: Text(instance?.name ?? ''),
+              actions: _actions(),
+              backgroundColor: Colors.transparent,
+            ),
+            body: Stack(
+              children: [
+                _insetBody(body, insets),
+                Positioned(
+                  left: 12,
+                  right: 12,
+                  bottom: insets.bottom - 4,
+                  child: _jobs == null
+                      ? const SizedBox.shrink()
+                      : _jobsCard(_jobs!, session),
+                ),
+                GlassTopEdge(height: insets.top - 8),
+                GlassTabBar(
+                  destinations: destinations,
+                  badges: {appsTab: _appUpdates},
+                  selectedIndex: _tab,
+                  onSelected: select,
+                ),
+              ],
+            ),
           ),
         );
       }
-      return Scaffold(
-        appBar: AppBar(title: Text(instance?.name ?? ''), actions: _actions()),
-        body: _withJobs(body, session, 12),
-        bottomNavigationBar: DecoratedBox(
-          decoration: BoxDecoration(
-            border: Border(
-              top: BorderSide(
-                color: Theme.of(context).colorScheme.outlineVariant,
+      return scrolling(
+        Scaffold(
+          appBar: AppBar(
+            title: Text(instance?.name ?? ''),
+            actions: _actions(),
+          ),
+          body: _withJobs(body, session, 12),
+          bottomNavigationBar: DecoratedBox(
+            decoration: BoxDecoration(
+              border: Border(
+                top: BorderSide(
+                  color: Theme.of(context).colorScheme.outlineVariant,
+                ),
               ),
             ),
-          ),
-          child: NavigationBar(
-            selectedIndex: _tab,
-            onDestinationSelected: select,
-            destinations: [
-              for (final (i, (icon, selected, label)) in destinations.indexed)
-                NavigationDestination(
-                  icon: badged(i, icon),
-                  selectedIcon: badged(i, selected),
-                  label: label,
-                ),
-            ],
+            // Past this the labels break mid-word; a long press still shows
+            // the name large.
+            child: MediaQuery.withClampedTextScaling(
+              maxScaleFactor: 1,
+              child: NavigationBar(
+                selectedIndex: _tab,
+                onDestinationSelected: select,
+                destinations: [
+                  for (final (i, (icon, selected, label))
+                      in destinations.indexed)
+                    NavigationDestination(
+                      icon: badged(i, icon),
+                      selectedIcon: badged(i, selected),
+                      label: label,
+                    ),
+                ],
+              ),
+            ),
           ),
         ),
       );
@@ -589,6 +662,40 @@ class _ServerScreenState extends ConsumerState<ServerScreen>
               ),
             ),
     );
+  }
+}
+
+/// Tells the height of [child] after each layout that changes it.
+class _ReportHeight extends SingleChildRenderObjectWidget {
+  const _ReportHeight({required this.onHeight, required super.child});
+
+  final ValueChanged<double> onHeight;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderReportHeight(onHeight);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderReportHeight renderObject,
+  ) => renderObject.onHeight = onHeight;
+}
+
+class _RenderReportHeight extends RenderProxyBox {
+  _RenderReportHeight(this.onHeight);
+
+  ValueChanged<double> onHeight;
+  double? _height;
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    final height = size.height;
+    if (height == _height) return;
+    _height = height;
+    // Reporting rebuilds widgets, which cannot happen during layout.
+    WidgetsBinding.instance.addPostFrameCallback((_) => onHeight(height));
   }
 }
 

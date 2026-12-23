@@ -79,6 +79,17 @@ owner's say-so.
 
 ## Conventions
 
+- Screens must hold at large text (1.6x), in Hungarian, on a tablet and on a
+  phone on its side: no fixed `trailing` text that can eat a `ListTile`, and
+  no label that can only overflow.
+- Fields of a dialog form are a `Column(spacing: 12)`; dropdowns take
+  `style: textTheme.bodyLarge` (their default is heavier than a text field's
+  value). A screen that failed to load shows `LoadErrorView` (with Try again),
+  and `AsyncBody` does that itself. Secondary (tonal, segment, chip) selection
+  is the accent's soft tint, not the teal `secondary`.
+- A tab's list gets `ChromeInsets.pad`: the server screen adds the floating job
+  card's height to the bottom inset, and each tab has its own
+  `PrimaryScrollController` (tapping the open tab again scrolls to the top).
 - One branded design with platform-adaptive controls (`isCupertino`), not
   separate Material and Cupertino UIs. iOS gets liquid glass chrome.
 - On iOS the chrome is `liquid_glass_widgets`, used through its own widgets

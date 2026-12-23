@@ -73,27 +73,38 @@ class AsyncBody<T> extends StatelessWidget {
       );
     }
     if (error != null) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                describeConnectError(AppLocalizations.of(context), error!),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 16),
-              FilledButton.tonal(
-                onPressed: onRefresh,
-                child: Text(AppLocalizations.of(context).retry),
-              ),
-            ],
-          ),
-        ),
-      );
+      return LoadErrorView(error: error!, onRetry: onRefresh);
     }
     return const Center(child: CircularProgressIndicator.adaptive());
+  }
+}
+
+/// Why a screen could not load, with a button to try again.
+class LoadErrorView extends StatelessWidget {
+  const LoadErrorView({super.key, required this.error, required this.onRetry});
+
+  final Object error;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              describeConnectError(l10n, error),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 16),
+            FilledButton.tonal(onPressed: onRetry, child: Text(l10n.retry)),
+          ],
+        ),
+      ),
+    );
   }
 }
 

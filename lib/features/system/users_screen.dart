@@ -408,6 +408,7 @@ class _NewUserDialogState extends State<_NewUserDialog> {
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
+            spacing: 12,
             children: [
               TextFormField(
                 controller: _username,

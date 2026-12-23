@@ -147,27 +147,23 @@ class _AppScreenState extends ConsumerState<AppScreen> {
                     if (_busy)
                       const LinearProgressIndicator()
                     else
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
+                      _ActionGrid(
+                        primary: actions.contains(WorkloadAction.upgrade)
+                            ? FilledButton.icon(
+                                onPressed: () => _run(WorkloadAction.upgrade),
+                                icon: const Icon(Icons.upgrade),
+                                label: Text(
+                                  actionLabel(l10n, WorkloadAction.upgrade),
+                                ),
+                              )
+                            : null,
+                        buttons: [
                           for (final action in actions)
-                            action == WorkloadAction.upgrade
-                                ? FilledButton.icon(
-                                    onPressed: () => _run(action),
-                                    icon: const Icon(Icons.upgrade),
-                                    label: Text(actionLabel(l10n, action)),
-                                  )
-                                : OutlinedButton(
-                                    onPressed: () => _run(action),
-                                    child: Text(actionLabel(l10n, action)),
-                                  ),
-                          if (_canEdit)
-                            OutlinedButton.icon(
-                              onPressed: _edit,
-                              icon: const Icon(Icons.tune_rounded),
-                              label: Text(l10n.appEditConfig),
-                            ),
+                            if (action != WorkloadAction.upgrade)
+                              OutlinedButton(
+                                onPressed: () => _run(action),
+                                child: Text(actionLabel(l10n, action)),
+                              ),
                           if (app.state.isUp ||
                               app.state == WorkloadState.crashed)
                             OutlinedButton.icon(
@@ -179,6 +175,24 @@ class _AppScreenState extends ConsumerState<AppScreen> {
                               icon: const Icon(Icons.article_outlined),
                               label: Text(l10n.appLogsTitle),
                             ),
+                          if (app.state == WorkloadState.running)
+                            OutlinedButton.icon(
+                              onPressed: () => openAppShell(
+                                context,
+                                widget.session,
+                                app.name,
+                              ),
+                              icon: const Icon(Icons.terminal),
+                              label: Text(l10n.shellTitle),
+                            ),
+                        ],
+                        wide: [
+                          if (_canEdit)
+                            OutlinedButton.icon(
+                              onPressed: _edit,
+                              icon: const Icon(Icons.tune_rounded),
+                              label: Text(l10n.appEditConfig),
+                            ),
                           if (canAddShortcut(ref))
                             OutlinedButton.icon(
                               onPressed: () => addAppShortcut(
@@ -189,16 +203,6 @@ class _AppScreenState extends ConsumerState<AppScreen> {
                               ),
                               icon: const Icon(Icons.add_to_home_screen),
                               label: Text(l10n.shortcutAdd),
-                            ),
-                          if (app.state == WorkloadState.running)
-                            OutlinedButton.icon(
-                              onPressed: () => openAppShell(
-                                context,
-                                widget.session,
-                                app.name,
-                              ),
-                              icon: const Icon(Icons.terminal),
-                              label: Text(l10n.shellTitle),
                             ),
                         ],
                       ),
@@ -278,4 +282,50 @@ class _AppScreenState extends ConsumerState<AppScreen> {
       ),
     );
   }
+}
+
+/// The app's actions as buttons of one width: the main one on its own line,
+/// the others side by side.
+class _ActionGrid extends StatelessWidget {
+  const _ActionGrid({
+    required this.primary,
+    required this.buttons,
+    required this.wide,
+  });
+
+  final Widget? primary;
+
+  /// Short labels, shared out over rows.
+  final List<Widget> buttons;
+
+  /// Long labels, each on a row of its own so no word is broken.
+  final List<Widget> wide;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      // One button a line at large text, so words are not broken.
+      final columns = MediaQuery.textScalerOf(context).scale(1) > 1.3
+          ? 1
+          : constraints.maxWidth >= 480
+          ? 3
+          : 2;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 8,
+        children: [
+          ?primary,
+          for (var i = 0; i < buttons.length; i += columns)
+            Row(
+              spacing: 8,
+              children: [
+                for (final button in buttons.skip(i).take(columns))
+                  Expanded(child: button),
+              ],
+            ),
+          ...wide,
+        ],
+      );
+    },
+  );
 }

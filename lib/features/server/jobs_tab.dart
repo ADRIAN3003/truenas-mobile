@@ -16,6 +16,8 @@ import '../../shared/viz_colors.dart';
 import '../../shared/dialogs.dart';
 import '../../shared/theme.dart';
 import '../jobs/hidden_jobs_screen.dart';
+import '../jobs/job_texts.dart';
+import '../storage/storage_helpers.dart';
 
 /// Recent middleware jobs with live progress.
 ///
@@ -86,7 +88,7 @@ class _JobsTabState extends ConsumerState<JobsTab> {
     final confirmed = await confirmAction(
       context,
       title: l10n.jobAbortTitle,
-      body: job.title,
+      body: jobLabel(l10n, job),
       confirmLabel: l10n.jobAbort,
       cancelLabel: l10n.cancel,
       destructive: true,
@@ -150,11 +152,9 @@ class _JobsTabState extends ConsumerState<JobsTab> {
             ...all.where((j) => !j.state.isActive),
           ];
     if (jobs == null) {
-      return Center(
-        child: _error == null
-            ? const CircularProgressIndicator.adaptive()
-            : Text(describeConnectError(l10n, _error!)),
-      );
+      return _error == null
+          ? const Center(child: CircularProgressIndicator.adaptive())
+          : LoadErrorView(error: _error!, onRetry: _load);
     }
     return AppRefreshIndicator(
       onRefresh: _load,
@@ -257,7 +257,11 @@ class _JobTile extends StatelessWidget {
         statusColors(context, color).$1,
         semanticLabel: label,
       ),
-      title: Text(job.title, maxLines: 2, overflow: TextOverflow.ellipsis),
+      title: Text(
+        jobLabel(l10n, job),
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+      ),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -302,7 +306,7 @@ class _JobTile extends StatelessWidget {
           : () => showAppDialog<void>(
               context: context,
               builder: (context) => AppDialog(
-                title: Text(job.title),
+                title: Text(jobLabel(l10n, job)),
                 content: SingleChildScrollView(
                   child: SelectableText(job.error!),
                 ),

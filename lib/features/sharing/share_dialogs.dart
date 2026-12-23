@@ -146,6 +146,7 @@ class _NewShareDialogState extends State<NewShareDialog> {
               child: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
+                  spacing: 12,
                   children: [
                     SharePathField(
                       paths: widget.paths,
@@ -156,7 +157,6 @@ class _NewShareDialogState extends State<NewShareDialog> {
                       }),
                     ),
                     if (widget.withName) ...[
-                      const SizedBox(height: 8),
                       TextFormField(
                         key: const Key('shareName'),
                         controller: _name,
@@ -168,7 +168,6 @@ class _NewShareDialogState extends State<NewShareDialog> {
                             : null,
                       ),
                     ],
-                    const SizedBox(height: 8),
                     TextFormField(
                       controller: _comment,
                       decoration: InputDecoration(labelText: l10n.shareComment),
@@ -285,7 +284,7 @@ class _ShareEditDialogState extends State<ShareEditDialog> {
               controller: _comment,
               decoration: InputDecoration(labelText: l10n.shareComment),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 12),
             AppSwitchTile(
               contentPadding: EdgeInsets.zero,
               title: Text(l10n.shareEnabled),

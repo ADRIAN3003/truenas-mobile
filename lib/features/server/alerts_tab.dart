@@ -15,6 +15,7 @@ import '../../shared/ui.dart';
 import '../../shared/widgets.dart';
 import '../../shared/connect_dialogs.dart';
 import '../../shared/viz_colors.dart';
+import '../storage/storage_helpers.dart';
 
 /// Active and dismissed alerts, updated live.
 class AlertsTab extends ConsumerStatefulWidget {
@@ -30,6 +31,10 @@ class _AlertsTabState extends ConsumerState<AlertsTab> {
   List<TrueNasAlert>? _alerts;
   Object? _error;
   StreamSubscription<Object?>? _changes;
+
+  /// Alerts swiped away while the server is still being told: a swiped row
+  /// has to leave the list at once.
+  final _swiped = <String>{};
 
   @override
   void initState() {
@@ -82,6 +87,36 @@ class _AlertsTabState extends ConsumerState<AlertsTab> {
     }
   }
 
+  /// Dismisses or restores an alert the user swiped, with a way back.
+  Future<void> _swipe(TrueNasAlert alert) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = AppLocalizations.of(context);
+    setState(() => _swiped.add(alert.id));
+    // The row must be gone from the tree before a quick failure brings it back.
+    await WidgetsBinding.instance.endOfFrame;
+    await _toggle(alert);
+    if (!mounted) return;
+    setState(() => _swiped.remove(alert.id));
+    final now = _alerts?.where((a) => a.id == alert.id).firstOrNull;
+    // Still where it was: the server refused, and _toggle said why.
+    if (now == null || now.dismissed == alert.dismissed) return;
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            now.dismissed ? l10n.alertWasDismissed : l10n.alertWasRestored,
+          ),
+          action: SnackBarAction(
+            label: l10n.undo,
+            onPressed: () {
+              if (mounted) _toggle(now);
+            },
+          ),
+        ),
+      );
+  }
+
   /// Stops (or brings back) notifications for the kind of [alert].
   Future<void> _toggleMute(TrueNasAlert alert) async {
     final messenger = ScaffoldMessenger.of(context);
@@ -118,14 +153,24 @@ class _AlertsTabState extends ConsumerState<AlertsTab> {
     final muted = ref.watch(settingsProvider.select((s) => s.mutedAlertKinds));
     final alerts = _alerts;
     if (alerts == null) {
-      return Center(
-        child: _error == null
-            ? const CircularProgressIndicator.adaptive()
-            : Text(describeConnectError(l10n, _error!)),
-      );
+      return _error == null
+          ? const Center(child: CircularProgressIndicator.adaptive())
+          : LoadErrorView(error: _error!, onRetry: _load);
     }
-    final active = alerts.where((a) => !a.dismissed).toList();
-    final dismissed = alerts.where((a) => a.dismissed).toList();
+    final shown = alerts.where((a) => !_swiped.contains(a.id));
+    final active = shown.where((a) => !a.dismissed).toList();
+    final dismissed = shown.where((a) => a.dismissed).toList();
+    Widget row(TrueNasAlert alert) => _Swipeable(
+      key: ValueKey('${alert.id}/${alert.dismissed}'),
+      alert: alert,
+      onSwiped: _swipe,
+      child: _AlertTile(
+        alert,
+        onToggle: _toggle,
+        onToggleMute: canMute ? _toggleMute : null,
+        muted: muted.contains(alert.klass),
+      ),
+    );
     return AppRefreshIndicator(
       onRefresh: _load,
       child: ListView(
@@ -140,25 +185,64 @@ class _AlertsTabState extends ConsumerState<AlertsTab> {
                 ),
                 title: Text(l10n.alertsNone),
               ),
-            for (final alert in active)
-              _AlertTile(
-                alert,
-                onToggle: _toggle,
-                onToggleMute: canMute ? _toggleMute : null,
-                muted: muted.contains(alert.klass),
-              ),
+            for (final alert in active) row(alert),
           ]),
           ...groupedSection(l10n.alertsDismissed, indent: 72, [
-            for (final alert in dismissed)
-              _AlertTile(
-                alert,
-                onToggle: _toggle,
-                onToggleMute: canMute ? _toggleMute : null,
-                muted: muted.contains(alert.klass),
-              ),
+            for (final alert in dismissed) row(alert),
           ]),
         ],
       ),
+    );
+  }
+}
+
+/// Swiping a row to the left dismisses it (or restores a dismissed one). The
+/// menu does the same for those who do not swipe.
+class _Swipeable extends StatelessWidget {
+  const _Swipeable({
+    super.key,
+    required this.alert,
+    required this.onSwiped,
+    required this.child,
+  });
+
+  final TrueNasAlert alert;
+  final ValueChanged<TrueNasAlert> onSwiped;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    return Dismissible(
+      key: ValueKey(alert.id),
+      // Right swipes stay free for the back gesture.
+      direction: DismissDirection.endToStart,
+      onDismissed: (_) => onSwiped(alert),
+      background: ColoredBox(
+        color: scheme.primaryContainer,
+        child: Padding(
+          padding: const EdgeInsets.only(right: 20),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              Icon(
+                alert.dismissed ? Icons.undo_rounded : Icons.check_rounded,
+                color: scheme.onPrimaryContainer,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                alert.dismissed ? l10n.alertRestore : l10n.alertDismiss,
+                style: TextStyle(
+                  color: scheme.onPrimaryContainer,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+      child: child,
     );
   }
 }

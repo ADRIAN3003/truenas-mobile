@@ -48,10 +48,13 @@ class StatusLabel extends StatelessWidget {
         children: [
           Icon(icon, size: 15, color: foreground),
           const SizedBox(width: 5),
-          Text(
-            label,
-            style: Theme.of(context).textTheme.labelMedium
-                ?.copyWith(color: foreground, fontWeight: FontWeight.w600),
+          // Wraps at a large text size instead of running off its row.
+          Flexible(
+            child: Text(
+              label,
+              style: Theme.of(context).textTheme.labelMedium
+                  ?.copyWith(color: foreground, fontWeight: FontWeight.w600),
+            ),
           ),
         ],
       ),
@@ -95,7 +98,9 @@ class SegmentedBar extends StatelessWidget {
     final visible = segments.where((s) => s.$1 > 0.002).toList();
     return SizedBox(
       height: height,
+      // Stretched, or the childless segments are laid out with no height.
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (var i = 0; i < visible.length; i++) ...[
             if (i > 0) const SizedBox(width: 2),

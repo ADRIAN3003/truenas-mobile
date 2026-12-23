@@ -17,20 +17,23 @@ Widget vmChoiceField({
     if (value != null && !options.containsKey(value)) value: value,
     ...options,
   };
-  return DropdownButtonFormField<String?>(
-    initialValue: value,
-    isExpanded: true,
-    decoration: InputDecoration(labelText: label, helperText: helper),
-    items: [
-      if (noneLabel != null)
-        DropdownMenuItem<String?>(value: null, child: Text(noneLabel)),
-      for (final MapEntry(:key, :value) in shown.entries)
-        DropdownMenuItem<String?>(
-          value: key,
-          child: Text(value, overflow: TextOverflow.ellipsis),
-        ),
-    ],
-    onChanged: onChanged,
+  return Builder(
+    builder: (context) => DropdownButtonFormField<String?>(
+      style: Theme.of(context).textTheme.bodyLarge,
+      initialValue: value,
+      isExpanded: true,
+      decoration: InputDecoration(labelText: label, helperText: helper),
+      items: [
+        if (noneLabel != null)
+          DropdownMenuItem<String?>(value: null, child: Text(noneLabel)),
+        for (final MapEntry(:key, :value) in shown.entries)
+          DropdownMenuItem<String?>(
+            value: key,
+            child: Text(value, overflow: TextOverflow.ellipsis),
+          ),
+      ],
+      onChanged: onChanged,
+    ),
   );
 }
 

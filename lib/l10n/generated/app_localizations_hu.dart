@@ -3945,4 +3945,171 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get commonNo => 'Nem';
+
+  @override
+  String get ctCreateTitle => 'Új konténer';
+
+  @override
+  String get ctImage => 'Lemezkép';
+
+  @override
+  String get ctImageChoose => 'Lemezkép választása';
+
+  @override
+  String get ctImageSearch => 'Lemezképek keresése';
+
+  @override
+  String get ctImageEmpty => 'Nincs ilyen lemezkép';
+
+  @override
+  String get ctImageVersion => 'Verzió';
+
+  @override
+  String get ctNoPool =>
+      'Egyik tárolóra sem tehető konténer. Előbb hozz létre vagy oldj fel egy tárolót.';
+
+  @override
+  String get ctNameHelp => 'Betűk, számok, kötőjelek és pontok.';
+
+  @override
+  String get ctNameStopFirst => 'Átnevezéshez állítsd le a konténert.';
+
+  @override
+  String get ctSectionResources => 'Erőforrások';
+
+  @override
+  String get ctMemory => 'Memóriakorlát (MiB)';
+
+  @override
+  String get ctMemoryHelp => 'Hagyd üresen, ha nem kell korlát.';
+
+  @override
+  String get ctMemoryNone => 'Nincs korlát';
+
+  @override
+  String get ctCpuset => 'Processzormagok';
+
+  @override
+  String get ctCpusetHelp => 'Például 0-3 vagy 0,2. Hagyd üresen az összeshez.';
+
+  @override
+  String get ctCpusetInvalid =>
+      'Számokat és tartományokat adj meg, például 0-3,6';
+
+  @override
+  String get ctCpusetAll => 'Mind';
+
+  @override
+  String get ctSectionStartup => 'Indítás és óra';
+
+  @override
+  String get ctClock => 'Konténer órája';
+
+  @override
+  String get ctShutdownHelp =>
+      'Ennyi másodpercet kap a leállásra, mielőtt kilövik (5–300).';
+
+  @override
+  String get ctSectionNetwork => 'Hálózat';
+
+  @override
+  String get ctNicHelp => 'Enélkül a konténernek nincs hálózata.';
+
+  @override
+  String get ctNicDefaultBridge => 'Alapértelmezett híd';
+
+  @override
+  String get ctNicDefaultRoute =>
+      'Alapértelmezett útvonal interfésze (macvlan)';
+
+  @override
+  String ctCreating(String name) {
+    return '$name létrehozása';
+  }
+
+  @override
+  String get ctCreatingNote =>
+      'A letöltés akkor is folytatódik, ha elhagyod ezt a képernyőt. Maradj csatlakozva a szerverhez, hogy a hálózati kártya is bekerüljön.';
+
+  @override
+  String get ctCreatingNoteNoNic =>
+      'A szerver akkor is folytatja, ha elhagyod ezt a képernyőt.';
+
+  @override
+  String ctCreatedNoNic(String name, String error) {
+    return '$name létrejött, de a hálózati kártyát nem sikerült hozzáadni: $error';
+  }
+
+  @override
+  String get ctEditNote =>
+      'A módosítások a konténer következő indításakor lépnek életbe.';
+
+  @override
+  String get ctIdmap => 'Felhasználói azonosítók';
+
+  @override
+  String get ctIdmapDefault => 'Nem kiváltságos';
+
+  @override
+  String get ctIdmapIsolated => 'Nem kiváltságos, elszigetelt';
+
+  @override
+  String get ctIdmapNone => 'Kiváltságos';
+
+  @override
+  String get ctNoNetwork =>
+      'Nincs hálózati kártya, ezért a konténernek nincs hálózata.';
+
+  @override
+  String get ctDeleteBody => 'A konténer és a fájljai véglegesen törlődnek.';
+
+  @override
+  String get ctDeleteRunningBody =>
+      'A konténer előbb leáll, majd a fájljaival együtt véglegesen törlődik.';
+
+  @override
+  String get ctDeleteRecursive =>
+      'A pillanatképeit és alárendelt adatkészleteit is törli';
+
+  @override
+  String get ctDeleteRecursiveHelp =>
+      'Akkor kell, ha van ilyen. Nem állíthatók helyre.';
+
+  @override
+  String get ctDeviceFilesystem => 'Megosztott mappa';
+
+  @override
+  String get ctDeviceGpu => 'GPU';
+
+  @override
+  String get ctFsSource => 'Mappa a szerveren';
+
+  @override
+  String get ctFsSourceHelp => 'Például /mnt/tank/media';
+
+  @override
+  String get ctFsSourceInvalid => 'A /mnt/ előtaggal kell kezdődnie';
+
+  @override
+  String get ctFsTarget => 'Útvonal a konténerben';
+
+  @override
+  String get ctFsTargetHelp => 'Például /media';
+
+  @override
+  String get ctFsTargetInvalid => 'A / jellel kell kezdődnie';
+
+  @override
+  String get ctNoGpu => 'Ezen a szerveren nincs konténernek adható GPU.';
+
+  @override
+  String get ctNoUsb => 'Ezen a szerveren nincs szabad USB-eszköz.';
+
+  @override
+  String get ctDeviceRemoveBody =>
+      'A konténer a továbbiakban nem kapja meg ezt az eszközt.';
+
+  @override
+  String get ctDeviceStopFirst =>
+      'Eszköz eltávolításához állítsd le a konténert.';
 }

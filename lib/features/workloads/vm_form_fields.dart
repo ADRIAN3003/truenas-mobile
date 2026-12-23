@@ -6,6 +6,7 @@ import '../../l10n/generated/app_localizations.dart';
 /// lists is kept as an entry of its own, so opening an editor never changes
 /// a setting by itself. A null entry labelled [noneLabel] is added when given.
 Widget vmChoiceField({
+  Key? key,
   required String label,
   required String? value,
   required Map<String, String> options,
@@ -18,6 +19,7 @@ Widget vmChoiceField({
     ...options,
   };
   return Builder(
+    key: key,
     builder: (context) => DropdownButtonFormField<String?>(
       style: Theme.of(context).textTheme.bodyLarge,
       initialValue: value,
@@ -37,12 +39,13 @@ Widget vmChoiceField({
   );
 }
 
-/// A whole-number field that wants at least [min].
+/// A whole-number field that wants at least [min], and at most [max].
 Widget vmNumberField(
   BuildContext context, {
   required TextEditingController controller,
   required String label,
   int min = 1,
+  int? max,
   String? helper,
   bool optional = false,
 }) {
@@ -50,11 +53,16 @@ Widget vmNumberField(
   return TextFormField(
     controller: controller,
     keyboardType: TextInputType.number,
-    decoration: InputDecoration(labelText: label, helperText: helper),
+    decoration: InputDecoration(
+      labelText: label,
+      helperText: helper,
+      helperMaxLines: 3,
+    ),
     validator: (v) {
       final text = (v ?? '').trim();
       if (optional && text.isEmpty) return null;
-      return (int.tryParse(text) ?? min - 1) < min
+      final value = int.tryParse(text);
+      return value == null || value < min || (max != null && value > max)
           ? l10n.explorerInvalidNumber
           : null;
     },

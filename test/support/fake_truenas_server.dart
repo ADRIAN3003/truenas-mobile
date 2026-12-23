@@ -566,8 +566,114 @@ class FakeTrueNasServer {
         'description': 'Build box',
         'autostart': true,
         'status': {'state': 'RUNNING', 'pid': 42, 'domain_state': 'RUNNING'},
+        'dataset': 'tank/.truenas_containers/containers/debian',
+        'memory': null,
+        'cpuset': null,
+        'time': 'LOCAL',
+        'shutdown_timeout': 90,
+        'idmap': {'type': 'DEFAULT'},
+        'devices': <Map<String, dynamic>>[
+          {
+            'id': 20,
+            'container': 3,
+            'attributes': {
+              'dtype': 'NIC',
+              'type': 'VIRTIO',
+              'nic_attach': 'truenasbr0',
+              'mac': '00:a0:98:44:55:66',
+              'trust_guest_rx_filters': false,
+            },
+          },
+        ],
       },
   ];
+
+  /// Whether the server can create, change and delete `container.*`
+  /// containers and their devices, beyond listing them (26+ only).
+  bool containerManagement = true;
+
+  /// `container.create` jobs stay running until [finishContainerCreate].
+  bool holdContainerCreate = false;
+
+  /// When set, `container.create` jobs fail with it.
+  String? containerCreateError;
+
+  /// The containers have snapshots, so only a recursive delete works.
+  bool containerHasSnapshots = false;
+
+  /// Images served by `container.image.query_registry`.
+  final containerImages = <Map<String, dynamic>>[
+    {
+      'name': 'alpine:3.21:amd64:default',
+      'versions': [
+        {'version': '20261201_13:00'},
+        {'version': '20261220_13:00'},
+      ],
+    },
+    {
+      'name': 'ubuntu:noble:amd64:cloud',
+      'versions': [
+        {'version': '20261219_07:42'},
+      ],
+    },
+    {
+      'name': 'ubuntu:noble:arm64:default',
+      'versions': [
+        {'version': '20261219_07:42'},
+      ],
+    },
+  ];
+
+  final _heldContainers = <int>[];
+
+  /// Finishes the jobs held by [holdContainerCreate].
+  void finishContainerCreate() {
+    for (final id in _heldContainers) {
+      _finishedJobs[id]!['state'] = 'SUCCESS';
+    }
+    _heldContainers.clear();
+  }
+
+  Map<String, dynamic> _container(Object? id) =>
+      containers.firstWhere((c) => c['id'] == id);
+
+  List<Map<String, dynamic>> _devicesOf(Map<String, dynamic> container) =>
+      container['devices'] as List<Map<String, dynamic>>;
+
+  /// `container.create`: adds the container unless the job fails.
+  int _createContainer(Map<String, dynamic> data) {
+    final job = _nextJobId++;
+    final id =
+        containers.fold<int>(
+          0,
+          (m, c) => (c['id'] as int) > m ? c['id'] as int : m,
+        ) +
+        1;
+    final row = <String, dynamic>{
+      ...data,
+      'id': id,
+      'status': {'state': 'STOPPED', 'pid': null},
+      'dataset':
+          '${data['pool']}/.truenas_containers/containers/${data['name']}',
+      'idmap': {'type': 'DEFAULT'},
+      'devices': <Map<String, dynamic>>[],
+    };
+    final error = containerCreateError;
+    if (error == null) containers.add(row);
+    _finishedJobs[job] = {
+      'id': job,
+      'state': error != null
+          ? 'FAILED'
+          : holdContainerCreate
+          ? 'RUNNING'
+          : 'SUCCESS',
+      'progress': {'percent': 40, 'description': 'Downloading image: 12.0MB'},
+      'result': error == null ? row : null,
+      'error': error,
+    };
+    if (error == null && holdContainerCreate) _heldContainers.add(job);
+    return job;
+  }
 
   /// Users served by `user.query`; create, update and delete change them.
   final users = <Map<String, dynamic>>[
@@ -1129,7 +1235,34 @@ class FakeTrueNasServer {
               if (service == 'nvmet.subsys' && !legacy)
                 'nvmet.subsys.query': <String, dynamic>{},
               if (service == 'container' && !legacy)
-                'container.query': <String, dynamic>{},
+                for (final m in [
+                  'query',
+                  if (containerManagement) ...[
+                    'create',
+                    'update',
+                    'delete',
+                    'pool_choices',
+                  ],
+                ])
+                  'container.$m': <String, dynamic>{},
+              if (service == 'container.image' &&
+                  !legacy &&
+                  containerManagement)
+                'container.image.query_registry': <String, dynamic>{},
+              if (service == 'container.device' &&
+                  !legacy &&
+                  containerManagement)
+                for (final m in [
+                  'create',
+                  'update',
+                  'delete',
+                  'nic_attach_choices',
+                  'gpu_choices',
+                  'usb_choices',
+                ])
+                  'container.device.$m': <String, dynamic>{},
+              if (service == 'lxc' && !legacy)
+                'lxc.config': <String, dynamic>{},
               if (service == 'virt.instance' && legacy)
                 'virt.instance.query': <String, dynamic>{},
               if (protection.containsKey(service))
@@ -1468,13 +1601,81 @@ class FakeTrueNasServer {
                 : 'RUNNING';
             result = _job();
           case 'container.query' || 'virt.instance.query':
-            result = containers;
+            final filters = params.isEmpty ? const [] : params[0] as List;
+            result = [
+              for (final c in containers)
+                if (filters.isEmpty || c['id'] == (filters.first as List)[2]) c,
+            ];
           case 'container.start':
-            (containers.single['status'] as Map)['state'] = 'RUNNING';
+            (_container(params[0])['status'] as Map)['state'] = 'RUNNING';
             result = null;
           case 'container.stop':
-            (containers.single['status'] as Map)['state'] = 'STOPPED';
+            (_container(params[0])['status'] as Map)['state'] = 'STOPPED';
             result = _job();
+          case 'container.pool_choices':
+            result = {'fast': 'fast', 'tank': 'tank'};
+          case 'lxc.config':
+            result = {'preferred_pool': 'tank', 'bridge': null};
+          case 'container.image.query_registry':
+            result = containerImages;
+          case 'container.create':
+            result = _createContainer(params[0] as Map<String, dynamic>);
+          case 'container.update':
+            _container(params[0]).addAll(params[1] as Map<String, dynamic>);
+            result = _container(params[0]);
+          case 'container.delete':
+            final options = params[1] as Map<String, dynamic>;
+            final row = _container(params[0]);
+            final refusal =
+                (row['status'] as Map)['state'] != 'STOPPED' &&
+                    options['force'] != true
+                ? 'Stop it first'
+                : containerHasSnapshots && options['recursive'] != true
+                ? 'Set `recursive` to delete the container'
+                : null;
+            final job = _job();
+            if (refusal == null) {
+              containers.remove(row);
+            } else {
+              _finishedJobs[job] = {
+                'id': job,
+                'state': 'FAILED',
+                'error': refusal,
+              };
+            }
+            result = job;
+          case 'container.device.create':
+            final data = params[0] as Map<String, dynamic>;
+            final devices = _devicesOf(_container(data['container']));
+            devices.add({'id': 30 + devices.length, ...data});
+            result = devices.last;
+          case 'container.device.update':
+            final device = containers
+                .expand(_devicesOf)
+                .firstWhere((d) => d['id'] == params[0]);
+            // The server merges the attributes it is sent.
+            device['attributes'] = {
+              ...device['attributes'] as Map<String, dynamic>,
+              ...(params[1] as Map)['attributes'] as Map<String, dynamic>,
+            };
+            result = device;
+          case 'container.device.delete':
+            for (final c in containers) {
+              _devicesOf(c).removeWhere((d) => d['id'] == params[0]);
+            }
+            result = true;
+          case 'container.device.nic_attach_choices':
+            result = {
+              'BRIDGE': ['truenasbr0'],
+              'MACVLAN': ['enp1s0'],
+            };
+          case 'container.device.gpu_choices':
+            result = {'0000:01:00.0': 'NVIDIA'};
+          case 'container.device.usb_choices':
+            result = {
+              'usb_1_2': {'available': true, 'description': 'Zigbee stick'},
+              'usb_1_3': {'available': false, 'description': 'In use'},
+            };
           case 'virt.instance.start' ||
               'virt.instance.stop' ||
               'virt.instance.restart':

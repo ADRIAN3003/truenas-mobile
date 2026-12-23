@@ -1,6 +1,7 @@
 import '../api/api_exception.dart';
 import '../api/auth.dart';
 import '../api/certificate_trust.dart';
+import '../api/containers_api.dart';
 import '../api/events.dart';
 import '../api/explorer_api.dart';
 import '../api/json_rpc_client.dart';
@@ -59,6 +60,7 @@ class TrueNasSession {
   late final storage = StorageApi(client, catalog);
   late final sharing = SharingApi(client, catalog);
   late final workloads = WorkloadsApi(client, catalog);
+  late final containers = ContainersApi(client, catalog);
   late final system = SystemApi(client, catalog);
   late final explorer = ExplorerApi(client);
   late final protection = ProtectionApi(client, catalog);

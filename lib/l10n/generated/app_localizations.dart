@@ -6541,6 +6541,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Update profile changed'**
   String get updateProfileChanged;
+
+  /// No description provided for @userOneTimePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'One-time password'**
+  String get userOneTimePassword;
+
+  /// No description provided for @userOneTimeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'One-time password for {name}'**
+  String userOneTimeTitle(String name);
+
+  /// No description provided for @userOneTimeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Signs in once, within 24 hours. Copy it now: it is not shown again.'**
+  String get userOneTimeBody;
 }
 
 class _AppLocalizationsDelegate

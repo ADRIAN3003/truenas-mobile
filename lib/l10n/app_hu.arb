@@ -1074,5 +1074,9 @@
   "updateProfileValue": "Frissítési profil: {profile}",
   "@updateProfileValue": {"placeholders": {"profile": {"type": "String"}}},
   "updateProfileNote": "Csak az ehhez minősített kiadásokat ajánlja fel.",
-  "updateProfileChanged": "Frissítési profil módosítva"
+  "updateProfileChanged": "Frissítési profil módosítva",
+  "userOneTimePassword": "Egyszer használatos jelszó",
+  "userOneTimeTitle": "Egyszer használatos jelszó: {name}",
+  "@userOneTimeTitle": {"placeholders": {"name": {"type": "String"}}},
+  "userOneTimeBody": "Egyszer lehet vele bejelentkezni, 24 órán belül. Másold ki most, mert többé nem jelenik meg."
 }

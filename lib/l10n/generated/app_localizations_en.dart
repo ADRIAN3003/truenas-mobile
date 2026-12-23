@@ -3987,4 +3987,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updateProfileChanged => 'Update profile changed';
+
+  @override
+  String get userOneTimePassword => 'One-time password';
+
+  @override
+  String userOneTimeTitle(String name) {
+    return 'One-time password for $name';
+  }
+
+  @override
+  String get userOneTimeBody =>
+      'Signs in once, within 24 hours. Copy it now: it is not shown again.';
 }

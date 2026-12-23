@@ -651,6 +651,10 @@ owner's say-so.
   saving even though the list hides them. Shells come from the optional
   `user.shell_choices` (gated on `core.get_methods`). Payloads are written from
   the middleware source and unconfirmed on a real NAS. Fake server: `shellChoices`.
+  "One-time password" in a user's menu (`auth.generate_onetime_password
+  [{username}]`, in the source since 25.04, gated on `core.get_methods`) shows
+  the answer once in `SecretDialog`; hidden for locked and key-only accounts and
+  for system accounts other than root. Unconfirmed on a real NAS.
 - Store rating prompt (`lib/core/review/`): only the builds from a store ask
   (`installedFromStore`: the `play` flavor and `APP_STORE=true`; `main`
   overrides `reviewServiceProvider` there, it is null everywhere else). The

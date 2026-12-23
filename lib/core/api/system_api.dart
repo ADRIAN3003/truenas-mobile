@@ -79,6 +79,16 @@ class SystemApi {
     }
   }
 
+  Future<bool> canGenerateOneTimePassword() =>
+      _catalog.has('auth.generate_onetime_password');
+
+  /// A password that signs [username] in once, within 24 hours. The server
+  /// never shows it again.
+  Future<String> generateOneTimePassword(String username) async =>
+      (await _client.call('auth.generate_onetime_password', [
+        {'username': username},
+      ])).toString();
+
   /// Deletes the user and its primary group if nothing else uses it.
   Future<void> deleteUser(int id) => _client.call('user.delete', [
     id,

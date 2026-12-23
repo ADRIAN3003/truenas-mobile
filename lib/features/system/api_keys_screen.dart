@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/models/system.dart';
@@ -53,10 +52,15 @@ class _ApiKeysScreenState extends State<ApiKeysScreen>
       key = await _session.system.createApiKey(request.$1, request.$2);
     });
     if (!ok || !mounted) return;
+    final l10n = AppLocalizations.of(context);
     await showAppDialog<void>(
       context: context,
       barrierDismissible: false,
-      builder: (_) => _KeyCreatedDialog(secret: key!),
+      builder: (_) => SecretDialog(
+        title: l10n.apiKeyCreatedTitle,
+        body: l10n.apiKeyCreatedBody,
+        secret: key!,
+      ),
     );
     if (mounted) await load();
   }
@@ -223,51 +227,6 @@ class _NewKeyDialogState extends State<_NewKeyDialog> {
           onPressed: name.isEmpty || user == null
               ? null
               : () => Navigator.pop(context, (name, user)),
-        ),
-      ],
-    );
-  }
-}
-
-/// Shows a new key's secret, which the server never returns again.
-class _KeyCreatedDialog extends StatelessWidget {
-  const _KeyCreatedDialog({required this.secret});
-
-  final String secret;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    return AppDialog(
-      title: Text(l10n.apiKeyCreatedTitle),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(l10n.apiKeyCreatedBody),
-          const SizedBox(height: 16),
-          SelectableText(
-            secret,
-            style: const TextStyle(fontFamily: 'monospace'),
-          ),
-        ],
-      ),
-      actions: [
-        dialogAction(
-          context,
-          icon: Icons.copy,
-          label: l10n.copy,
-          onPressed: () async {
-            await Clipboard.setData(ClipboardData(text: secret));
-            messenger.showSnackBar(SnackBar(content: Text(l10n.apiKeyCopied)));
-          },
-        ),
-        dialogAction(
-          context,
-          label: l10n.done,
-          primary: true,
-          onPressed: () => Navigator.pop(context),
         ),
       ],
     );

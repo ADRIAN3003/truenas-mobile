@@ -5280,5 +5280,9 @@
   "updateProfileValue": "Update profile: {profile}",
   "@updateProfileValue": {"placeholders": {"profile": {"type": "String"}}},
   "updateProfileNote": "Only releases rated for it are offered.",
-  "updateProfileChanged": "Update profile changed"
+  "updateProfileChanged": "Update profile changed",
+  "userOneTimePassword": "One-time password",
+  "userOneTimeTitle": "One-time password for {name}",
+  "@userOneTimeTitle": {"placeholders": {"name": {"type": "String"}}},
+  "userOneTimeBody": "Signs in once, within 24 hours. Copy it now: it is not shown again."
 }

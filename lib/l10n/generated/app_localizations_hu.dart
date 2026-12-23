@@ -3960,4 +3960,16 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get updateProfileChanged => 'Frissítési profil módosítva';
+
+  @override
+  String get userOneTimePassword => 'Egyszer használatos jelszó';
+
+  @override
+  String userOneTimeTitle(String name) {
+    return 'Egyszer használatos jelszó: $name';
+  }
+
+  @override
+  String get userOneTimeBody =>
+      'Egyszer lehet vele bejelentkezni, 24 órán belül. Másold ki most, mert többé nem jelenik meg.';
 }

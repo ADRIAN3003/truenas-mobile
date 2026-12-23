@@ -75,6 +75,9 @@ class FakeTrueNasServer {
   /// Every method call received, with its params.
   final calls = <(String, List<dynamic>)>[];
 
+  /// Whether the server has `auth.generate_onetime_password`.
+  bool oneTimePasswords = true;
+
   /// The update profile in `update.config` (25.10 and newer).
   String updateProfile = 'GENERAL';
 
@@ -1088,6 +1091,8 @@ class FakeTrueNasServer {
                 ])
                   '$service.$m': <String, dynamic>{},
               if (service == 'core') 'core.bulk': <String, dynamic>{},
+              if (service == 'auth' && oneTimePasswords)
+                'auth.generate_onetime_password': <String, dynamic>{},
               if (service == 'user' && shellChoices.isNotEmpty)
                 'user.shell_choices': <String, dynamic>{},
               if (service == 'vm' && vmEditor)
@@ -1541,6 +1546,8 @@ class FakeTrueNasServer {
             result = params.first;
           case 'user.shell_choices':
             result = shellChoices;
+          case 'auth.generate_onetime_password':
+            result = '1_abcdef-ghijkl-mnopqr-stuvwx';
           case 'user.delete':
             users.removeWhere((u) => u['id'] == params.first);
             result = true;

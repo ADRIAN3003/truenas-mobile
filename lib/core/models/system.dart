@@ -17,6 +17,7 @@ class LocalUser {
     this.shell = '',
     this.sshPublicKey = '',
     this.webshare,
+    this.passwordDisabled = false,
   });
 
   factory LocalUser.fromJson(Map<String, dynamic> json) => LocalUser(
@@ -37,6 +38,7 @@ class LocalUser {
     shell: (json['shell'] ?? '').toString(),
     sshPublicKey: (json['sshpubkey'] ?? '').toString(),
     webshare: json['webshare'] as bool?,
+    passwordDisabled: json['password_disabled'] == true,
   );
 
   /// `group` is an object with an `id` on a user from `user.query`; the
@@ -57,6 +59,9 @@ class LocalUser {
   /// System accounts such as `root` or `daemon`.
   final bool builtin;
   final bool locked;
+
+  /// Signs in with a key only; no password, one-time or not.
+  final bool passwordDisabled;
   final bool smb;
   final bool twoFactor;
 

@@ -130,6 +130,49 @@ void main() {
     await disconnect(tester);
   });
 
+  testWidgets('shows a one-time password for a user once', (tester) async {
+    await connect(tester);
+    await tester.pumpWidget(wrap(UsersScreen(session: session)));
+    await settle(tester);
+    await tester.tap(
+      find.descendant(
+        of: find.widgetWithText(ListTile, 'alice'),
+        matching: find.byWidgetPredicate((w) => w is PopupMenuButton),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('One-time password'));
+    await settle(tester);
+    expect(find.text('One-time password for alice'), findsOneWidget);
+    expect(find.text('1_abcdef-ghijkl-mnopqr-stuvwx'), findsOneWidget);
+    expect(find.text('Copy'), findsOneWidget);
+    final call = server.calls.lastWhere(
+      (c) => c.$1 == 'auth.generate_onetime_password',
+    );
+    expect(call.$2.single, {'username': 'alice'});
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    expect(find.text('1_abcdef-ghijkl-mnopqr-stuvwx'), findsNothing);
+    await disconnect(tester);
+  });
+
+  testWidgets('no one-time password without the method', (tester) async {
+    await connect(tester);
+    server.oneTimePasswords = false;
+    await tester.pumpWidget(wrap(UsersScreen(session: session)));
+    await settle(tester);
+    await tester.tap(
+      find.descendant(
+        of: find.widgetWithText(ListTile, 'alice'),
+        matching: find.byWidgetPredicate((w) => w is PopupMenuButton),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Edit'), findsOneWidget);
+    expect(find.text('One-time password'), findsNothing);
+    await disconnect(tester);
+  });
+
   testWidgets('edits a user and sends only what changed', (tester) async {
     // Tall enough to show the whole form without scrolling.
     tester.view.physicalSize = const Size(800, 1800);

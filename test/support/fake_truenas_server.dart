@@ -1091,6 +1091,8 @@ class FakeTrueNasServer {
                 ])
                   '$service.$m': <String, dynamic>{},
               if (service == 'core') 'core.bulk': <String, dynamic>{},
+              if (service == 'sharing.smb')
+                'sharing.smb.presets': <String, dynamic>{},
               if (service == 'auth' && oneTimePasswords)
                 'auth.generate_onetime_password': <String, dynamic>{},
               if (service == 'user' && shellChoices.isNotEmpty)
@@ -1219,6 +1221,22 @@ class FakeTrueNasServer {
             result = params[0];
           case 'sharing.smb.query':
             result = smbShares;
+          case 'sharing.smb.presets':
+            // 25.04 answers with its older presets, under other names.
+            result = {
+              for (final name
+                  in legacy
+                      ? ['NO_PRESET', 'DEFAULT_SHARE', 'ENHANCED_TIMEMACHINE']
+                      : [
+                          'DEFAULT_SHARE',
+                          'LEGACY_SHARE',
+                          'TIMEMACHINE_SHARE',
+                          'MULTIPROTOCOL_SHARE',
+                          'TIME_LOCKED_SHARE',
+                          'EXTERNAL_SHARE',
+                        ])
+                name: {'verbose_name': name},
+            };
           case 'sharing.smb.create':
             final data = params.first as Map<String, dynamic>;
             smbShares.add({

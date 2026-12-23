@@ -79,6 +79,38 @@ void main() {
     expect(share.comment, 'Movies');
   });
 
+  test('a new SMB share sends its purpose with empty options', () async {
+    await connect();
+    expect(await session.sharing.smbPurposes(), [
+      'DEFAULT_SHARE',
+      'TIMEMACHINE_SHARE',
+      'MULTIPROTOCOL_SHARE',
+      'TIME_LOCKED_SHARE',
+    ]);
+    await session.sharing.createSmbShare(
+      name: 'mac',
+      path: '/mnt/tank/mac',
+      purpose: 'TIMEMACHINE_SHARE',
+    );
+    await session.sharing.createSmbShare(
+      name: 'plain',
+      path: '/mnt/tank/plain',
+      purpose: 'DEFAULT_SHARE',
+    );
+    final created = [
+      for (final c in server.calls)
+        if (c.$1 == 'sharing.smb.create') c.$2.single as Map,
+    ];
+    expect(created.first['purpose'], 'TIMEMACHINE_SHARE');
+    expect(created.first['options'], isEmpty);
+    expect(created.last.keys, ['name', 'path', 'comment']);
+  });
+
+  test('25.04 offers no purpose', () async {
+    await connect(legacy: true);
+    expect(await session.sharing.smbPurposes(), isEmpty);
+  });
+
   test('SMB and NFS shares can be created, changed and deleted', () async {
     await connect();
     await session.sharing.createSmbShare(

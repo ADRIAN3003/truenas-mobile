@@ -457,6 +457,12 @@ owner's say-so.
   `NoQuickActions`, `main` overrides it on Android. Untested on a real phone as
   of writing: check the launcher's pin prompt, a tap with the app closed and
   open, and that a stale shortcut (server or task removed) says so.
+- SMB shares (`SharingApi`): 25.10 replaced presets with `purpose` + `options`.
+  Edits send only `comment`, `enabled`, `readonly` (`ro` on 25.04) and
+  `browsable`, which both accept. A new share can pick a purpose where
+  `sharing.smb.presets` lists `TIMEMACHINE_SHARE` (25.04's presets have other
+  names), sent as `{purpose, options: {}}`; the default purpose sends neither.
+  `EXTERNAL_SHARE` and `LEGACY_SHARE` are not offered. Unconfirmed on a real NAS.
 - History charts (`lib/core/api/reporting_api.dart`, `lib/features/reporting/`):
   `ReportingApi` reads netdata reporting, `reporting.netdata_graphs` +
   `reporting.netdata_get_data` (25.04) or `reporting.graphs` + `reporting.get_data`

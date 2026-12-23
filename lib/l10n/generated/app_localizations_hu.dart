@@ -3972,4 +3972,56 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get userOneTimeBody =>
       'Egyszer lehet vele bejelentkezni, 24 órán belül. Másold ki most, mert többé nem jelenik meg.';
+
+  @override
+  String get sharePurpose => 'Cél';
+
+  @override
+  String get sharePurposeDefault => 'Általános megosztás';
+
+  @override
+  String get sharePurposeDefaultHelp =>
+      'A legtöbb számítógéppel és telefonnal működik.';
+
+  @override
+  String get sharePurposeTimeMachine => 'Time Machine';
+
+  @override
+  String get sharePurposeTimeMachineHelp =>
+      'A Macek ide készíthetnek biztonsági mentést.';
+
+  @override
+  String get sharePurposeMultiprotocol => 'Többprotokollos';
+
+  @override
+  String get sharePurposeMultiprotocolHelp =>
+      'Olyan mappához, amelyet NFS, FTP vagy alkalmazás is használ. SMB-n lassabb.';
+
+  @override
+  String get sharePurposePrivate => 'Privát adatkészletek';
+
+  @override
+  String get sharePurposePrivateHelp =>
+      'Minden felhasználó saját adatkészletet kap.';
+
+  @override
+  String get sharePurposeTimeLocked => 'Időzáras';
+
+  @override
+  String get sharePurposeTimeLockedHelp =>
+      'A fájlok 15 perc türelmi idő után SMB-n csak olvashatók.';
+
+  @override
+  String get sharePurposeFcp => 'Final Cut Pro';
+
+  @override
+  String get sharePurposeFcpHelp =>
+      'Az Apple Final Cut Próhoz ajánlott beállításaival.';
+
+  @override
+  String get sharePurposeVeeam => 'Veeam tároló';
+
+  @override
+  String get sharePurposeVeeamHelp =>
+      'Veeam mentésekhez. TrueNAS Enterprise licencet igényel.';
 }

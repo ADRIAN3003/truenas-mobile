@@ -5284,5 +5284,20 @@
   "userOneTimePassword": "One-time password",
   "userOneTimeTitle": "One-time password for {name}",
   "@userOneTimeTitle": {"placeholders": {"name": {"type": "String"}}},
-  "userOneTimeBody": "Signs in once, within 24 hours. Copy it now: it is not shown again."
+  "userOneTimeBody": "Signs in once, within 24 hours. Copy it now: it is not shown again.",
+  "sharePurpose": "Purpose",
+  "sharePurposeDefault": "General sharing",
+  "sharePurposeDefaultHelp": "Works with most computers and phones.",
+  "sharePurposeTimeMachine": "Time Machine",
+  "sharePurposeTimeMachineHelp": "Macs can back up to it.",
+  "sharePurposeMultiprotocol": "Multiprotocol",
+  "sharePurposeMultiprotocolHelp": "For a folder that NFS, FTP or apps also use. Slower over SMB.",
+  "sharePurposePrivate": "Private datasets",
+  "sharePurposePrivateHelp": "Each user gets their own dataset.",
+  "sharePurposeTimeLocked": "Time locked",
+  "sharePurposeTimeLockedHelp": "Files become read-only over SMB after a 15 minute grace period.",
+  "sharePurposeFcp": "Final Cut Pro",
+  "sharePurposeFcpHelp": "Storage set up the way Apple recommends for Final Cut Pro.",
+  "sharePurposeVeeam": "Veeam repository",
+  "sharePurposeVeeamHelp": "For Veeam backups. Needs a TrueNAS Enterprise licence."
 }

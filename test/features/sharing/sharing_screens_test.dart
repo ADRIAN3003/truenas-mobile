@@ -35,9 +35,10 @@ void main() {
 
   setUp(() => HttpOverrides.global = null);
 
-  Future<void> connect(WidgetTester tester) async {
+  Future<void> connect(WidgetTester tester, {bool legacy = false}) async {
     await tester.runAsync(() async {
       server = await FakeTrueNasServer.start();
+      server.legacy = legacy;
       final (s, _) = await connectToInstance(
         ServerInstance(
           id: '1',
@@ -121,6 +122,60 @@ void main() {
     expect(server.smbShares.last['path'], '/mnt/tank');
     await disconnect(tester);
   });
+
+  testWidgets('a new SMB share can be given a purpose', (tester) async {
+    await connect(tester);
+    await tester.pumpWidget(wrap(SmbSharesScreen(session: session)));
+    await settle(tester);
+    await tester.tap(find.text('Add share'));
+    await settle(tester);
+    await tester.tap(find.byKey(const Key('sharePurpose')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Time Machine').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Macs can back up to it.'), findsOneWidget);
+    await tester.tap(find.text('Create'));
+    await settle(tester);
+    expect(server.smbShares.last['purpose'], 'TIMEMACHINE_SHARE');
+    await disconnect(tester);
+  });
+
+  testWidgets('25.04 adds an SMB share without a purpose', (tester) async {
+    await connect(tester, legacy: true);
+    await tester.pumpWidget(wrap(SmbSharesScreen(session: session)));
+    await settle(tester);
+    await tester.tap(find.text('Add share'));
+    await settle(tester);
+    expect(find.byKey(const Key('sharePurpose')), findsNothing);
+    await tester.tap(find.text('Create'));
+    await settle(tester);
+    final create = server.calls.lastWhere((c) => c.$1 == 'sharing.smb.create');
+    expect((create.$2.single as Map).keys, ['name', 'path', 'comment']);
+    await disconnect(tester);
+  });
+
+  for (final (legacy, key) in [(false, 'readonly'), (true, 'ro')]) {
+    testWidgets('editing an SMB share sends `$key`', (tester) async {
+      await connect(tester, legacy: legacy);
+      await tester.pumpWidget(wrap(SmbSharesScreen(session: session)));
+      await settle(tester);
+      await tester.tap(find.text('media'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Read only'));
+      await tester.tap(find.text('Save'));
+      await settle(tester);
+      final update = server.calls.lastWhere(
+        (c) => c.$1 == 'sharing.smb.update',
+      );
+      expect(update.$2[1], {
+        'comment': 'Movies',
+        'enabled': true,
+        key: true,
+        'browsable': true,
+      });
+      await disconnect(tester);
+    });
+  }
 
   testWidgets('NFS share edit can make it writable or delete it', (
     tester,

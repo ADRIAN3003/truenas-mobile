@@ -3999,4 +3999,53 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get userOneTimeBody =>
       'Signs in once, within 24 hours. Copy it now: it is not shown again.';
+
+  @override
+  String get sharePurpose => 'Purpose';
+
+  @override
+  String get sharePurposeDefault => 'General sharing';
+
+  @override
+  String get sharePurposeDefaultHelp => 'Works with most computers and phones.';
+
+  @override
+  String get sharePurposeTimeMachine => 'Time Machine';
+
+  @override
+  String get sharePurposeTimeMachineHelp => 'Macs can back up to it.';
+
+  @override
+  String get sharePurposeMultiprotocol => 'Multiprotocol';
+
+  @override
+  String get sharePurposeMultiprotocolHelp =>
+      'For a folder that NFS, FTP or apps also use. Slower over SMB.';
+
+  @override
+  String get sharePurposePrivate => 'Private datasets';
+
+  @override
+  String get sharePurposePrivateHelp => 'Each user gets their own dataset.';
+
+  @override
+  String get sharePurposeTimeLocked => 'Time locked';
+
+  @override
+  String get sharePurposeTimeLockedHelp =>
+      'Files become read-only over SMB after a 15 minute grace period.';
+
+  @override
+  String get sharePurposeFcp => 'Final Cut Pro';
+
+  @override
+  String get sharePurposeFcpHelp =>
+      'Storage set up the way Apple recommends for Final Cut Pro.';
+
+  @override
+  String get sharePurposeVeeam => 'Veeam repository';
+
+  @override
+  String get sharePurposeVeeamHelp =>
+      'For Veeam backups. Needs a TrueNAS Enterprise licence.';
 }

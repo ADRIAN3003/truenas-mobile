@@ -5299,5 +5299,8 @@
   "sharePurposeFcp": "Final Cut Pro",
   "sharePurposeFcpHelp": "Storage set up the way Apple recommends for Final Cut Pro.",
   "sharePurposeVeeam": "Veeam repository",
-  "sharePurposeVeeamHelp": "For Veeam backups. Needs a TrueNAS Enterprise licence."
+  "sharePurposeVeeamHelp": "For Veeam backups. Needs a TrueNAS Enterprise licence.",
+  "vmSecureBoot": "Secure Boot",
+  "vmSecureBootHelp": "Boots only signed systems. Windows 11 needs it, with a TPM.",
+  "vmSecureBootFixed": "Set when the machine was created."
 }

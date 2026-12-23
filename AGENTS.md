@@ -341,7 +341,11 @@ owner's say-so.
   start. The payloads are written from the middleware source and unconfirmed on a
   real NAS apart from the device shape above: check the new-zvol path and
   `trusted_platform_module` (only sent when the row has it) on 25.04.
-  Fake server: `vmEditor`, `vms`, `vmDevices`.
+  Fake server: `vmEditor`, `vms`, `vmDevices`. Secure Boot is offered for a
+  new UEFI machine only (25.10+ refuses it on `vm.update`), when
+  `vm.bootloader_ovmf_choices` has a `secboot` file, which is sent as
+  `bootloader_ovmf` because 25.04 keeps plain firmware otherwise. An existing
+  machine only shows that it is on. Unconfirmed on a real NAS.
 - Apps tab bulk actions hand the work to the server as one `core.bulk` job
   (what the web UI's "Update All" does), so it carries on when the app is
   closed: "Update all", or Select, tick apps, then Update, Start, Stop or

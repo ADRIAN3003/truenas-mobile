@@ -4024,4 +4024,14 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get sharePurposeVeeamHelp =>
       'Veeam mentésekhez. TrueNAS Enterprise licencet igényel.';
+
+  @override
+  String get vmSecureBoot => 'Secure Boot';
+
+  @override
+  String get vmSecureBootHelp =>
+      'Csak aláírt rendszert indít el. A Windows 11-nek ez és TPM kell.';
+
+  @override
+  String get vmSecureBootFixed => 'A gép létrehozásakor lett beállítva.';
 }

@@ -262,6 +262,10 @@ class FakeTrueNasServer {
   /// (`vm.create`, `vm.update`, `vm.delete`, `vm.device.*`).
   bool vmEditor = true;
 
+  /// Whether `vm.bootloader_ovmf_choices` is there to pick a Secure Boot
+  /// firmware from.
+  bool secureBootFirmware = true;
+
   /// What `docker.status` reports.
   String dockerStatus = 'RUNNING';
 
@@ -1104,6 +1108,7 @@ class FakeTrueNasServer {
                   'update',
                   'delete',
                   'bootloader_options',
+                  if (secureBootFirmware) 'bootloader_ovmf_choices',
                   'random_mac',
                   'resolution_choices',
                   'maximum_supported_vcpus',
@@ -1423,6 +1428,16 @@ class FakeTrueNasServer {
             result = true;
           case 'vm.bootloader_options':
             result = {'UEFI': 'UEFI', 'UEFI_CSM': 'Legacy BIOS'};
+          case 'vm.bootloader_ovmf_choices':
+            result = {
+              for (final f in [
+                'OVMF_CODE.fd',
+                'OVMF_CODE.secboot.fd',
+                'OVMF_CODE_4M.fd',
+                'OVMF_CODE_4M.secboot.fd',
+              ])
+                f: f,
+            };
           case 'vm.cpu_model_choices':
             result = {'Skylake-Client': 'Skylake-Client'};
           case 'vm.resolution_choices':

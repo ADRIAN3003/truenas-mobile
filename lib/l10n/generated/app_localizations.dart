@@ -6649,6 +6649,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'For Veeam backups. Needs a TrueNAS Enterprise licence.'**
   String get sharePurposeVeeamHelp;
+
+  /// No description provided for @vmSecureBoot.
+  ///
+  /// In en, this message translates to:
+  /// **'Secure Boot'**
+  String get vmSecureBoot;
+
+  /// No description provided for @vmSecureBootHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Boots only signed systems. Windows 11 needs it, with a TPM.'**
+  String get vmSecureBootHelp;
+
+  /// No description provided for @vmSecureBootFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Set when the machine was created.'**
+  String get vmSecureBootFixed;
 }
 
 class _AppLocalizationsDelegate

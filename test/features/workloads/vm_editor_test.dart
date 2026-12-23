@@ -34,12 +34,16 @@ void main() {
 
   setUp(() => HttpOverrides.global = null);
 
-  Future<void> start(WidgetTester tester) async {
+  Future<void> start(
+    WidgetTester tester, {
+    bool secureBootFirmware = true,
+  }) async {
     tester.view.physicalSize = const Size(900, 4000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.runAsync(() async {
       server = await FakeTrueNasServer.start();
+      server.secureBootFirmware = secureBootFirmware;
       final (s, _) = await connectToInstance(
         ServerInstance(
           id: '1',
@@ -110,6 +114,42 @@ void main() {
     // Back on the list, which now has the machine.
     expect(find.text('Created ubuntu'), findsOneWidget);
     expect(find.text('ubuntu'), findsOneWidget);
+    await stop(tester);
+  });
+
+  testWidgets('a new machine can have Secure Boot and a TPM', (tester) async {
+    await start(tester);
+    await tester.tap(find.byTooltip('New virtual machine'));
+    await settle(tester);
+    await tester.enterText(field('Name'), 'win11');
+    await tester.tap(find.text('Secure Boot'));
+    await tester.tap(find.text('Virtual TPM'));
+    await tester.tap(find.text('Save'));
+    await settle(tester);
+
+    final create = server.calls.firstWhere((c) => c.$1 == 'vm.create');
+    final sent = create.$2.single as Map<String, dynamic>;
+    expect(sent['enable_secure_boot'], isTrue);
+    expect(sent['bootloader_ovmf'], 'OVMF_CODE_4M.secboot.fd');
+    expect(sent['trusted_platform_module'], isTrue);
+    await stop(tester);
+  });
+
+  testWidgets('no Secure Boot switch without a firmware for it', (
+    tester,
+  ) async {
+    await start(tester, secureBootFirmware: false);
+    await tester.tap(find.byTooltip('New virtual machine'));
+    await settle(tester);
+    expect(find.text('Secure Boot'), findsNothing);
+    await tester.enterText(field('Name'), 'plain');
+    await tester.tap(find.text('Save'));
+    await settle(tester);
+    final create = server.calls.firstWhere((c) => c.$1 == 'vm.create');
+    expect(
+      (create.$2.single as Map).keys,
+      isNot(contains('enable_secure_boot')),
+    );
     await stop(tester);
   });
 

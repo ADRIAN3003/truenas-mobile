@@ -89,6 +89,7 @@ class VmChoices {
     this.resolutions = const [],
     this.binds = const {},
     this.maxVcpus,
+    this.secureFirmware,
   });
 
   final Map<String, String> bootloaders;
@@ -102,6 +103,10 @@ class VmChoices {
 
   /// The most vCPUs the host allows in one VM.
   final int? maxVcpus;
+
+  /// The firmware file a new machine with Secure Boot starts from; null when
+  /// the server offers none.
+  final String? secureFirmware;
 }
 
 /// The editable part of a virtual machine (`vm.create` / `vm.update`).
@@ -133,6 +138,7 @@ class VmDraft {
       ..trustedPlatformModule = json.containsKey('trusted_platform_module')
           ? json['trusted_platform_module'] == true
           : null
+      ..secureBoot = json['enable_secure_boot'] == true
       ..videoModel = json['video_model'] as String?;
   }
 
@@ -166,6 +172,12 @@ class VmDraft {
   /// Null when the server has no such setting, so nothing is sent.
   bool? trustedPlatformModule;
 
+  /// Chosen for a new machine only: 25.10 and newer refuse to change it.
+  bool secureBoot = false;
+
+  /// Sent with [secureBoot]. 25.04 would otherwise keep its plain firmware.
+  String? secureFirmware;
+
   /// `VGA`, `VIRTIO` or `QXL` (TrueNAS 27). Null when the server has no
   /// such setting, or for a new machine, which gets the server's default.
   String? videoModel;
@@ -191,6 +203,10 @@ class VmDraft {
     'ensure_display_device': ensureDisplayDevice,
     'hyperv_enlightenments': hypervEnlightenments,
     'trusted_platform_module': ?trustedPlatformModule,
+    if (secureBoot && bootloader == 'UEFI') ...{
+      'enable_secure_boot': true,
+      'bootloader_ovmf': ?secureFirmware,
+    },
     'video_model': ?videoModel,
   };
 

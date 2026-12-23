@@ -4048,4 +4048,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get sharePurposeVeeamHelp =>
       'For Veeam backups. Needs a TrueNAS Enterprise licence.';
+
+  @override
+  String get vmSecureBoot => 'Secure Boot';
+
+  @override
+  String get vmSecureBootHelp =>
+      'Boots only signed systems. Windows 11 needs it, with a TPM.';
+
+  @override
+  String get vmSecureBootFixed => 'Set when the machine was created.';
 }

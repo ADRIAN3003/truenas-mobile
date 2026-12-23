@@ -1093,5 +1093,8 @@
   "sharePurposeFcp": "Final Cut Pro",
   "sharePurposeFcpHelp": "Az Apple Final Cut Próhoz ajánlott beállításaival.",
   "sharePurposeVeeam": "Veeam tároló",
-  "sharePurposeVeeamHelp": "Veeam mentésekhez. TrueNAS Enterprise licencet igényel."
+  "sharePurposeVeeamHelp": "Veeam mentésekhez. TrueNAS Enterprise licencet igényel.",
+  "vmSecureBoot": "Secure Boot",
+  "vmSecureBootHelp": "Csak aláírt rendszert indít el. A Windows 11-nek ez és TPM kell.",
+  "vmSecureBootFixed": "A gép létrehozásakor lett beállítva."
 }

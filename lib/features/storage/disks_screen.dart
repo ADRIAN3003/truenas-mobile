@@ -117,7 +117,7 @@ class _DisksScreenState extends State<DisksScreen> {
           ],
         ),
       ],
-      trailing: const Chevron(),
+      end: const Chevron(),
       onTap: () async {
         await Navigator.push(
           context,

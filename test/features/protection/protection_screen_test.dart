@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:truenas_mobile/shared/ui.dart';
 import 'package:truenas_mobile/core/instances/server_instance.dart';
 import 'package:truenas_mobile/core/quick_actions/quick_actions.dart';
 import 'package:truenas_mobile/core/session/truenas_session.dart';
@@ -67,7 +68,7 @@ void main() {
   }
 
   Finder menuOf(String name) => find.descendant(
-    of: find.widgetWithText(ListTile, name),
+    of: find.widgetWithText(DetailRow, name),
     matching: find.byWidgetPredicate((w) => w is PopupMenuButton),
   );
 
@@ -128,7 +129,7 @@ void main() {
 
     await tester.tap(
       find.descendant(
-        of: find.widgetWithText(ListTile, 'Photos to B2'),
+        of: find.widgetWithText(DetailRow, 'Photos to B2'),
         matching: find.byType(Switch),
       ),
     );
@@ -534,6 +535,9 @@ void main() {
     await tester.tapAt(const Offset(1, 1));
     await tester.pumpAndSettle();
 
+    // Clear of the floating button.
+    await tester.ensureVisible(menuOf('Photos to B2'));
+    await tester.pumpAndSettle();
     await tester.tap(menuOf('Photos to B2'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Add to home screen'));

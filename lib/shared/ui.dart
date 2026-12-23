@@ -555,8 +555,8 @@ List<Widget> groupedSection(
     GroupedCard(indent: indent, children: rows),
 ];
 
-/// A list row whose details get the full width under the title, so the
-/// controls beside the title never squeeze them.
+/// A list row whose details run under both the title and the controls beside
+/// it, so the controls never squeeze them. The icon stays centred on the row.
 class DetailRow extends StatelessWidget {
   const DetailRow({
     super.key,
@@ -564,13 +564,19 @@ class DetailRow extends StatelessWidget {
     required this.title,
     required this.details,
     this.trailing,
+    this.end,
     this.onTap,
   });
 
   final Widget leading;
   final String title;
   final List<Widget> details;
+
+  /// Controls on the title's line.
   final Widget? trailing;
+
+  /// Centred on the whole row, such as a chevron.
+  final Widget? end;
   final VoidCallback? onTap;
 
   @override
@@ -578,35 +584,51 @@ class DetailRow extends StatelessWidget {
     final theme = Theme.of(context);
     return InkWell(
       onTap: onTap,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            // Only as tall as the icon, so the details sit under the title.
-            child: ListTile(
-              visualDensity: const VisualDensity(vertical: -4),
-              minVerticalPadding: 0,
-              leading: leading,
-              title: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis),
-              trailing: trailing,
-            ),
-          ),
-          if (details.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(72, 0, 16, 12),
-              child: DefaultTextStyle.merge(
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 4,
-                  children: details,
-                ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 10, 8, 12),
+        child: Row(
+          children: [
+            leading,
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 32),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.listTileTheme.titleTextStyle,
+                          ),
+                        ),
+                        ?trailing,
+                      ],
+                    ),
+                  ),
+                  if (details.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2, right: 8),
+                      child: DefaultTextStyle.merge(
+                        style: theme.listTileTheme.subtitleTextStyle,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          spacing: 4,
+                          children: details,
+                        ),
+                      ),
+                    ),
+                ],
               ),
             ),
-        ],
+            if (end case final end?)
+              Padding(padding: const EdgeInsets.only(right: 8), child: end),
+          ],
+        ),
       ),
     );
   }

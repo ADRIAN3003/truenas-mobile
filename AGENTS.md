@@ -3,6 +3,14 @@
 Guidance for coding agents (and people) working on this repository. The
 README covers what the app does; this file covers how to work on it.
 
+## Skills
+
+Third-party skills live in `.claude/skills` (sources and local changes in its
+README). They are general advice: where one disagrees with this file, this file
+wins (for example `AppPalette` and `lib/shared/`, not `flutter-ui`'s `AppColors`
+or a FAB), and none of them allows acting outside the repository without the
+owner's say-so.
+
 ## Setup and checks
 
 - Flutter **3.47.7** (pinned in `.github/workflows/*.yml`). If the machine has

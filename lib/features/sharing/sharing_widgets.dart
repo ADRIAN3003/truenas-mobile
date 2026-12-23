@@ -9,6 +9,14 @@ import '../../shared/viz_colors.dart';
 import '../../shared/widgets.dart';
 import '../storage/storage_helpers.dart';
 
+/// What an edit dialog answers: the fields to send, or nothing to delete.
+class EditResult {
+  const EditResult(Map<String, Object?> this.changes);
+  const EditResult.delete() : changes = null;
+
+  final Map<String, Object?>? changes;
+}
+
 /// Running / stopped label for a service.
 class ServiceStateLabel extends StatelessWidget {
   const ServiceStateLabel({super.key, required this.service});
@@ -38,10 +46,14 @@ class ServiceStoppedBanner extends StatelessWidget {
     super.key,
     required this.service,
     required this.onStart,
+    this.message,
   });
 
   final ServiceEntry service;
   final VoidCallback onStart;
+
+  /// Said instead of the line about shares.
+  final String? message;
 
   @override
   Widget build(BuildContext context) {
@@ -64,7 +76,9 @@ class ServiceStoppedBanner extends StatelessWidget {
               Icon(Icons.warning_rounded, color: color),
               const SizedBox(width: 12),
               Expanded(
-                child: Text(l10n.serviceNotRunning(service.displayName)),
+                child: Text(
+                  message ?? l10n.serviceNotRunning(service.displayName),
+                ),
               ),
             ],
           ),

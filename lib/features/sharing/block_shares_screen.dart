@@ -42,7 +42,7 @@ class _IscsiScreenState extends State<IscsiScreen>
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
             children: [
-              const _ViewOnlyNote(),
+              const ViewOnlyNote(),
               if (targets.isEmpty && extents.isEmpty)
                 EmptyCard(l10n.iscsiEmpty),
               ...groupedSection(l10n.iscsiTargets, indent: 72, [
@@ -90,69 +90,9 @@ class _IscsiScreenState extends State<IscsiScreen>
   }
 }
 
-/// NVMe-oF subsystems (25.10 and newer; view only for now).
-class NvmetScreen extends StatefulWidget {
-  const NvmetScreen({super.key, required this.session});
-
-  final TrueNasSession session;
-
-  @override
-  State<NvmetScreen> createState() => _NvmetScreenState();
-}
-
-class _NvmetScreenState extends State<NvmetScreen>
-    with LoadState<NvmetScreen, List<NvmetSubsystem>> {
-  @override
-  Future<List<NvmetSubsystem>> fetch() =>
-      widget.session.sharing.nvmetSubsystems();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.nvmetTitle)),
-      body: AsyncBody<List<NvmetSubsystem>>(
-        value: data,
-        error: error,
-        onRefresh: load,
-        builder: (subsystems) => ListView(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-          children: [
-            const _ViewOnlyNote(),
-            if (subsystems.isEmpty) EmptyCard(l10n.nvmetEmpty),
-            if (subsystems.isNotEmpty)
-              GroupedCard(
-                indent: 72,
-                children: [
-                  for (final subsystem in subsystems)
-                    ListTile(
-                      leading: const IconTile(
-                        Icons.memory_rounded,
-                        AppPalette.tileOrange,
-                        size: 40,
-                      ),
-                      title: Text(subsystem.name),
-                      subtitle: Text(
-                        [
-                          ?subsystem.nqn,
-                          subsystem.allowAnyHost
-                              ? l10n.nvmetAnyHost
-                              : l10n.nvmetAllowedHosts,
-                        ].join('\n'),
-                      ),
-                      isThreeLine: subsystem.nqn != null,
-                    ),
-                ],
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ViewOnlyNote extends StatelessWidget {
-  const _ViewOnlyNote();
+/// Says a screen only shows what is configured.
+class ViewOnlyNote extends StatelessWidget {
+  const ViewOnlyNote({super.key});
 
   @override
   Widget build(BuildContext context) {

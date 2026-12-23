@@ -113,7 +113,10 @@ class _VmEditScreenState extends State<VmEditScreen>
       ..threads = _int(_threads, 1)
       ..memory = _int(_memory, 2048)
       ..minMemory = int.tryParse(_minMemory.text.trim())
-      ..shutdownTimeout = _int(_shutdown, 90);
+      ..shutdownTimeout = _int(_shutdown, 90)
+      // `vm.update` must not send `bootloader_ovmf`: 25.10+ refuses it and
+      // 25.04 would swap an existing machine's firmware.
+      ..secureFirmware = _creating ? options.choices.secureFirmware : null;
     final api = widget.session.workloads;
     final devices = <Map<String, dynamic>>[
       if (_creating && _addDisk && _pool != null)
@@ -308,6 +311,24 @@ class _VmEditScreenState extends State<VmEditScreen>
             onChanged: (v) => setState(() => d.bootloader = v ?? 'UEFI'),
           ),
         ),
+        if (_creating &&
+            choices.secureFirmware != null &&
+            d.bootloader == 'UEFI')
+          AppSwitchTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(l10n.vmSecureBoot),
+            subtitle: Text(l10n.vmSecureBootHelp),
+            value: d.secureBoot,
+            onChanged: (v) => setState(() => d.secureBoot = v),
+          )
+        else if (!_creating && d.secureBoot)
+          AppSwitchTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(l10n.vmSecureBoot),
+            subtitle: Text(l10n.vmSecureBootFixed),
+            value: true,
+            onChanged: null,
+          ),
         gap(
           vmChoiceField(
             label: l10n.vmClock,
@@ -361,11 +382,11 @@ class _VmEditScreenState extends State<VmEditScreen>
               onChanged: (v) => setState(() => d.videoModel = v ?? video),
             ),
           ),
-        if (d.trustedPlatformModule case final tpm?)
+        if (_creating || d.trustedPlatformModule != null)
           AppSwitchTile(
             contentPadding: EdgeInsets.zero,
             title: Text(l10n.vmTpm),
-            value: tpm,
+            value: d.trustedPlatformModule ?? false,
             onChanged: (v) => setState(() => d.trustedPlatformModule = v),
           ),
         if (_creating) ..._newDevices(context, options),

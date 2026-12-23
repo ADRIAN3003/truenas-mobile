@@ -75,6 +75,12 @@ class FakeTrueNasServer {
   /// Every method call received, with its params.
   final calls = <(String, List<dynamic>)>[];
 
+  /// Whether the server has `auth.generate_onetime_password`.
+  bool oneTimePasswords = true;
+
+  /// The update profile in `update.config` (25.10 and newer).
+  String updateProfile = 'GENERAL';
+
   /// Datasets served by `pool.dataset.query`; create and delete change them.
   final datasets = <Map<String, dynamic>>[
     _dataset('tank', 1000, 3000),
@@ -93,6 +99,77 @@ class FakeTrueNasServer {
 
   /// Behave like 25.04: no `service.control`, no NVMe-oF, SMB `ro` field.
   bool legacy = false;
+
+  /// The NVMe-oF tables by service, served unless [legacy].
+  final nvmet = <String, List<Map<String, dynamic>>>{
+    'subsys': [
+      {
+        'id': 1,
+        'name': 'fast',
+        'subnqn': 'nqn.2011-06.com.truenas:uuid:1:fast',
+        'allow_any_host': false,
+      },
+    ],
+    'namespace': [],
+    'port': [
+      {
+        'id': 1,
+        'addr_trtype': 'TCP',
+        'addr_traddr': '192.168.1.10',
+        'addr_trsvcid': 4420,
+        'enabled': true,
+      },
+    ],
+    'port_subsys': [],
+    'host': [],
+    'host_subsys': [],
+  };
+
+  /// A user who may look at NVMe-oF but not change it.
+  bool nvmetReadOnly = false;
+
+  /// Set to make NVMe-oF `create` calls fail with this reason.
+  String? nvmetRejection;
+
+  /// What `nvmet.port.transport_address_choices` lists.
+  Map<String, String> nvmetAddresses = {'192.168.1.10': '192.168.1.10'};
+
+  Object? _nvmet(String method, List<dynamic> params) {
+    final [_, service, verb] = method.split('.');
+    if (verb == 'transport_address_choices') return nvmetAddresses;
+    final rows = nvmet[service]!;
+    switch (verb) {
+      case 'query':
+        return rows;
+      case 'create':
+        final data = params.first as Map<String, dynamic>;
+        rows.add({
+          'id': rows.fold(0, (m, r) => m > r['id'] ? m : r['id'] as int) + 1,
+          if (service == 'subsys') ...{
+            'subnqn': 'nqn.2011-06.com.truenas:uuid:1:${data['name']}',
+            'allow_any_host': false,
+          },
+          if (service == 'namespace') 'enabled': true,
+          ...data,
+          for (final ref in ['subsys', 'port', 'host'])
+            if (data['${ref}_id'] != null) ref: {'id': data['${ref}_id']},
+        });
+        return rows.last;
+      case 'update':
+        final row = rows.firstWhere((r) => r['id'] == params[0]);
+        return row..addAll(params[1] as Map<String, dynamic>);
+      default:
+        rows.removeWhere((r) => r['id'] == params[0]);
+        if (service == 'subsys') {
+          for (final other in ['namespace', 'port_subsys', 'host_subsys']) {
+            nvmet[other]!.removeWhere(
+              (r) => (r['subsys'] as Map)['id'] == params[0],
+            );
+          }
+        }
+        return true;
+    }
+  }
 
   /// Behave like 27 where the answers differ: snapshots carry only the
   /// properties asked for, with `creation` in seconds, and the NIC choices
@@ -209,6 +286,47 @@ class FakeTrueNasServer {
     },
   ];
 
+  /// Object storage, offered when [v27].
+  final s3Buckets = <Map<String, dynamic>>[
+    {
+      'id': 1,
+      'name': 'backups',
+      'dataset': 'tank/backups',
+      'layout': 'BUCKET',
+      'enabled': true,
+      'owner': 'alice',
+      'versioning': 'OFF',
+      'object_lock': false,
+      'locked': false,
+    },
+  ];
+  final s3Keys = <Map<String, dynamic>>[
+    {
+      'id': 1,
+      'name': 'laptop',
+      'username': 'alice',
+      'access_key': 'AKIAEXAMPLEKEY000001',
+      'enabled': true,
+      'expires_at': null,
+      'status': 'ENABLED',
+    },
+  ];
+  List<Map<String, dynamic>> s3Listeners = [];
+
+  final webshares = <Map<String, dynamic>>[
+    {
+      'id': 1,
+      'name': 'files',
+      'path': '/mnt/tank/media',
+      'enabled': true,
+      'is_home_base': false,
+      'locked': false,
+    },
+  ];
+
+  /// Features `truenas.entitlements.check` refuses.
+  final unlicensed = <String>{};
+
   /// NFS exports served by `sharing.nfs.query`.
   final nfsShares = <Map<String, dynamic>>[
     {
@@ -255,6 +373,10 @@ class FakeTrueNasServer {
   /// Whether the server lets VMs be created, changed and deleted
   /// (`vm.create`, `vm.update`, `vm.delete`, `vm.device.*`).
   bool vmEditor = true;
+
+  /// Whether `vm.bootloader_ovmf_choices` is there to pick a Secure Boot
+  /// firmware from.
+  bool secureBootFirmware = true;
 
   /// What `docker.status` reports.
   String dockerStatus = 'RUNNING';
@@ -566,8 +688,114 @@ class FakeTrueNasServer {
         'description': 'Build box',
         'autostart': true,
         'status': {'state': 'RUNNING', 'pid': 42, 'domain_state': 'RUNNING'},
+        'dataset': 'tank/.truenas_containers/containers/debian',
+        'memory': null,
+        'cpuset': null,
+        'time': 'LOCAL',
+        'shutdown_timeout': 90,
+        'idmap': {'type': 'DEFAULT'},
+        'devices': <Map<String, dynamic>>[
+          {
+            'id': 20,
+            'container': 3,
+            'attributes': {
+              'dtype': 'NIC',
+              'type': 'VIRTIO',
+              'nic_attach': 'truenasbr0',
+              'mac': '00:a0:98:44:55:66',
+              'trust_guest_rx_filters': false,
+            },
+          },
+        ],
       },
   ];
+
+  /// Whether the server can create, change and delete `container.*`
+  /// containers and their devices, beyond listing them (26+ only).
+  bool containerManagement = true;
+
+  /// `container.create` jobs stay running until [finishContainerCreate].
+  bool holdContainerCreate = false;
+
+  /// When set, `container.create` jobs fail with it.
+  String? containerCreateError;
+
+  /// The containers have snapshots, so only a recursive delete works.
+  bool containerHasSnapshots = false;
+
+  /// Images served by `container.image.query_registry`.
+  final containerImages = <Map<String, dynamic>>[
+    {
+      'name': 'alpine:3.21:amd64:default',
+      'versions': [
+        {'version': '20261201_13:00'},
+        {'version': '20261220_13:00'},
+      ],
+    },
+    {
+      'name': 'ubuntu:noble:amd64:cloud',
+      'versions': [
+        {'version': '20261219_07:42'},
+      ],
+    },
+    {
+      'name': 'ubuntu:noble:arm64:default',
+      'versions': [
+        {'version': '20261219_07:42'},
+      ],
+    },
+  ];
+
+  final _heldContainers = <int>[];
+
+  /// Finishes the jobs held by [holdContainerCreate].
+  void finishContainerCreate() {
+    for (final id in _heldContainers) {
+      _finishedJobs[id]!['state'] = 'SUCCESS';
+    }
+    _heldContainers.clear();
+  }
+
+  Map<String, dynamic> _container(Object? id) =>
+      containers.firstWhere((c) => c['id'] == id);
+
+  List<Map<String, dynamic>> _devicesOf(Map<String, dynamic> container) =>
+      container['devices'] as List<Map<String, dynamic>>;
+
+  /// `container.create`: adds the container unless the job fails.
+  int _createContainer(Map<String, dynamic> data) {
+    final job = _nextJobId++;
+    final id =
+        containers.fold<int>(
+          0,
+          (m, c) => (c['id'] as int) > m ? c['id'] as int : m,
+        ) +
+        1;
+    final row = <String, dynamic>{
+      ...data,
+      'id': id,
+      'status': {'state': 'STOPPED', 'pid': null},
+      'dataset':
+          '${data['pool']}/.truenas_containers/containers/${data['name']}',
+      'idmap': {'type': 'DEFAULT'},
+      'devices': <Map<String, dynamic>>[],
+    };
+    final error = containerCreateError;
+    if (error == null) containers.add(row);
+    _finishedJobs[job] = {
+      'id': job,
+      'state': error != null
+          ? 'FAILED'
+          : holdContainerCreate
+          ? 'RUNNING'
+          : 'SUCCESS',
+      'progress': {'percent': 40, 'description': 'Downloading image: 12.0MB'},
+      'result': error == null ? row : null,
+      'error': error,
+    };
+    if (error == null && holdContainerCreate) _heldContainers.add(job);
+    return job;
+  }
 
   /// Users served by `user.query`; create, update and delete change them.
   final users = <Map<String, dynamic>>[
@@ -1085,6 +1313,10 @@ class FakeTrueNasServer {
                 ])
                   '$service.$m': <String, dynamic>{},
               if (service == 'core') 'core.bulk': <String, dynamic>{},
+              if (service == 'sharing.smb')
+                'sharing.smb.presets': <String, dynamic>{},
+              if (service == 'auth' && oneTimePasswords)
+                'auth.generate_onetime_password': <String, dynamic>{},
               if (service == 'user' && shellChoices.isNotEmpty)
                 'user.shell_choices': <String, dynamic>{},
               if (service == 'vm' && vmEditor)
@@ -1094,6 +1326,7 @@ class FakeTrueNasServer {
                   'update',
                   'delete',
                   'bootloader_options',
+                  if (secureBootFirmware) 'bootloader_ovmf_choices',
                   'random_mac',
                   'resolution_choices',
                   'maximum_supported_vcpus',
@@ -1124,12 +1357,58 @@ class FakeTrueNasServer {
                   'smart.test.$m': <String, dynamic>{},
               if (service == 'disk' && smartAttributes)
                 'disk.smart_attributes': <String, dynamic>{},
+              if (service == 'sharing.s3' && v27)
+                for (final m in ['query', 'create', 'update', 'delete'])
+                  'sharing.s3.$m': <String, dynamic>{},
+              if (service == 'sharing.webshare' && v27)
+                for (final m in ['query', 'create', 'update', 'delete'])
+                  'sharing.webshare.$m': <String, dynamic>{},
+              if (service == 's3.accesskey' && v27)
+                for (final m in ['query', 'create', 'update', 'delete'])
+                  's3.accesskey.$m': <String, dynamic>{},
+              if (service == 's3' && v27) 's3.config': <String, dynamic>{},
+              if (service == 'truenas.entitlements' && v27)
+                'truenas.entitlements.check': <String, dynamic>{},
               if (service == 'service' && !legacy)
                 'service.control': <String, dynamic>{},
-              if (service == 'nvmet.subsys' && !legacy)
-                'nvmet.subsys.query': <String, dynamic>{},
+              if (service.startsWith('nvmet.') && !legacy)
+                for (final m in [
+                  'query',
+                  if (service == 'nvmet.port') 'transport_address_choices',
+                  if (!nvmetReadOnly) ...['create', 'update', 'delete'],
+                ])
+                  '$service.$m': <String, dynamic>{},
+              if (service == 'iscsi.extent')
+                'iscsi.extent.disk_choices': <String, dynamic>{},
               if (service == 'container' && !legacy)
-                'container.query': <String, dynamic>{},
+                for (final m in [
+                  'query',
+                  if (containerManagement) ...[
+                    'create',
+                    'update',
+                    'delete',
+                    'pool_choices',
+                  ],
+                ])
+                  'container.$m': <String, dynamic>{},
+              if (service == 'container.image' &&
+                  !legacy &&
+                  containerManagement)
+                'container.image.query_registry': <String, dynamic>{},
+              if (service == 'container.device' &&
+                  !legacy &&
+                  containerManagement)
+                for (final m in [
+                  'create',
+                  'update',
+                  'delete',
+                  'nic_attach_choices',
+                  'gpu_choices',
+                  'usb_choices',
+                ])
+                  'container.device.$m': <String, dynamic>{},
+              if (service == 'lxc' && !legacy)
+                'lxc.config': <String, dynamic>{},
               if (service == 'virt.instance' && legacy)
                 'virt.instance.query': <String, dynamic>{},
               if (protection.containsKey(service))
@@ -1144,7 +1423,13 @@ class FakeTrueNasServer {
                 for (final m
                     in legacy
                         ? ['check_available', 'update']
-                        : ['status', 'run'])
+                        : [
+                            'status',
+                            'run',
+                            'config',
+                            'update',
+                            'profile_choices',
+                          ])
                   'update.$m': <String, dynamic>{},
             };
           case 'reporting.netdata_graphs' || 'reporting.graphs':
@@ -1205,6 +1490,22 @@ class FakeTrueNasServer {
             result = params[0];
           case 'sharing.smb.query':
             result = smbShares;
+          case 'sharing.smb.presets':
+            // 25.04 answers with its older presets, under other names.
+            result = {
+              for (final name
+                  in legacy
+                      ? ['NO_PRESET', 'DEFAULT_SHARE', 'ENHANCED_TIMEMACHINE']
+                      : [
+                          'DEFAULT_SHARE',
+                          'LEGACY_SHARE',
+                          'TIMEMACHINE_SHARE',
+                          'MULTIPROTOCOL_SHARE',
+                          'TIME_LOCKED_SHARE',
+                          'EXTERNAL_SHARE',
+                        ])
+                name: {'verbose_name': name},
+            };
           case 'sharing.smb.create':
             final data = params.first as Map<String, dynamic>;
             smbShares.add({
@@ -1240,6 +1541,77 @@ class FakeTrueNasServer {
             result = true;
           case 'sharing.nfs.delete':
             nfsShares.removeWhere((s) => s['id'] == params[0]);
+            result = true;
+          case 'truenas.entitlements.check':
+            final licensed = !unlicensed.contains(params.first);
+            result = {
+              'entitled': licensed,
+              'reason': licensed ? 'ENTITLED' : 'NO_LICENSE',
+              'message': licensed
+                  ? ''
+                  : 'This system is not licensed to use the '
+                        '${params.first} feature.',
+            };
+          case 'sharing.webshare.query':
+            result = webshares;
+          case 'sharing.webshare.create':
+            final data = params.first as Map<String, dynamic>;
+            webshares.add({
+              'id': webshares.length + 1,
+              'enabled': true,
+              'locked': false,
+              ...data,
+            });
+            result = webshares.last;
+          case 'sharing.webshare.update':
+            webshares
+                .firstWhere((s) => s['id'] == params[0])
+                .addAll(params[1] as Map<String, dynamic>);
+            result = true;
+          case 'sharing.webshare.delete':
+            webshares.removeWhere((s) => s['id'] == params[0]);
+            result = null;
+          case 's3.config':
+            result = {'listeners': s3Listeners};
+          case 'sharing.s3.query':
+            result = s3Buckets;
+          case 'sharing.s3.create':
+            final data = params.first as Map<String, dynamic>;
+            s3Buckets.add({
+              'id': s3Buckets.length + 1,
+              'layout': 'BUCKET',
+              'enabled': true,
+              'versioning': 'OFF',
+              ...data,
+            });
+            result = s3Buckets.last;
+          case 'sharing.s3.update':
+            s3Buckets
+                .firstWhere((b) => b['id'] == params[0])
+                .addAll(params[1] as Map<String, dynamic>);
+            result = true;
+          case 'sharing.s3.delete':
+            s3Buckets.removeWhere((b) => b['id'] == params[0]);
+            result = true;
+          case 's3.accesskey.query':
+            result = s3Keys;
+          case 's3.accesskey.create':
+            final data = params.first as Map<String, dynamic>;
+            s3Keys.add({
+              'id': s3Keys.length + 1,
+              'access_key': 'AKIAEXAMPLEKEY000002',
+              'enabled': true,
+              'status': 'ENABLED',
+              ...data,
+            });
+            result = {...s3Keys.last, 'secret': 'shown-only-once'};
+          case 's3.accesskey.update':
+            final key = s3Keys.firstWhere((k) => k['id'] == params[0]);
+            key.addAll(params[1] as Map<String, dynamic>);
+            key['status'] = key['enabled'] == true ? 'ENABLED' : 'DISABLED';
+            result = key;
+          case 's3.accesskey.delete':
+            s3Keys.removeWhere((k) => k['id'] == params[0]);
             result = true;
           case 'app.container_console_choices':
             result = {
@@ -1391,6 +1763,16 @@ class FakeTrueNasServer {
             result = true;
           case 'vm.bootloader_options':
             result = {'UEFI': 'UEFI', 'UEFI_CSM': 'Legacy BIOS'};
+          case 'vm.bootloader_ovmf_choices':
+            result = {
+              for (final f in [
+                'OVMF_CODE.fd',
+                'OVMF_CODE.secboot.fd',
+                'OVMF_CODE_4M.fd',
+                'OVMF_CODE_4M.secboot.fd',
+              ])
+                f: f,
+            };
           case 'vm.cpu_model_choices':
             result = {'Skylake-Client': 'Skylake-Client'};
           case 'vm.resolution_choices':
@@ -1468,13 +1850,81 @@ class FakeTrueNasServer {
                 : 'RUNNING';
             result = _job();
           case 'container.query' || 'virt.instance.query':
-            result = containers;
+            final filters = params.isEmpty ? const [] : params[0] as List;
+            result = [
+              for (final c in containers)
+                if (filters.isEmpty || c['id'] == (filters.first as List)[2]) c,
+            ];
           case 'container.start':
-            (containers.single['status'] as Map)['state'] = 'RUNNING';
+            (_container(params[0])['status'] as Map)['state'] = 'RUNNING';
             result = null;
           case 'container.stop':
-            (containers.single['status'] as Map)['state'] = 'STOPPED';
+            (_container(params[0])['status'] as Map)['state'] = 'STOPPED';
             result = _job();
+          case 'container.pool_choices':
+            result = {'fast': 'fast', 'tank': 'tank'};
+          case 'lxc.config':
+            result = {'preferred_pool': 'tank', 'bridge': null};
+          case 'container.image.query_registry':
+            result = containerImages;
+          case 'container.create':
+            result = _createContainer(params[0] as Map<String, dynamic>);
+          case 'container.update':
+            _container(params[0]).addAll(params[1] as Map<String, dynamic>);
+            result = _container(params[0]);
+          case 'container.delete':
+            final options = params[1] as Map<String, dynamic>;
+            final row = _container(params[0]);
+            final refusal =
+                (row['status'] as Map)['state'] != 'STOPPED' &&
+                    options['force'] != true
+                ? 'Stop it first'
+                : containerHasSnapshots && options['recursive'] != true
+                ? 'Set `recursive` to delete the container'
+                : null;
+            final job = _job();
+            if (refusal == null) {
+              containers.remove(row);
+            } else {
+              _finishedJobs[job] = {
+                'id': job,
+                'state': 'FAILED',
+                'error': refusal,
+              };
+            }
+            result = job;
+          case 'container.device.create':
+            final data = params[0] as Map<String, dynamic>;
+            final devices = _devicesOf(_container(data['container']));
+            devices.add({'id': 30 + devices.length, ...data});
+            result = devices.last;
+          case 'container.device.update':
+            final device = containers
+                .expand(_devicesOf)
+                .firstWhere((d) => d['id'] == params[0]);
+            // The server merges the attributes it is sent.
+            device['attributes'] = {
+              ...device['attributes'] as Map<String, dynamic>,
+              ...(params[1] as Map)['attributes'] as Map<String, dynamic>,
+            };
+            result = device;
+          case 'container.device.delete':
+            for (final c in containers) {
+              _devicesOf(c).removeWhere((d) => d['id'] == params[0]);
+            }
+            result = true;
+          case 'container.device.nic_attach_choices':
+            result = {
+              'BRIDGE': ['truenasbr0'],
+              'MACVLAN': ['enp1s0'],
+            };
+          case 'container.device.gpu_choices':
+            result = {'0000:01:00.0': 'NVIDIA'};
+          case 'container.device.usb_choices':
+            result = {
+              'usb_1_2': {'available': true, 'description': 'Zigbee stick'},
+              'usb_1_3': {'available': false, 'description': 'In use'},
+            };
           case 'virt.instance.start' ||
               'virt.instance.stop' ||
               'virt.instance.restart':
@@ -1497,15 +1947,32 @@ class FakeTrueNasServer {
                 'ro': false,
               },
             ];
-          case 'nvmet.subsys.query':
-            result = [
-              {
-                'id': 1,
-                'name': 'fast',
-                'subnqn': 'nqn.2011-06.com.truenas:uuid:fast',
-                'allow_any_host': false,
-              },
+          case 'iscsi.extent.disk_choices':
+            final used = [
+              for (final n in nvmet['namespace']!) n['device_path'],
             ];
+            result = {
+              if (!used.contains('zvol/tank/vm'))
+                'zvol/tank/vm': 'tank/vm (10 GiB)',
+            };
+          case _
+              when nvmetRejection != null &&
+                  method.startsWith('nvmet.') &&
+                  method.endsWith('.create'):
+            socket.add(
+              jsonEncode({
+                'jsonrpc': '2.0',
+                'id': message['id'],
+                'error': {
+                  'code': -32001,
+                  'message': 'Method call error',
+                  'data': {'reason': nvmetRejection},
+                },
+              }),
+            );
+            return;
+          case _ when method.startsWith('nvmet.'):
+            result = _nvmet(method, params);
           case 'user.query':
             final hideBuiltin = (params.first as List).length > 1;
             result = [
@@ -1532,6 +1999,8 @@ class FakeTrueNasServer {
             result = params.first;
           case 'user.shell_choices':
             result = shellChoices;
+          case 'auth.generate_onetime_password':
+            result = '1_abcdef-ghijkl-mnopqr-stuvwx';
           case 'user.delete':
             users.removeWhere((u) => u['id'] == params.first);
             result = true;
@@ -1668,8 +2137,27 @@ class FakeTrueNasServer {
                 : availableUpdate == null
                 ? {'status': 'UNAVAILABLE'}
                 : {'status': 'AVAILABLE', 'version': availableUpdate};
+          case 'update.update' when !legacy:
+            updateProfile = (params.first as Map)['profile'] as String;
+            result = {'id': 1, 'autocheck': true, 'profile': updateProfile};
           case 'update.run' || 'update.update':
             result = _job();
+          case 'update.config':
+            result = {'id': 1, 'autocheck': true, 'profile': updateProfile};
+          case 'update.profile_choices':
+            result = {
+              for (final (id, name, available) in [
+                ('DEVELOPER', 'Developer', false),
+                ('EARLY_ADOPTER', 'Early Adopter', true),
+                ('GENERAL', 'General', true),
+              ])
+                id: {
+                  'name': name,
+                  'footnote': '',
+                  'description': '$name releases.',
+                  'available': available,
+                },
+            };
           case 'boot.environment.query':
             result = bootEnvironments;
           case 'boot.environment.activate':

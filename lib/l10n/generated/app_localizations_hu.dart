@@ -3945,4 +3945,577 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get commonNo => 'Nem';
+
+  @override
+  String get s3Title => 'Objektumtár (S3)';
+
+  @override
+  String s3BucketCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count vödör',
+      one: '1 vödör',
+      zero: 'Nincs vödör',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get s3Buckets => 'Vödrök';
+
+  @override
+  String get s3NoBuckets => 'Még nincs vödör';
+
+  @override
+  String get s3AddBucket => 'Vödör hozzáadása';
+
+  @override
+  String get s3BucketName => 'Vödör neve';
+
+  @override
+  String get s3BucketNameRule =>
+      '3–63 kisbetű, számjegy, pont vagy kötőjel; betűvel vagy számmal kezdődjön és végződjön';
+
+  @override
+  String get s3Owner => 'Tulajdonos';
+
+  @override
+  String s3OwnedBy(String name) {
+    return 'Tulajdonos: $name';
+  }
+
+  @override
+  String get s3NoUsers =>
+      'Előbb hozzon létre egy felhasználói fiókot. A root fiók nem lehet tulajdonos.';
+
+  @override
+  String get s3Existing => 'Meglévő adatkészlet megosztása';
+
+  @override
+  String get s3ExistingHint => 'S3-on csak olvasható';
+
+  @override
+  String get s3Dataset => 'Adatkészlet';
+
+  @override
+  String get s3ParentDataset => 'Létrehozás itt';
+
+  @override
+  String s3NewDataset(String dataset) {
+    return 'Új adatkészlet: $dataset';
+  }
+
+  @override
+  String get s3Versioning => 'Verziózás';
+
+  @override
+  String get s3VersioningHint =>
+      'Megőrzi a régi verziókat. Bekapcsolás után csak szüneteltethető.';
+
+  @override
+  String get s3VersioningOn => 'Verziózás bekapcsolva';
+
+  @override
+  String get s3VersioningUnlicensed => 'A verziózáshoz licenc szükséges.';
+
+  @override
+  String get s3BucketCreated => 'Vödör hozzáadva';
+
+  @override
+  String get s3BucketSaved => 'Vödör mentve';
+
+  @override
+  String get s3BucketDeleted => 'Vödör eltávolítva';
+
+  @override
+  String s3BucketDeleteTitle(String name) {
+    return 'Törli a(z) $name vödröt?';
+  }
+
+  @override
+  String s3BucketDeleteBody(String dataset) {
+    return 'Az S3 többé nem szolgálja ki. A(z) $dataset adatkészlet és objektumai a tárolókészleten maradnak.';
+  }
+
+  @override
+  String get s3ListensDefault => 'Minden címen, a 9000-es porton figyel (HTTP)';
+
+  @override
+  String s3Listens(String addresses) {
+    return 'Figyelt címek: $addresses';
+  }
+
+  @override
+  String get s3Keys => 'Hozzáférési kulcsok';
+
+  @override
+  String get s3NoKeys => 'Még nincs hozzáférési kulcs';
+
+  @override
+  String get s3AddKey => 'Hozzáférési kulcs hozzáadása';
+
+  @override
+  String get s3KeyCreatedTitle => 'Hozzáférési kulcs létrehozva';
+
+  @override
+  String get s3KeyCreatedBody =>
+      'Másolja ki most a titkos kulcsot. Később nem jelenik meg újra.';
+
+  @override
+  String get s3AccessKeyId => 'Hozzáférési kulcs azonosítója';
+
+  @override
+  String get s3SecretKey => 'Titkos hozzáférési kulcs';
+
+  @override
+  String s3Copied(String label) {
+    return 'Vágólapra másolva: $label';
+  }
+
+  @override
+  String get s3KeyDisable => 'Letiltás';
+
+  @override
+  String get s3KeyEnable => 'Engedélyezés';
+
+  @override
+  String get s3KeyDisabled => 'Hozzáférési kulcs letiltva';
+
+  @override
+  String get s3KeyEnabled => 'Hozzáférési kulcs engedélyezve';
+
+  @override
+  String get s3KeyDeleted => 'Hozzáférési kulcs törölve';
+
+  @override
+  String s3KeyDeleteTitle(String name) {
+    return 'Törli a(z) $name hozzáférési kulcsot?';
+  }
+
+  @override
+  String get s3KeyDeleteBody =>
+      'Az ezt használó kliensek többé nem tudnak bejelentkezni.';
+
+  @override
+  String get s3KeyExpired => 'Lejárt';
+
+  @override
+  String get s3KeyUserMissing => 'A fiók hiányzik';
+
+  @override
+  String get s3KeySecretLost => 'A titkos kulcs elveszett, hozzon létre újat';
+
+  @override
+  String get s3ServiceStopped =>
+      'Az S3 szolgáltatás le van állítva, ezért a kliensek nem érik el a vödröket.';
+
+  @override
+  String get webshareTitle => 'WebShare';
+
+  @override
+  String get webshareHomeBase => 'Saját mappák';
+
+  @override
+  String get webshareHomeBaseHint =>
+      'Itt jön létre minden felhasználó saját mappája. Ez csak egy megosztásnál lehet bekapcsolva.';
+
+  @override
+  String get webshareUnlicensed => 'A WebShare-hez licenc szükséges';
+
+  @override
+  String get webshareAccessHint =>
+      'A bejelentkezéshez a fióknak WebShare-hozzáférés kell. Ezt a fiókon kapcsolhatja be a Felhasználók között.';
+
+  @override
+  String get nvmetAddSubsystem => 'Alrendszer hozzáadása';
+
+  @override
+  String get nvmetName => 'Név';
+
+  @override
+  String get nvmetRename => 'Átnevezés';
+
+  @override
+  String get nvmetDeleteSubsystem => 'Alrendszer törlése';
+
+  @override
+  String nvmetDeleteTitle(String name) {
+    return '$name törlése?';
+  }
+
+  @override
+  String get nvmetDeleteBody =>
+      'A csatlakozó gépek elveszítik a lemezeit. A zvolok és fájlok megmaradnak.';
+
+  @override
+  String get nvmetDeleted => 'Alrendszer törölve';
+
+  @override
+  String get nvmetNqn => 'NQN';
+
+  @override
+  String get nvmetStorage => 'Megosztott tárhely';
+
+  @override
+  String get nvmetAddStorage => 'Zvol vagy fájl hozzáadása';
+
+  @override
+  String get nvmetNoStorage =>
+      'Még nincs semmi megosztva. Adj hozzá egy zvolt vagy fájlt.';
+
+  @override
+  String get nvmetZvol => 'Zvol';
+
+  @override
+  String get nvmetFile => 'Fájl';
+
+  @override
+  String get nvmetFileName => 'Fájlnév';
+
+  @override
+  String get nvmetFileNameInvalid => 'Adj meg egy fájlnevet / jel nélkül';
+
+  @override
+  String get nvmetFileSize => 'Méret (GiB)';
+
+  @override
+  String get nvmetFileSizeHelp =>
+      'Hagyd üresen, ha már meglévő fájlt osztasz meg.';
+
+  @override
+  String get nvmetNoZvols =>
+      'Nincs szabad zvol. Hozz létre egyet a Tárhely alatt, vagy ossz meg egy fájlt.';
+
+  @override
+  String get nvmetRemove => 'Eltávolítás';
+
+  @override
+  String nvmetRemoveTitle(String name) {
+    return '$name eltávolítása?';
+  }
+
+  @override
+  String get nvmetRemoveStorageBody =>
+      'A csatlakozó gépek elveszítik ezt a lemezt. A zvol vagy fájl megmarad.';
+
+  @override
+  String get nvmetPorts => 'Portok';
+
+  @override
+  String get nvmetAddPort => 'Port hozzáadása';
+
+  @override
+  String get nvmetNewPort => 'Új port…';
+
+  @override
+  String get nvmetNoPorts =>
+      'A hálózatról még nem érhető el. Adj hozzá egy portot.';
+
+  @override
+  String get nvmetPortAddress => 'IP-cím';
+
+  @override
+  String get nvmetPortAddressHelp =>
+      'A szerver címe. Csak a fix címek jelennek meg.';
+
+  @override
+  String get nvmetPortNumber => 'Portszám';
+
+  @override
+  String nvmetPortCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count port',
+      zero: 'Nincs port',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nvmetRemovePortBody =>
+      'A gépek ezen a címen többé nem érik el az alrendszert. Maga a port megmarad.';
+
+  @override
+  String get nvmetAccess => 'Ki csatlakozhat';
+
+  @override
+  String get nvmetAllowAny => 'Bármely gép engedélyezése';
+
+  @override
+  String get nvmetAddHost => 'Gép hozzáadása';
+
+  @override
+  String get nvmetNewHost => 'Új gép…';
+
+  @override
+  String get nvmetHostNqn => 'A gép NQN-je';
+
+  @override
+  String get nvmetHostNqnHelp => 'A másik gépen: /etc/nvme/hostnqn';
+
+  @override
+  String get nvmetNoHosts =>
+      'Egy gép sincs engedélyezve, így semmi sem tud csatlakozni. Adj hozzá egyet, vagy engedélyezz bármely gépet.';
+
+  @override
+  String get nvmetRemoveHostBody =>
+      'Ez a gép többé nem csatlakozhat ehhez az alrendszerhez.';
+
+  @override
+  String get updateProfileTitle => 'Frissítési profil';
+
+  @override
+  String updateProfileValue(String profile) {
+    return 'Frissítési profil: $profile';
+  }
+
+  @override
+  String get updateProfileNote =>
+      'Csak az ehhez minősített kiadásokat ajánlja fel.';
+
+  @override
+  String get updateProfileChanged => 'Frissítési profil módosítva';
+
+  @override
+  String get userOneTimePassword => 'Egyszer használatos jelszó';
+
+  @override
+  String userOneTimeTitle(String name) {
+    return 'Egyszer használatos jelszó: $name';
+  }
+
+  @override
+  String get userOneTimeBody =>
+      'Egyszer lehet vele bejelentkezni, 24 órán belül. Másold ki most, mert többé nem jelenik meg.';
+
+  @override
+  String get sharePurpose => 'Cél';
+
+  @override
+  String get sharePurposeDefault => 'Általános megosztás';
+
+  @override
+  String get sharePurposeDefaultHelp =>
+      'A legtöbb számítógéppel és telefonnal működik.';
+
+  @override
+  String get sharePurposeTimeMachine => 'Time Machine';
+
+  @override
+  String get sharePurposeTimeMachineHelp =>
+      'A Macek ide készíthetnek biztonsági mentést.';
+
+  @override
+  String get sharePurposeMultiprotocol => 'Többprotokollos';
+
+  @override
+  String get sharePurposeMultiprotocolHelp =>
+      'Olyan mappához, amelyet NFS, FTP vagy alkalmazás is használ. SMB-n lassabb.';
+
+  @override
+  String get sharePurposePrivate => 'Privát adatkészletek';
+
+  @override
+  String get sharePurposePrivateHelp =>
+      'Minden felhasználó saját adatkészletet kap.';
+
+  @override
+  String get sharePurposeTimeLocked => 'Időzáras';
+
+  @override
+  String get sharePurposeTimeLockedHelp =>
+      'A fájlok 15 perc türelmi idő után SMB-n csak olvashatók.';
+
+  @override
+  String get sharePurposeFcp => 'Final Cut Pro';
+
+  @override
+  String get sharePurposeFcpHelp =>
+      'Az Apple Final Cut Próhoz ajánlott beállításaival.';
+
+  @override
+  String get sharePurposeVeeam => 'Veeam tároló';
+
+  @override
+  String get sharePurposeVeeamHelp =>
+      'Veeam mentésekhez. TrueNAS Enterprise licencet igényel.';
+
+  @override
+  String get vmSecureBoot => 'Secure Boot';
+
+  @override
+  String get vmSecureBootHelp =>
+      'Csak aláírt rendszert indít el. A Windows 11-nek ez és TPM kell.';
+
+  @override
+  String get vmSecureBootFixed => 'A gép létrehozásakor lett beállítva.';
+
+  @override
+  String get ctCreateTitle => 'Új konténer';
+
+  @override
+  String get ctImage => 'Lemezkép';
+
+  @override
+  String get ctImageChoose => 'Lemezkép választása';
+
+  @override
+  String get ctImageSearch => 'Lemezképek keresése';
+
+  @override
+  String get ctImageEmpty => 'Nincs ilyen lemezkép';
+
+  @override
+  String get ctImageVersion => 'Verzió';
+
+  @override
+  String get ctNoPool =>
+      'Egyik tárolóra sem tehető konténer. Előbb hozz létre vagy oldj fel egy tárolót.';
+
+  @override
+  String get ctNameHelp => 'Betűk, számok, kötőjelek és pontok.';
+
+  @override
+  String get ctNameStopFirst => 'Átnevezéshez állítsd le a konténert.';
+
+  @override
+  String get ctSectionResources => 'Erőforrások';
+
+  @override
+  String get ctMemory => 'Memóriakorlát (MiB)';
+
+  @override
+  String get ctMemoryHelp => 'Hagyd üresen, ha nem kell korlát.';
+
+  @override
+  String get ctMemoryNone => 'Nincs korlát';
+
+  @override
+  String get ctCpuset => 'Processzormagok';
+
+  @override
+  String get ctCpusetHelp => 'Például 0-3 vagy 0,2. Hagyd üresen az összeshez.';
+
+  @override
+  String get ctCpusetInvalid =>
+      'Számokat és tartományokat adj meg, például 0-3,6';
+
+  @override
+  String get ctCpusetAll => 'Mind';
+
+  @override
+  String get ctSectionStartup => 'Indítás és óra';
+
+  @override
+  String get ctClock => 'Konténer órája';
+
+  @override
+  String get ctShutdownHelp =>
+      'Ennyi másodpercet kap a leállásra, mielőtt kilövik (5–300).';
+
+  @override
+  String get ctSectionNetwork => 'Hálózat';
+
+  @override
+  String get ctNicHelp => 'Enélkül a konténernek nincs hálózata.';
+
+  @override
+  String get ctNicDefaultBridge => 'Alapértelmezett híd';
+
+  @override
+  String get ctNicDefaultRoute =>
+      'Alapértelmezett útvonal interfésze (macvlan)';
+
+  @override
+  String ctCreating(String name) {
+    return '$name létrehozása';
+  }
+
+  @override
+  String get ctCreatingNote =>
+      'A letöltés akkor is folytatódik, ha elhagyod ezt a képernyőt. Maradj csatlakozva a szerverhez, hogy a hálózati kártya is bekerüljön.';
+
+  @override
+  String get ctCreatingNoteNoNic =>
+      'A szerver akkor is folytatja, ha elhagyod ezt a képernyőt.';
+
+  @override
+  String ctCreatedNoNic(String name, String error) {
+    return '$name létrejött, de a hálózati kártyát nem sikerült hozzáadni: $error';
+  }
+
+  @override
+  String get ctEditNote =>
+      'A módosítások a konténer következő indításakor lépnek életbe.';
+
+  @override
+  String get ctIdmap => 'Felhasználói azonosítók';
+
+  @override
+  String get ctIdmapDefault => 'Nem kiváltságos';
+
+  @override
+  String get ctIdmapIsolated => 'Nem kiváltságos, elszigetelt';
+
+  @override
+  String get ctIdmapNone => 'Kiváltságos';
+
+  @override
+  String get ctNoNetwork =>
+      'Nincs hálózati kártya, ezért a konténernek nincs hálózata.';
+
+  @override
+  String get ctDeleteBody => 'A konténer és a fájljai véglegesen törlődnek.';
+
+  @override
+  String get ctDeleteRunningBody =>
+      'A konténer előbb leáll, majd a fájljaival együtt véglegesen törlődik.';
+
+  @override
+  String get ctDeleteRecursive =>
+      'A pillanatképeit és alárendelt adatkészleteit is törli';
+
+  @override
+  String get ctDeleteRecursiveHelp =>
+      'Akkor kell, ha van ilyen. Nem állíthatók helyre.';
+
+  @override
+  String get ctDeviceFilesystem => 'Megosztott mappa';
+
+  @override
+  String get ctDeviceGpu => 'GPU';
+
+  @override
+  String get ctFsSource => 'Mappa a szerveren';
+
+  @override
+  String get ctFsSourceHelp => 'Például /mnt/tank/media';
+
+  @override
+  String get ctFsSourceInvalid => 'A /mnt/ előtaggal kell kezdődnie';
+
+  @override
+  String get ctFsTarget => 'Útvonal a konténerben';
+
+  @override
+  String get ctFsTargetHelp => 'Például /media';
+
+  @override
+  String get ctFsTargetInvalid => 'A / jellel kell kezdődnie';
+
+  @override
+  String get ctNoGpu => 'Ezen a szerveren nincs konténernek adható GPU.';
+
+  @override
+  String get ctNoUsb => 'Ezen a szerveren nincs szabad USB-eszköz.';
+
+  @override
+  String get ctDeviceRemoveBody =>
+      'A konténer a továbbiakban nem kapja meg ezt az eszközt.';
+
+  @override
+  String get ctDeviceStopFirst =>
+      'Eszköz eltávolításához állítsd le a konténert.';
 }

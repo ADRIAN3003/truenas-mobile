@@ -3973,4 +3973,567 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonNo => 'No';
+
+  @override
+  String get s3Title => 'Object Storage (S3)';
+
+  @override
+  String s3BucketCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count buckets',
+      one: '1 bucket',
+      zero: 'No buckets',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get s3Buckets => 'Buckets';
+
+  @override
+  String get s3NoBuckets => 'No buckets yet';
+
+  @override
+  String get s3AddBucket => 'Add bucket';
+
+  @override
+  String get s3BucketName => 'Bucket name';
+
+  @override
+  String get s3BucketNameRule =>
+      '3 to 63 lowercase letters, digits, dots or hyphens, starting and ending with a letter or digit';
+
+  @override
+  String get s3Owner => 'Owner';
+
+  @override
+  String s3OwnedBy(String name) {
+    return 'Owner: $name';
+  }
+
+  @override
+  String get s3NoUsers =>
+      'Create a user account first. The root account cannot own buckets.';
+
+  @override
+  String get s3Existing => 'Serve an existing dataset';
+
+  @override
+  String get s3ExistingHint => 'Read only over S3';
+
+  @override
+  String get s3Dataset => 'Dataset';
+
+  @override
+  String get s3ParentDataset => 'Create in';
+
+  @override
+  String s3NewDataset(String dataset) {
+    return 'New dataset: $dataset';
+  }
+
+  @override
+  String get s3Versioning => 'Versioning';
+
+  @override
+  String get s3VersioningHint =>
+      'Keeps old versions. Once on, it can only be paused.';
+
+  @override
+  String get s3VersioningOn => 'Versioning on';
+
+  @override
+  String get s3VersioningUnlicensed => 'Versioning needs a licence.';
+
+  @override
+  String get s3BucketCreated => 'Bucket added';
+
+  @override
+  String get s3BucketSaved => 'Bucket saved';
+
+  @override
+  String get s3BucketDeleted => 'Bucket removed';
+
+  @override
+  String s3BucketDeleteTitle(String name) {
+    return 'Delete bucket $name?';
+  }
+
+  @override
+  String s3BucketDeleteBody(String dataset) {
+    return 'S3 stops serving it. The dataset $dataset and its objects stay on the pool.';
+  }
+
+  @override
+  String get s3ListensDefault => 'Listens on every address, port 9000 (HTTP)';
+
+  @override
+  String s3Listens(String addresses) {
+    return 'Listens on $addresses';
+  }
+
+  @override
+  String get s3Keys => 'Access keys';
+
+  @override
+  String get s3NoKeys => 'No access keys yet';
+
+  @override
+  String get s3AddKey => 'Add access key';
+
+  @override
+  String get s3KeyCreatedTitle => 'Access key created';
+
+  @override
+  String get s3KeyCreatedBody => 'Copy the secret now. It is not shown again.';
+
+  @override
+  String get s3AccessKeyId => 'Access key ID';
+
+  @override
+  String get s3SecretKey => 'Secret access key';
+
+  @override
+  String s3Copied(String label) {
+    return '$label copied';
+  }
+
+  @override
+  String get s3KeyDisable => 'Disable';
+
+  @override
+  String get s3KeyEnable => 'Enable';
+
+  @override
+  String get s3KeyDisabled => 'Access key disabled';
+
+  @override
+  String get s3KeyEnabled => 'Access key enabled';
+
+  @override
+  String get s3KeyDeleted => 'Access key deleted';
+
+  @override
+  String s3KeyDeleteTitle(String name) {
+    return 'Delete access key $name?';
+  }
+
+  @override
+  String get s3KeyDeleteBody => 'Clients using it can no longer sign in.';
+
+  @override
+  String get s3KeyExpired => 'Expired';
+
+  @override
+  String get s3KeyUserMissing => 'Account missing';
+
+  @override
+  String get s3KeySecretLost => 'Secret lost, make a new key';
+
+  @override
+  String get s3ServiceStopped =>
+      'The S3 service is stopped, so clients can\'t reach these buckets.';
+
+  @override
+  String get webshareTitle => 'WebShare';
+
+  @override
+  String get webshareHomeBase => 'Home folders';
+
+  @override
+  String get webshareHomeBaseHint =>
+      'Each user\'s home folder is made here. Only one share can do this.';
+
+  @override
+  String get webshareUnlicensed => 'WebShare needs a licence';
+
+  @override
+  String get webshareAccessHint =>
+      'To sign in, an account needs WebShare access. Turn it on for the account under Users.';
+
+  @override
+  String get nvmetAddSubsystem => 'Add subsystem';
+
+  @override
+  String get nvmetName => 'Name';
+
+  @override
+  String get nvmetRename => 'Rename';
+
+  @override
+  String get nvmetDeleteSubsystem => 'Delete subsystem';
+
+  @override
+  String nvmetDeleteTitle(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String get nvmetDeleteBody =>
+      'Connected computers lose its disks. The zvols and files themselves are kept.';
+
+  @override
+  String get nvmetDeleted => 'Subsystem deleted';
+
+  @override
+  String get nvmetNqn => 'NQN';
+
+  @override
+  String get nvmetStorage => 'Shared storage';
+
+  @override
+  String get nvmetAddStorage => 'Add zvol or file';
+
+  @override
+  String get nvmetNoStorage => 'Nothing is shared yet. Add a zvol or a file.';
+
+  @override
+  String get nvmetZvol => 'Zvol';
+
+  @override
+  String get nvmetFile => 'File';
+
+  @override
+  String get nvmetFileName => 'File name';
+
+  @override
+  String get nvmetFileNameInvalid => 'Enter a file name without /';
+
+  @override
+  String get nvmetFileSize => 'Size (GiB)';
+
+  @override
+  String get nvmetFileSizeHelp =>
+      'Leave empty to share a file that already exists.';
+
+  @override
+  String get nvmetNoZvols =>
+      'No unused zvol. Create one under Storage, or share a file.';
+
+  @override
+  String get nvmetRemove => 'Remove';
+
+  @override
+  String nvmetRemoveTitle(String name) {
+    return 'Remove $name?';
+  }
+
+  @override
+  String get nvmetRemoveStorageBody =>
+      'Connected computers lose this disk. The zvol or file itself is kept.';
+
+  @override
+  String get nvmetPorts => 'Ports';
+
+  @override
+  String get nvmetAddPort => 'Add port';
+
+  @override
+  String get nvmetNewPort => 'New port…';
+
+  @override
+  String get nvmetNoPorts => 'Not reachable on the network yet. Add a port.';
+
+  @override
+  String get nvmetPortAddress => 'IP address';
+
+  @override
+  String get nvmetPortAddressHelp =>
+      'This server\'s address. Only fixed ones are listed.';
+
+  @override
+  String get nvmetPortNumber => 'Port number';
+
+  @override
+  String nvmetPortCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ports',
+      one: '1 port',
+      zero: 'No ports',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nvmetRemovePortBody =>
+      'Computers can no longer reach this subsystem at this address. The port itself is kept.';
+
+  @override
+  String get nvmetAccess => 'Who can connect';
+
+  @override
+  String get nvmetAllowAny => 'Allow any host';
+
+  @override
+  String get nvmetAddHost => 'Add host';
+
+  @override
+  String get nvmetNewHost => 'New host…';
+
+  @override
+  String get nvmetHostNqn => 'Host NQN';
+
+  @override
+  String get nvmetHostNqnHelp => 'On the other computer: /etc/nvme/hostnqn';
+
+  @override
+  String get nvmetNoHosts =>
+      'No host is allowed, so nothing can connect. Add one, or allow any host.';
+
+  @override
+  String get nvmetRemoveHostBody =>
+      'This computer can no longer connect to this subsystem.';
+
+  @override
+  String get updateProfileTitle => 'Update profile';
+
+  @override
+  String updateProfileValue(String profile) {
+    return 'Update profile: $profile';
+  }
+
+  @override
+  String get updateProfileNote => 'Only releases rated for it are offered.';
+
+  @override
+  String get updateProfileChanged => 'Update profile changed';
+
+  @override
+  String get userOneTimePassword => 'One-time password';
+
+  @override
+  String userOneTimeTitle(String name) {
+    return 'One-time password for $name';
+  }
+
+  @override
+  String get userOneTimeBody =>
+      'Signs in once, within 24 hours. Copy it now: it is not shown again.';
+
+  @override
+  String get sharePurpose => 'Purpose';
+
+  @override
+  String get sharePurposeDefault => 'General sharing';
+
+  @override
+  String get sharePurposeDefaultHelp => 'Works with most computers and phones.';
+
+  @override
+  String get sharePurposeTimeMachine => 'Time Machine';
+
+  @override
+  String get sharePurposeTimeMachineHelp => 'Macs can back up to it.';
+
+  @override
+  String get sharePurposeMultiprotocol => 'Multiprotocol';
+
+  @override
+  String get sharePurposeMultiprotocolHelp =>
+      'For a folder that NFS, FTP or apps also use. Slower over SMB.';
+
+  @override
+  String get sharePurposePrivate => 'Private datasets';
+
+  @override
+  String get sharePurposePrivateHelp => 'Each user gets their own dataset.';
+
+  @override
+  String get sharePurposeTimeLocked => 'Time locked';
+
+  @override
+  String get sharePurposeTimeLockedHelp =>
+      'Files become read-only over SMB after a 15 minute grace period.';
+
+  @override
+  String get sharePurposeFcp => 'Final Cut Pro';
+
+  @override
+  String get sharePurposeFcpHelp =>
+      'Storage set up the way Apple recommends for Final Cut Pro.';
+
+  @override
+  String get sharePurposeVeeam => 'Veeam repository';
+
+  @override
+  String get sharePurposeVeeamHelp =>
+      'For Veeam backups. Needs a TrueNAS Enterprise licence.';
+
+  @override
+  String get vmSecureBoot => 'Secure Boot';
+
+  @override
+  String get vmSecureBootHelp =>
+      'Boots only signed systems. Windows 11 needs it, with a TPM.';
+
+  @override
+  String get vmSecureBootFixed => 'Set when the machine was created.';
+
+  @override
+  String get ctCreateTitle => 'New container';
+
+  @override
+  String get ctImage => 'Image';
+
+  @override
+  String get ctImageChoose => 'Choose an image';
+
+  @override
+  String get ctImageSearch => 'Search images';
+
+  @override
+  String get ctImageEmpty => 'No matching image';
+
+  @override
+  String get ctImageVersion => 'Version';
+
+  @override
+  String get ctNoPool =>
+      'No pool can hold a container. Create or unlock a pool first.';
+
+  @override
+  String get ctNameHelp => 'Letters, digits, hyphens and dots.';
+
+  @override
+  String get ctNameStopFirst => 'Stop the container to rename it.';
+
+  @override
+  String get ctSectionResources => 'Resources';
+
+  @override
+  String get ctMemory => 'Memory limit (MiB)';
+
+  @override
+  String get ctMemoryHelp => 'Leave empty for no limit.';
+
+  @override
+  String get ctMemoryNone => 'No limit';
+
+  @override
+  String get ctCpuset => 'CPUs';
+
+  @override
+  String get ctCpusetHelp => 'Such as 0-3 or 0,2. Leave empty to use all.';
+
+  @override
+  String get ctCpusetInvalid => 'Use numbers and ranges, such as 0-3,6';
+
+  @override
+  String get ctCpusetAll => 'All';
+
+  @override
+  String get ctSectionStartup => 'Startup and clock';
+
+  @override
+  String get ctClock => 'Container clock';
+
+  @override
+  String get ctShutdownHelp =>
+      'Seconds it gets to stop before it is killed (5 to 300).';
+
+  @override
+  String get ctSectionNetwork => 'Network';
+
+  @override
+  String get ctNicHelp => 'Without one the container has no network.';
+
+  @override
+  String get ctNicDefaultBridge => 'Default bridge';
+
+  @override
+  String get ctNicDefaultRoute => 'Default route interface (macvlan)';
+
+  @override
+  String ctCreating(String name) {
+    return 'Creating $name';
+  }
+
+  @override
+  String get ctCreatingNote =>
+      'The download carries on if you leave this screen. Stay connected to the server so the network adapter gets added.';
+
+  @override
+  String get ctCreatingNoteNoNic =>
+      'The server carries on if you leave this screen.';
+
+  @override
+  String ctCreatedNoNic(String name, String error) {
+    return '$name was created, but its network adapter could not be added: $error';
+  }
+
+  @override
+  String get ctEditNote =>
+      'Changes take effect the next time the container starts.';
+
+  @override
+  String get ctIdmap => 'User IDs';
+
+  @override
+  String get ctIdmapDefault => 'Unprivileged';
+
+  @override
+  String get ctIdmapIsolated => 'Unprivileged, isolated';
+
+  @override
+  String get ctIdmapNone => 'Privileged';
+
+  @override
+  String get ctNoNetwork =>
+      'No network adapter, so this container has no network.';
+
+  @override
+  String get ctDeleteBody =>
+      'The container and its files are deleted for good.';
+
+  @override
+  String get ctDeleteRunningBody =>
+      'The container is stopped first, then it and its files are deleted for good.';
+
+  @override
+  String get ctDeleteRecursive =>
+      'Also delete its snapshots and child datasets';
+
+  @override
+  String get ctDeleteRecursiveHelp =>
+      'Needed when it has any. They cannot be recovered.';
+
+  @override
+  String get ctDeviceFilesystem => 'Shared folder';
+
+  @override
+  String get ctDeviceGpu => 'GPU';
+
+  @override
+  String get ctFsSource => 'Folder on the server';
+
+  @override
+  String get ctFsSourceHelp => 'Such as /mnt/tank/media';
+
+  @override
+  String get ctFsSourceInvalid => 'Must start with /mnt/';
+
+  @override
+  String get ctFsTarget => 'Path in the container';
+
+  @override
+  String get ctFsTargetHelp => 'Such as /media';
+
+  @override
+  String get ctFsTargetInvalid => 'Must start with /';
+
+  @override
+  String get ctNoGpu => 'This server has no GPU free for a container.';
+
+  @override
+  String get ctNoUsb => 'This server has no free USB device.';
+
+  @override
+  String get ctDeviceRemoveBody => 'The container no longer gets this device.';
+
+  @override
+  String get ctDeviceStopFirst => 'Stop the container to remove a device.';
 }

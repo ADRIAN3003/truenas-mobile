@@ -1069,5 +1069,220 @@
   "storageTasksFailed": "{count, plural, =1{1 feladat sikertelen} other{{count} feladat sikertelen}}",
   "dashboardUptime": "{time} óta fut",
   "commonYes": "Igen",
-  "commonNo": "Nem"
+  "commonNo": "Nem",
+  "s3Title": "Objektumtár (S3)",
+  "s3BucketCount": "{count, plural, =0{Nincs vödör} =1{1 vödör} other{{count} vödör}}",
+  "s3Buckets": "Vödrök",
+  "s3NoBuckets": "Még nincs vödör",
+  "s3AddBucket": "Vödör hozzáadása",
+  "s3BucketName": "Vödör neve",
+  "s3BucketNameRule": "3–63 kisbetű, számjegy, pont vagy kötőjel; betűvel vagy számmal kezdődjön és végződjön",
+  "s3Owner": "Tulajdonos",
+  "s3OwnedBy": "Tulajdonos: {name}",
+  "s3NoUsers": "Előbb hozzon létre egy felhasználói fiókot. A root fiók nem lehet tulajdonos.",
+  "s3Existing": "Meglévő adatkészlet megosztása",
+  "s3ExistingHint": "S3-on csak olvasható",
+  "s3Dataset": "Adatkészlet",
+  "s3ParentDataset": "Létrehozás itt",
+  "s3NewDataset": "Új adatkészlet: {dataset}",
+  "s3Versioning": "Verziózás",
+  "s3VersioningHint": "Megőrzi a régi verziókat. Bekapcsolás után csak szüneteltethető.",
+  "s3VersioningOn": "Verziózás bekapcsolva",
+  "s3VersioningUnlicensed": "A verziózáshoz licenc szükséges.",
+  "s3BucketCreated": "Vödör hozzáadva",
+  "s3BucketSaved": "Vödör mentve",
+  "s3BucketDeleted": "Vödör eltávolítva",
+  "s3BucketDeleteTitle": "Törli a(z) {name} vödröt?",
+  "s3BucketDeleteBody": "Az S3 többé nem szolgálja ki. A(z) {dataset} adatkészlet és objektumai a tárolókészleten maradnak.",
+  "s3ListensDefault": "Minden címen, a 9000-es porton figyel (HTTP)",
+  "s3Listens": "Figyelt címek: {addresses}",
+  "s3Keys": "Hozzáférési kulcsok",
+  "s3NoKeys": "Még nincs hozzáférési kulcs",
+  "s3AddKey": "Hozzáférési kulcs hozzáadása",
+  "s3KeyCreatedTitle": "Hozzáférési kulcs létrehozva",
+  "s3KeyCreatedBody": "Másolja ki most a titkos kulcsot. Később nem jelenik meg újra.",
+  "s3AccessKeyId": "Hozzáférési kulcs azonosítója",
+  "s3SecretKey": "Titkos hozzáférési kulcs",
+  "s3Copied": "Vágólapra másolva: {label}",
+  "s3KeyDisable": "Letiltás",
+  "s3KeyEnable": "Engedélyezés",
+  "s3KeyDisabled": "Hozzáférési kulcs letiltva",
+  "s3KeyEnabled": "Hozzáférési kulcs engedélyezve",
+  "s3KeyDeleted": "Hozzáférési kulcs törölve",
+  "s3KeyDeleteTitle": "Törli a(z) {name} hozzáférési kulcsot?",
+  "s3KeyDeleteBody": "Az ezt használó kliensek többé nem tudnak bejelentkezni.",
+  "s3KeyExpired": "Lejárt",
+  "s3KeyUserMissing": "A fiók hiányzik",
+  "s3KeySecretLost": "A titkos kulcs elveszett, hozzon létre újat",
+  "s3ServiceStopped": "Az S3 szolgáltatás le van állítva, ezért a kliensek nem érik el a vödröket.",
+  "webshareTitle": "WebShare",
+  "webshareHomeBase": "Saját mappák",
+  "webshareHomeBaseHint": "Itt jön létre minden felhasználó saját mappája. Ez csak egy megosztásnál lehet bekapcsolva.",
+  "webshareUnlicensed": "A WebShare-hez licenc szükséges",
+  "webshareAccessHint": "A bejelentkezéshez a fióknak WebShare-hozzáférés kell. Ezt a fiókon kapcsolhatja be a Felhasználók között.",
+  "nvmetAddSubsystem": "Alrendszer hozzáadása",
+  "nvmetName": "Név",
+  "nvmetRename": "Átnevezés",
+  "nvmetDeleteSubsystem": "Alrendszer törlése",
+  "nvmetDeleteTitle": "{name} törlése?",
+  "@nvmetDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "nvmetDeleteBody": "A csatlakozó gépek elveszítik a lemezeit. A zvolok és fájlok megmaradnak.",
+  "nvmetDeleted": "Alrendszer törölve",
+  "nvmetNqn": "NQN",
+  "nvmetStorage": "Megosztott tárhely",
+  "nvmetAddStorage": "Zvol vagy fájl hozzáadása",
+  "nvmetNoStorage": "Még nincs semmi megosztva. Adj hozzá egy zvolt vagy fájlt.",
+  "nvmetZvol": "Zvol",
+  "nvmetFile": "Fájl",
+  "nvmetFileName": "Fájlnév",
+  "nvmetFileNameInvalid": "Adj meg egy fájlnevet / jel nélkül",
+  "nvmetFileSize": "Méret (GiB)",
+  "nvmetFileSizeHelp": "Hagyd üresen, ha már meglévő fájlt osztasz meg.",
+  "nvmetNoZvols": "Nincs szabad zvol. Hozz létre egyet a Tárhely alatt, vagy ossz meg egy fájlt.",
+  "nvmetRemove": "Eltávolítás",
+  "nvmetRemoveTitle": "{name} eltávolítása?",
+  "@nvmetRemoveTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "nvmetRemoveStorageBody": "A csatlakozó gépek elveszítik ezt a lemezt. A zvol vagy fájl megmarad.",
+  "nvmetPorts": "Portok",
+  "nvmetAddPort": "Port hozzáadása",
+  "nvmetNewPort": "Új port…",
+  "nvmetNoPorts": "A hálózatról még nem érhető el. Adj hozzá egy portot.",
+  "nvmetPortAddress": "IP-cím",
+  "nvmetPortAddressHelp": "A szerver címe. Csak a fix címek jelennek meg.",
+  "nvmetPortNumber": "Portszám",
+  "nvmetPortCount": "{count, plural, =0{Nincs port} other{{count} port}}",
+  "@nvmetPortCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nvmetRemovePortBody": "A gépek ezen a címen többé nem érik el az alrendszert. Maga a port megmarad.",
+  "nvmetAccess": "Ki csatlakozhat",
+  "nvmetAllowAny": "Bármely gép engedélyezése",
+  "nvmetAddHost": "Gép hozzáadása",
+  "nvmetNewHost": "Új gép…",
+  "nvmetHostNqn": "A gép NQN-je",
+  "nvmetHostNqnHelp": "A másik gépen: /etc/nvme/hostnqn",
+  "nvmetNoHosts": "Egy gép sincs engedélyezve, így semmi sem tud csatlakozni. Adj hozzá egyet, vagy engedélyezz bármely gépet.",
+  "nvmetRemoveHostBody": "Ez a gép többé nem csatlakozhat ehhez az alrendszerhez.",
+  "updateProfileTitle": "Frissítési profil",
+  "updateProfileValue": "Frissítési profil: {profile}",
+  "@updateProfileValue": {
+    "placeholders": {
+      "profile": {
+        "type": "String"
+      }
+    }
+  },
+  "updateProfileNote": "Csak az ehhez minősített kiadásokat ajánlja fel.",
+  "updateProfileChanged": "Frissítési profil módosítva",
+  "userOneTimePassword": "Egyszer használatos jelszó",
+  "userOneTimeTitle": "Egyszer használatos jelszó: {name}",
+  "@userOneTimeTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "userOneTimeBody": "Egyszer lehet vele bejelentkezni, 24 órán belül. Másold ki most, mert többé nem jelenik meg.",
+  "sharePurpose": "Cél",
+  "sharePurposeDefault": "Általános megosztás",
+  "sharePurposeDefaultHelp": "A legtöbb számítógéppel és telefonnal működik.",
+  "sharePurposeTimeMachine": "Time Machine",
+  "sharePurposeTimeMachineHelp": "A Macek ide készíthetnek biztonsági mentést.",
+  "sharePurposeMultiprotocol": "Többprotokollos",
+  "sharePurposeMultiprotocolHelp": "Olyan mappához, amelyet NFS, FTP vagy alkalmazás is használ. SMB-n lassabb.",
+  "sharePurposePrivate": "Privát adatkészletek",
+  "sharePurposePrivateHelp": "Minden felhasználó saját adatkészletet kap.",
+  "sharePurposeTimeLocked": "Időzáras",
+  "sharePurposeTimeLockedHelp": "A fájlok 15 perc türelmi idő után SMB-n csak olvashatók.",
+  "sharePurposeFcp": "Final Cut Pro",
+  "sharePurposeFcpHelp": "Az Apple Final Cut Próhoz ajánlott beállításaival.",
+  "sharePurposeVeeam": "Veeam tároló",
+  "sharePurposeVeeamHelp": "Veeam mentésekhez. TrueNAS Enterprise licencet igényel.",
+  "vmSecureBoot": "Secure Boot",
+  "vmSecureBootHelp": "Csak aláírt rendszert indít el. A Windows 11-nek ez és TPM kell.",
+  "vmSecureBootFixed": "A gép létrehozásakor lett beállítva.",
+  "ctCreateTitle": "Új konténer",
+  "ctImage": "Lemezkép",
+  "ctImageChoose": "Lemezkép választása",
+  "ctImageSearch": "Lemezképek keresése",
+  "ctImageEmpty": "Nincs ilyen lemezkép",
+  "ctImageVersion": "Verzió",
+  "ctNoPool": "Egyik tárolóra sem tehető konténer. Előbb hozz létre vagy oldj fel egy tárolót.",
+  "ctNameHelp": "Betűk, számok, kötőjelek és pontok.",
+  "ctNameStopFirst": "Átnevezéshez állítsd le a konténert.",
+  "ctSectionResources": "Erőforrások",
+  "ctMemory": "Memóriakorlát (MiB)",
+  "ctMemoryHelp": "Hagyd üresen, ha nem kell korlát.",
+  "ctMemoryNone": "Nincs korlát",
+  "ctCpuset": "Processzormagok",
+  "ctCpusetHelp": "Például 0-3 vagy 0,2. Hagyd üresen az összeshez.",
+  "ctCpusetInvalid": "Számokat és tartományokat adj meg, például 0-3,6",
+  "ctCpusetAll": "Mind",
+  "ctSectionStartup": "Indítás és óra",
+  "ctClock": "Konténer órája",
+  "ctShutdownHelp": "Ennyi másodpercet kap a leállásra, mielőtt kilövik (5–300).",
+  "ctSectionNetwork": "Hálózat",
+  "ctNicHelp": "Enélkül a konténernek nincs hálózata.",
+  "ctNicDefaultBridge": "Alapértelmezett híd",
+  "ctNicDefaultRoute": "Alapértelmezett útvonal interfésze (macvlan)",
+  "ctCreating": "{name} létrehozása",
+  "@ctCreating": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ctCreatingNote": "A letöltés akkor is folytatódik, ha elhagyod ezt a képernyőt. Maradj csatlakozva a szerverhez, hogy a hálózati kártya is bekerüljön.",
+  "ctCreatingNoteNoNic": "A szerver akkor is folytatja, ha elhagyod ezt a képernyőt.",
+  "ctCreatedNoNic": "{name} létrejött, de a hálózati kártyát nem sikerült hozzáadni: {error}",
+  "@ctCreatedNoNic": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "ctEditNote": "A módosítások a konténer következő indításakor lépnek életbe.",
+  "ctIdmap": "Felhasználói azonosítók",
+  "ctIdmapDefault": "Nem kiváltságos",
+  "ctIdmapIsolated": "Nem kiváltságos, elszigetelt",
+  "ctIdmapNone": "Kiváltságos",
+  "ctNoNetwork": "Nincs hálózati kártya, ezért a konténernek nincs hálózata.",
+  "ctDeleteBody": "A konténer és a fájljai véglegesen törlődnek.",
+  "ctDeleteRunningBody": "A konténer előbb leáll, majd a fájljaival együtt véglegesen törlődik.",
+  "ctDeleteRecursive": "A pillanatképeit és alárendelt adatkészleteit is törli",
+  "ctDeleteRecursiveHelp": "Akkor kell, ha van ilyen. Nem állíthatók helyre.",
+  "ctDeviceFilesystem": "Megosztott mappa",
+  "ctDeviceGpu": "GPU",
+  "ctFsSource": "Mappa a szerveren",
+  "ctFsSourceHelp": "Például /mnt/tank/media",
+  "ctFsSourceInvalid": "A /mnt/ előtaggal kell kezdődnie",
+  "ctFsTarget": "Útvonal a konténerben",
+  "ctFsTargetHelp": "Például /media",
+  "ctFsTargetInvalid": "A / jellel kell kezdődnie",
+  "ctNoGpu": "Ezen a szerveren nincs konténernek adható GPU.",
+  "ctNoUsb": "Ezen a szerveren nincs szabad USB-eszköz.",
+  "ctDeviceRemoveBody": "A konténer a továbbiakban nem kapja meg ezt az eszközt.",
+  "ctDeviceStopFirst": "Eszköz eltávolításához állítsd le a konténert."
 }

@@ -5265,15 +5265,704 @@
   "jobsActive": "In progress",
   "jobsFinished": "Finished",
   "storageDiskCount": "{count, plural, =1{1 disk} other{{count} disks}}",
-  "@storageDiskCount": {"placeholders": {"count": {"type": "int"}}},
+  "@storageDiskCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "storageHottest": "warmest {temp} °C",
-  "@storageHottest": {"placeholders": {"temp": {"type": "String"}}},
+  "@storageHottest": {
+    "placeholders": {
+      "temp": {
+        "type": "String"
+      }
+    }
+  },
   "storageTaskCount": "{count, plural, =1{1 task} other{{count} tasks}}",
-  "@storageTaskCount": {"placeholders": {"count": {"type": "int"}}},
+  "@storageTaskCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "storageTasksFailed": "{count, plural, =1{1 task failed} other{{count} tasks failed}}",
-  "@storageTasksFailed": {"placeholders": {"count": {"type": "int"}}},
+  "@storageTasksFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "dashboardUptime": "up {time}",
-  "@dashboardUptime": {"placeholders": {"time": {"type": "String"}}},
+  "@dashboardUptime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "commonYes": "Yes",
-  "commonNo": "No"
+  "commonNo": "No",
+  "s3Title": "Object Storage (S3)",
+  "@s3Title": {
+    "description": "Title of the S3 object storage screen."
+  },
+  "s3BucketCount": "{count, plural, =0{No buckets} =1{1 bucket} other{{count} buckets}}",
+  "@s3BucketCount": {
+    "description": "Number of S3 buckets.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "s3Buckets": "Buckets",
+  "@s3Buckets": {
+    "description": "Heading of the S3 bucket list."
+  },
+  "s3NoBuckets": "No buckets yet",
+  "@s3NoBuckets": {
+    "description": "Shown when there are no S3 buckets."
+  },
+  "s3AddBucket": "Add bucket",
+  "@s3AddBucket": {
+    "description": "Creates an S3 bucket."
+  },
+  "s3BucketName": "Bucket name",
+  "@s3BucketName": {
+    "description": "Field for an S3 bucket name."
+  },
+  "s3BucketNameRule": "3 to 63 lowercase letters, digits, dots or hyphens, starting and ending with a letter or digit",
+  "@s3BucketNameRule": {
+    "description": "Validation message for a bucket name."
+  },
+  "s3Owner": "Owner",
+  "@s3Owner": {
+    "description": "Field for the account that owns a bucket."
+  },
+  "s3OwnedBy": "Owner: {name}",
+  "@s3OwnedBy": {
+    "description": "Owner line of a bucket.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "s3NoUsers": "Create a user account first. The root account cannot own buckets.",
+  "@s3NoUsers": {
+    "description": "Shown when no account can own a bucket."
+  },
+  "s3Existing": "Serve an existing dataset",
+  "@s3Existing": {
+    "description": "Switch: the bucket serves an existing dataset."
+  },
+  "s3ExistingHint": "Read only over S3",
+  "@s3ExistingHint": {
+    "description": "Explains serving an existing dataset."
+  },
+  "s3Dataset": "Dataset",
+  "@s3Dataset": {
+    "description": "Field for the dataset a bucket serves."
+  },
+  "s3ParentDataset": "Create in",
+  "@s3ParentDataset": {
+    "description": "Field for the parent dataset of a new bucket."
+  },
+  "s3NewDataset": "New dataset: {dataset}",
+  "@s3NewDataset": {
+    "description": "Which dataset a new bucket creates.",
+    "placeholders": {
+      "dataset": {
+        "type": "String"
+      }
+    }
+  },
+  "s3Versioning": "Versioning",
+  "@s3Versioning": {
+    "description": "Switch that keeps old object versions."
+  },
+  "s3VersioningHint": "Keeps old versions. Once on, it can only be paused.",
+  "@s3VersioningHint": {
+    "description": "Explains S3 versioning."
+  },
+  "s3VersioningOn": "Versioning on",
+  "@s3VersioningOn": {
+    "description": "Label of a bucket with versioning."
+  },
+  "s3VersioningUnlicensed": "Versioning needs a licence.",
+  "@s3VersioningUnlicensed": {
+    "description": "Shown when the licence does not include versioning; the server reason follows."
+  },
+  "s3BucketCreated": "Bucket added",
+  "@s3BucketCreated": {
+    "description": "Confirmation."
+  },
+  "s3BucketSaved": "Bucket saved",
+  "@s3BucketSaved": {
+    "description": "Confirmation."
+  },
+  "s3BucketDeleted": "Bucket removed",
+  "@s3BucketDeleted": {
+    "description": "Confirmation."
+  },
+  "s3BucketDeleteTitle": "Delete bucket {name}?",
+  "@s3BucketDeleteTitle": {
+    "description": "Title of the delete confirmation.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "s3BucketDeleteBody": "S3 stops serving it. The dataset {dataset} and its objects stay on the pool.",
+  "@s3BucketDeleteBody": {
+    "description": "Body of the delete confirmation.",
+    "placeholders": {
+      "dataset": {
+        "type": "String"
+      }
+    }
+  },
+  "s3ListensDefault": "Listens on every address, port 9000 (HTTP)",
+  "@s3ListensDefault": {
+    "description": "Where the S3 service listens by default."
+  },
+  "s3Listens": "Listens on {addresses}",
+  "@s3Listens": {
+    "description": "Where the S3 service listens.",
+    "placeholders": {
+      "addresses": {
+        "type": "String"
+      }
+    }
+  },
+  "s3Keys": "Access keys",
+  "@s3Keys": {
+    "description": "Heading of the S3 access key list."
+  },
+  "s3NoKeys": "No access keys yet",
+  "@s3NoKeys": {
+    "description": "Shown when there are no access keys."
+  },
+  "s3AddKey": "Add access key",
+  "@s3AddKey": {
+    "description": "Creates an S3 access key."
+  },
+  "s3KeyCreatedTitle": "Access key created",
+  "@s3KeyCreatedTitle": {
+    "description": "Title of the dialog showing the new secret."
+  },
+  "s3KeyCreatedBody": "Copy the secret now. It is not shown again.",
+  "@s3KeyCreatedBody": {
+    "description": "Warns that the secret is shown once."
+  },
+  "s3AccessKeyId": "Access key ID",
+  "@s3AccessKeyId": {
+    "description": "Label of the S3 access key id."
+  },
+  "s3SecretKey": "Secret access key",
+  "@s3SecretKey": {
+    "description": "Label of the S3 secret."
+  },
+  "s3Copied": "{label} copied",
+  "@s3Copied": {
+    "description": "Confirmation after copying a value.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "s3KeyDisable": "Disable",
+  "@s3KeyDisable": {
+    "description": "Menu entry that disables a key."
+  },
+  "s3KeyEnable": "Enable",
+  "@s3KeyEnable": {
+    "description": "Menu entry that enables a key."
+  },
+  "s3KeyDisabled": "Access key disabled",
+  "@s3KeyDisabled": {
+    "description": "Confirmation."
+  },
+  "s3KeyEnabled": "Access key enabled",
+  "@s3KeyEnabled": {
+    "description": "Confirmation."
+  },
+  "s3KeyDeleted": "Access key deleted",
+  "@s3KeyDeleted": {
+    "description": "Confirmation."
+  },
+  "s3KeyDeleteTitle": "Delete access key {name}?",
+  "@s3KeyDeleteTitle": {
+    "description": "Title of the delete confirmation.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "s3KeyDeleteBody": "Clients using it can no longer sign in.",
+  "@s3KeyDeleteBody": {
+    "description": "Body of the delete confirmation."
+  },
+  "s3KeyExpired": "Expired",
+  "@s3KeyExpired": {
+    "description": "Access key status."
+  },
+  "s3KeyUserMissing": "Account missing",
+  "@s3KeyUserMissing": {
+    "description": "Access key status."
+  },
+  "s3KeySecretLost": "Secret lost, make a new key",
+  "@s3KeySecretLost": {
+    "description": "Access key status after a restore without the secret seed."
+  },
+  "s3ServiceStopped": "The S3 service is stopped, so clients can't reach these buckets.",
+  "@s3ServiceStopped": {
+    "description": "Banner on the object storage screen."
+  },
+  "webshareTitle": "WebShare",
+  "@webshareTitle": {
+    "description": "Title of the WebShare list; a product name."
+  },
+  "webshareHomeBase": "Home folders",
+  "@webshareHomeBase": {
+    "description": "Switch and label: user home folders are made under this share."
+  },
+  "webshareHomeBaseHint": "Each user's home folder is made here. Only one share can do this.",
+  "@webshareHomeBaseHint": {
+    "description": "Explains the home folders switch."
+  },
+  "webshareUnlicensed": "WebShare needs a licence",
+  "@webshareUnlicensed": {
+    "description": "Shown when the server licence does not include WebShare; the server reason follows."
+  },
+  "webshareAccessHint": "To sign in, an account needs WebShare access. Turn it on for the account under Users.",
+  "@webshareAccessHint": {
+    "description": "Hint under the WebShare list."
+  },
+  "nvmetAddSubsystem": "Add subsystem",
+  "@nvmetAddSubsystem": {
+    "description": "NVMe-oF screens: Add subsystem"
+  },
+  "nvmetName": "Name",
+  "@nvmetName": {
+    "description": "NVMe-oF screens: Name"
+  },
+  "nvmetRename": "Rename",
+  "@nvmetRename": {
+    "description": "NVMe-oF screens: Rename"
+  },
+  "nvmetDeleteSubsystem": "Delete subsystem",
+  "@nvmetDeleteSubsystem": {
+    "description": "NVMe-oF screens: Delete subsystem"
+  },
+  "nvmetDeleteTitle": "Delete {name}?",
+  "@nvmetDeleteTitle": {
+    "description": "NVMe-oF screens: Delete {name}?",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "nvmetDeleteBody": "Connected computers lose its disks. The zvols and files themselves are kept.",
+  "@nvmetDeleteBody": {
+    "description": "NVMe-oF screens: Connected computers lose its disks. The zvols and files themselves are kept."
+  },
+  "nvmetDeleted": "Subsystem deleted",
+  "@nvmetDeleted": {
+    "description": "NVMe-oF screens: Subsystem deleted"
+  },
+  "nvmetNqn": "NQN",
+  "@nvmetNqn": {
+    "description": "NVMe-oF screens: NQN"
+  },
+  "nvmetStorage": "Shared storage",
+  "@nvmetStorage": {
+    "description": "NVMe-oF screens: Shared storage"
+  },
+  "nvmetAddStorage": "Add zvol or file",
+  "@nvmetAddStorage": {
+    "description": "NVMe-oF screens: Add zvol or file"
+  },
+  "nvmetNoStorage": "Nothing is shared yet. Add a zvol or a file.",
+  "@nvmetNoStorage": {
+    "description": "NVMe-oF screens: Nothing is shared yet. Add a zvol or a file."
+  },
+  "nvmetZvol": "Zvol",
+  "@nvmetZvol": {
+    "description": "NVMe-oF screens: Zvol"
+  },
+  "nvmetFile": "File",
+  "@nvmetFile": {
+    "description": "NVMe-oF screens: File"
+  },
+  "nvmetFileName": "File name",
+  "@nvmetFileName": {
+    "description": "NVMe-oF screens: File name"
+  },
+  "nvmetFileNameInvalid": "Enter a file name without /",
+  "@nvmetFileNameInvalid": {
+    "description": "NVMe-oF screens: Enter a file name without /"
+  },
+  "nvmetFileSize": "Size (GiB)",
+  "@nvmetFileSize": {
+    "description": "NVMe-oF screens: Size (GiB)"
+  },
+  "nvmetFileSizeHelp": "Leave empty to share a file that already exists.",
+  "@nvmetFileSizeHelp": {
+    "description": "NVMe-oF screens: Leave empty to share a file that already exists."
+  },
+  "nvmetNoZvols": "No unused zvol. Create one under Storage, or share a file.",
+  "@nvmetNoZvols": {
+    "description": "NVMe-oF screens: No unused zvol. Create one under Storage, or share a file."
+  },
+  "nvmetRemove": "Remove",
+  "@nvmetRemove": {
+    "description": "NVMe-oF screens: Remove"
+  },
+  "nvmetRemoveTitle": "Remove {name}?",
+  "@nvmetRemoveTitle": {
+    "description": "NVMe-oF screens: Remove {name}?",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "nvmetRemoveStorageBody": "Connected computers lose this disk. The zvol or file itself is kept.",
+  "@nvmetRemoveStorageBody": {
+    "description": "NVMe-oF screens: Connected computers lose this disk. The zvol or file itself is kept."
+  },
+  "nvmetPorts": "Ports",
+  "@nvmetPorts": {
+    "description": "NVMe-oF screens: Ports"
+  },
+  "nvmetAddPort": "Add port",
+  "@nvmetAddPort": {
+    "description": "NVMe-oF screens: Add port"
+  },
+  "nvmetNewPort": "New port…",
+  "@nvmetNewPort": {
+    "description": "NVMe-oF screens: New port…"
+  },
+  "nvmetNoPorts": "Not reachable on the network yet. Add a port.",
+  "@nvmetNoPorts": {
+    "description": "NVMe-oF screens: Not reachable on the network yet. Add a port."
+  },
+  "nvmetPortAddress": "IP address",
+  "@nvmetPortAddress": {
+    "description": "NVMe-oF screens: IP address"
+  },
+  "nvmetPortAddressHelp": "This server's address. Only fixed ones are listed.",
+  "@nvmetPortAddressHelp": {
+    "description": "NVMe-oF screens: This server's address. Only fixed ones are listed."
+  },
+  "nvmetPortNumber": "Port number",
+  "@nvmetPortNumber": {
+    "description": "NVMe-oF screens: Port number"
+  },
+  "nvmetPortCount": "{count, plural, =0{No ports} =1{1 port} other{{count} ports}}",
+  "@nvmetPortCount": {
+    "description": "NVMe-oF screens: {count, plural, =0{No ports} =1{1 port} other{{count} ports}}",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nvmetRemovePortBody": "Computers can no longer reach this subsystem at this address. The port itself is kept.",
+  "@nvmetRemovePortBody": {
+    "description": "NVMe-oF screens: Computers can no longer reach this subsystem at this address. The port itself is kept."
+  },
+  "nvmetAccess": "Who can connect",
+  "@nvmetAccess": {
+    "description": "NVMe-oF screens: Who can connect"
+  },
+  "nvmetAllowAny": "Allow any host",
+  "@nvmetAllowAny": {
+    "description": "NVMe-oF screens: Allow any host"
+  },
+  "nvmetAddHost": "Add host",
+  "@nvmetAddHost": {
+    "description": "NVMe-oF screens: Add host"
+  },
+  "nvmetNewHost": "New host…",
+  "@nvmetNewHost": {
+    "description": "NVMe-oF screens: New host…"
+  },
+  "nvmetHostNqn": "Host NQN",
+  "@nvmetHostNqn": {
+    "description": "NVMe-oF screens: Host NQN"
+  },
+  "nvmetHostNqnHelp": "On the other computer: /etc/nvme/hostnqn",
+  "@nvmetHostNqnHelp": {
+    "description": "NVMe-oF screens: On the other computer: /etc/nvme/hostnqn"
+  },
+  "nvmetNoHosts": "No host is allowed, so nothing can connect. Add one, or allow any host.",
+  "@nvmetNoHosts": {
+    "description": "NVMe-oF screens: No host is allowed, so nothing can connect. Add one, or allow any host."
+  },
+  "nvmetRemoveHostBody": "This computer can no longer connect to this subsystem.",
+  "@nvmetRemoveHostBody": {
+    "description": "NVMe-oF screens: This computer can no longer connect to this subsystem."
+  },
+  "updateProfileTitle": "Update profile",
+  "updateProfileValue": "Update profile: {profile}",
+  "@updateProfileValue": {
+    "placeholders": {
+      "profile": {
+        "type": "String"
+      }
+    }
+  },
+  "updateProfileNote": "Only releases rated for it are offered.",
+  "updateProfileChanged": "Update profile changed",
+  "userOneTimePassword": "One-time password",
+  "userOneTimeTitle": "One-time password for {name}",
+  "@userOneTimeTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "userOneTimeBody": "Signs in once, within 24 hours. Copy it now: it is not shown again.",
+  "sharePurpose": "Purpose",
+  "sharePurposeDefault": "General sharing",
+  "sharePurposeDefaultHelp": "Works with most computers and phones.",
+  "sharePurposeTimeMachine": "Time Machine",
+  "sharePurposeTimeMachineHelp": "Macs can back up to it.",
+  "sharePurposeMultiprotocol": "Multiprotocol",
+  "sharePurposeMultiprotocolHelp": "For a folder that NFS, FTP or apps also use. Slower over SMB.",
+  "sharePurposePrivate": "Private datasets",
+  "sharePurposePrivateHelp": "Each user gets their own dataset.",
+  "sharePurposeTimeLocked": "Time locked",
+  "sharePurposeTimeLockedHelp": "Files become read-only over SMB after a 15 minute grace period.",
+  "sharePurposeFcp": "Final Cut Pro",
+  "sharePurposeFcpHelp": "Storage set up the way Apple recommends for Final Cut Pro.",
+  "sharePurposeVeeam": "Veeam repository",
+  "sharePurposeVeeamHelp": "For Veeam backups. Needs a TrueNAS Enterprise licence.",
+  "vmSecureBoot": "Secure Boot",
+  "vmSecureBootHelp": "Boots only signed systems. Windows 11 needs it, with a TPM.",
+  "vmSecureBootFixed": "Set when the machine was created.",
+  "ctCreateTitle": "New container",
+  "@ctCreateTitle": {
+    "description": "Containers: New container"
+  },
+  "ctImage": "Image",
+  "@ctImage": {
+    "description": "Containers: Image"
+  },
+  "ctImageChoose": "Choose an image",
+  "@ctImageChoose": {
+    "description": "Containers: Choose an image"
+  },
+  "ctImageSearch": "Search images",
+  "@ctImageSearch": {
+    "description": "Containers: Search images"
+  },
+  "ctImageEmpty": "No matching image",
+  "@ctImageEmpty": {
+    "description": "Containers: No matching image"
+  },
+  "ctImageVersion": "Version",
+  "@ctImageVersion": {
+    "description": "Containers: Version"
+  },
+  "ctNoPool": "No pool can hold a container. Create or unlock a pool first.",
+  "@ctNoPool": {
+    "description": "Containers: No pool can hold a container. Create or unlock a pool first."
+  },
+  "ctNameHelp": "Letters, digits, hyphens and dots.",
+  "@ctNameHelp": {
+    "description": "Containers: Letters, digits, hyphens and dots."
+  },
+  "ctNameStopFirst": "Stop the container to rename it.",
+  "@ctNameStopFirst": {
+    "description": "Containers: Stop the container to rename it."
+  },
+  "ctSectionResources": "Resources",
+  "@ctSectionResources": {
+    "description": "Containers: Resources"
+  },
+  "ctMemory": "Memory limit (MiB)",
+  "@ctMemory": {
+    "description": "Containers: Memory limit (MiB)"
+  },
+  "ctMemoryHelp": "Leave empty for no limit.",
+  "@ctMemoryHelp": {
+    "description": "Containers: Leave empty for no limit."
+  },
+  "ctMemoryNone": "No limit",
+  "@ctMemoryNone": {
+    "description": "Containers: No limit"
+  },
+  "ctCpuset": "CPUs",
+  "@ctCpuset": {
+    "description": "Containers: CPUs"
+  },
+  "ctCpusetHelp": "Such as 0-3 or 0,2. Leave empty to use all.",
+  "@ctCpusetHelp": {
+    "description": "Containers: Such as 0-3 or 0,2. Leave empty to use all."
+  },
+  "ctCpusetInvalid": "Use numbers and ranges, such as 0-3,6",
+  "@ctCpusetInvalid": {
+    "description": "Containers: Use numbers and ranges, such as 0-3,6"
+  },
+  "ctCpusetAll": "All",
+  "@ctCpusetAll": {
+    "description": "Containers: All"
+  },
+  "ctSectionStartup": "Startup and clock",
+  "@ctSectionStartup": {
+    "description": "Containers: Startup and clock"
+  },
+  "ctClock": "Container clock",
+  "@ctClock": {
+    "description": "Containers: Container clock"
+  },
+  "ctShutdownHelp": "Seconds it gets to stop before it is killed (5 to 300).",
+  "@ctShutdownHelp": {
+    "description": "Containers: Seconds it gets to stop before it is killed (5 to 300)."
+  },
+  "ctSectionNetwork": "Network",
+  "@ctSectionNetwork": {
+    "description": "Containers: Network"
+  },
+  "ctNicHelp": "Without one the container has no network.",
+  "@ctNicHelp": {
+    "description": "Containers: Without one the container has no network."
+  },
+  "ctNicDefaultBridge": "Default bridge",
+  "@ctNicDefaultBridge": {
+    "description": "Containers: Default bridge"
+  },
+  "ctNicDefaultRoute": "Default route interface (macvlan)",
+  "@ctNicDefaultRoute": {
+    "description": "Containers: Default route interface (macvlan)"
+  },
+  "ctCreating": "Creating {name}",
+  "@ctCreating": {
+    "description": "Containers: Creating {name}",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ctCreatingNote": "The download carries on if you leave this screen. Stay connected to the server so the network adapter gets added.",
+  "@ctCreatingNote": {
+    "description": "Containers: The download carries on if you leave this screen. Stay connected to the server so the network adapter gets added."
+  },
+  "ctCreatingNoteNoNic": "The server carries on if you leave this screen.",
+  "@ctCreatingNoteNoNic": {
+    "description": "Containers: The server carries on if you leave this screen."
+  },
+  "ctCreatedNoNic": "{name} was created, but its network adapter could not be added: {error}",
+  "@ctCreatedNoNic": {
+    "description": "Containers: {name} was created, but its network adapter could not be added: {error}",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "ctEditNote": "Changes take effect the next time the container starts.",
+  "@ctEditNote": {
+    "description": "Containers: Changes take effect the next time the container starts."
+  },
+  "ctIdmap": "User IDs",
+  "@ctIdmap": {
+    "description": "Containers: User IDs"
+  },
+  "ctIdmapDefault": "Unprivileged",
+  "@ctIdmapDefault": {
+    "description": "Containers: Unprivileged"
+  },
+  "ctIdmapIsolated": "Unprivileged, isolated",
+  "@ctIdmapIsolated": {
+    "description": "Containers: Unprivileged, isolated"
+  },
+  "ctIdmapNone": "Privileged",
+  "@ctIdmapNone": {
+    "description": "Containers: Privileged"
+  },
+  "ctNoNetwork": "No network adapter, so this container has no network.",
+  "@ctNoNetwork": {
+    "description": "Containers: No network adapter, so this container has no network."
+  },
+  "ctDeleteBody": "The container and its files are deleted for good.",
+  "@ctDeleteBody": {
+    "description": "Containers: The container and its files are deleted for good."
+  },
+  "ctDeleteRunningBody": "The container is stopped first, then it and its files are deleted for good.",
+  "@ctDeleteRunningBody": {
+    "description": "Containers: The container is stopped first, then it and its files are deleted for good."
+  },
+  "ctDeleteRecursive": "Also delete its snapshots and child datasets",
+  "@ctDeleteRecursive": {
+    "description": "Containers: Also delete its snapshots and child datasets"
+  },
+  "ctDeleteRecursiveHelp": "Needed when it has any. They cannot be recovered.",
+  "@ctDeleteRecursiveHelp": {
+    "description": "Containers: Needed when it has any. They cannot be recovered."
+  },
+  "ctDeviceFilesystem": "Shared folder",
+  "@ctDeviceFilesystem": {
+    "description": "Containers: Shared folder"
+  },
+  "ctDeviceGpu": "GPU",
+  "@ctDeviceGpu": {
+    "description": "Containers: GPU"
+  },
+  "ctFsSource": "Folder on the server",
+  "@ctFsSource": {
+    "description": "Containers: Folder on the server"
+  },
+  "ctFsSourceHelp": "Such as /mnt/tank/media",
+  "@ctFsSourceHelp": {
+    "description": "Containers: Such as /mnt/tank/media"
+  },
+  "ctFsSourceInvalid": "Must start with /mnt/",
+  "@ctFsSourceInvalid": {
+    "description": "Containers: Must start with /mnt/"
+  },
+  "ctFsTarget": "Path in the container",
+  "@ctFsTarget": {
+    "description": "Containers: Path in the container"
+  },
+  "ctFsTargetHelp": "Such as /media",
+  "@ctFsTargetHelp": {
+    "description": "Containers: Such as /media"
+  },
+  "ctFsTargetInvalid": "Must start with /",
+  "@ctFsTargetInvalid": {
+    "description": "Containers: Must start with /"
+  },
+  "ctNoGpu": "This server has no GPU free for a container.",
+  "@ctNoGpu": {
+    "description": "Containers: This server has no GPU free for a container."
+  },
+  "ctNoUsb": "This server has no free USB device.",
+  "@ctNoUsb": {
+    "description": "Containers: This server has no free USB device."
+  },
+  "ctDeviceRemoveBody": "The container no longer gets this device.",
+  "@ctDeviceRemoveBody": {
+    "description": "Containers: The container no longer gets this device."
+  },
+  "ctDeviceStopFirst": "Stop the container to remove a device.",
+  "@ctDeviceStopFirst": {
+    "description": "Containers: Stop the container to remove a device."
+  }
 }

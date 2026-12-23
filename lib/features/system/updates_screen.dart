@@ -15,7 +15,12 @@ import '../storage/storage_helpers.dart';
 import '../../shared/dialogs.dart';
 import 'power_actions.dart';
 
-typedef _UpdatesData = (String?, UpdateInfo, List<BootEnvironment>);
+typedef _UpdatesData = (
+  String?,
+  UpdateInfo,
+  List<BootEnvironment>,
+  UpdateProfiles?,
+);
 
 /// Update status, installing updates, and boot environments.
 class UpdatesScreen extends StatefulWidget {
@@ -44,12 +49,13 @@ class _UpdatesScreenState extends State<UpdatesScreen>
 
   @override
   Future<_UpdatesData> fetch() async {
-    final (info, update, envs) = await (
+    final (info, update, envs, profiles) = await (
       _session.systemInfo(),
       _session.system.checkForUpdate(),
       _session.system.bootEnvironments(),
+      _session.system.updateProfiles(),
     ).wait;
-    return (info['version'] as String?, update, envs);
+    return (info['version'] as String?, update, envs, profiles);
   }
 
   Future<void> _install(UpdateInfo update) async {
@@ -85,6 +91,26 @@ class _UpdatesScreenState extends State<UpdatesScreen>
       () => _session.system.applyUpdate(reboot: false),
       success: l10n.updateStartedNoRestart,
     );
+  }
+
+  Future<void> _chooseProfile(UpdateProfiles profiles) async {
+    final l10n = AppLocalizations.of(context);
+    final choice = await showAppChoice<String>(
+      context: context,
+      title: l10n.updateProfileTitle,
+      choices: [
+        for (final p in profiles.choices)
+          if (p.available)
+            appChoice(p.id, p.name, selected: p.id == profiles.current),
+      ],
+    );
+    if (choice == null || choice.$1 == profiles.current || !mounted) return;
+    final ok = await runWithFeedback(
+      context,
+      () => _session.system.setUpdateProfile(choice.$1),
+      success: l10n.updateProfileChanged,
+    );
+    if (ok) await load();
   }
 
   Future<void> _restart() => confirmPower(
@@ -142,7 +168,7 @@ class _UpdatesScreenState extends State<UpdatesScreen>
         error: error,
         onRefresh: load,
         builder: (data) {
-          final (version, update, envs) = data;
+          final (version, update, envs, profiles) = data;
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
             children: [
@@ -153,6 +179,17 @@ class _UpdatesScreenState extends State<UpdatesScreen>
                 onInstallLater: () => _installLater(update),
                 onRestart: _restart,
               ),
+              if (profiles != null) ...[
+                const SizedBox(height: 12),
+                GroupedCard(
+                  children: [
+                    _ProfileTile(
+                      profiles: profiles,
+                      onTap: () => _chooseProfile(profiles),
+                    ),
+                  ],
+                ),
+              ],
               ...groupedSection(l10n.bootEnvsTitle, indent: 72, [
                 for (final env in envs)
                   _BootEnvTile(
@@ -290,6 +327,29 @@ class _UpdateCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _ProfileTile extends StatelessWidget {
+  const _ProfileTile({required this.profiles, required this.onTap});
+
+  final UpdateProfiles profiles;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final canChange = profiles.choices.any(
+      (p) => p.available && p.id != profiles.current,
+    );
+    return ListTile(
+      title: Text(
+        l10n.updateProfileValue(profiles.selected?.name ?? profiles.current),
+      ),
+      subtitle: Text(l10n.updateProfileNote),
+      trailing: canChange ? const Chevron() : null,
+      onTap: canChange ? onTap : null,
     );
   }
 }

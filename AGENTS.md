@@ -341,7 +341,40 @@ owner's say-so.
   start. The payloads are written from the middleware source and unconfirmed on a
   real NAS apart from the device shape above: check the new-zvol path and
   `trusted_platform_module` (only sent when the row has it) on 25.04.
-  Fake server: `vmEditor`, `vms`, `vmDevices`.
+  Fake server: `vmEditor`, `vms`, `vmDevices`. Secure Boot is offered for a
+  new UEFI machine only (25.10+ refuses it on `vm.update`), when
+  `vm.bootloader_ovmf_choices` has a `secboot` file, which is sent as
+  `bootloader_ovmf` because 25.04 keeps plain firmware otherwise. An existing
+  machine only shows that it is on. Unconfirmed on a real NAS.
+- Container management (26+, `lib/features/workloads/container_screen.dart`,
+  `container_edit_screen.dart`, `container_device_screen.dart`,
+  `container_image_screen.dart`; `lib/core/models/containers.dart`;
+  `lib/core/api/containers_api.dart`). Listing, start, stop and the shell stay
+  in `WorkloadsApi`, which also covers Incus on 25.x; on a `container.*` server
+  a row also opens `ContainerScreen` and "+" creates one (gated on
+  `container.create`, `container.image.query_registry` and
+  `container.pool_choices`; edit, delete and devices each on their own
+  methods), so 25.x servers see none of it. `container.create` and
+  `container.delete` are jobs; `update` and `device.*` are not. Create takes
+  `{name, description, autostart, memory, cpuset, time, shutdown_timeout, pool,
+  image: {name, version}}` and **no devices**, and the server adds no NIC by
+  itself, so the app sends `container.device.create` (`{container, attributes:
+  {dtype: NIC, type, nic_attach}}`, null attach = the default bridge) when the
+  job ends; if the app is closed during the download the container has no
+  network until one is added. `update` gets only what changed and renaming
+  needs it stopped. `delete` is `[id, {force, recursive}]` (`force` stops it
+  first, `recursive` also destroys snapshots and child datasets).
+  `device.update` merges `attributes`; `device.delete` is refused while it
+  runs. Device kinds are NIC, FILESYSTEM (`source` under `/mnt`, `target`),
+  GPU (`gpu_choices`: PCI address to vendor) and USB (`device` from
+  `usb_choices`). Not offered: idmap, capabilities, init command and the
+  server-wide `lxc.config` (only its `preferred_pool` is read). Written from
+  the `TS-27.0.1` middleware source and unconfirmed on a real NAS: check the
+  registry's image names (`distro:release:arch:variant`, other architectures
+  than amd64 are hidden), the create job's `result`, the NIC step and the USB
+  device names. Fake server: `containerManagement`, `containers`,
+  `containerImages`, `holdContainerCreate`, `containerCreateError`,
+  `containerHasSnapshots`.
 - Apps tab bulk actions hand the work to the server as one `core.bulk` job
   (what the web UI's "Update All" does), so it carries on when the app is
   closed: "Update all", or Select, tick apps, then Update, Start, Stop or
@@ -457,6 +490,12 @@ owner's say-so.
   `NoQuickActions`, `main` overrides it on Android. Untested on a real phone as
   of writing: check the launcher's pin prompt, a tap with the app closed and
   open, and that a stale shortcut (server or task removed) says so.
+- SMB shares (`SharingApi`): 25.10 replaced presets with `purpose` + `options`.
+  Edits send only `comment`, `enabled`, `readonly` (`ro` on 25.04) and
+  `browsable`, which both accept. A new share can pick a purpose where
+  `sharing.smb.presets` lists `TIMEMACHINE_SHARE` (25.04's presets have other
+  names), sent as `{purpose, options: {}}`; the default purpose sends neither.
+  `EXTERNAL_SHARE` and `LEGACY_SHARE` are not offered. Unconfirmed on a real NAS.
 - History charts (`lib/core/api/reporting_api.dart`, `lib/features/reporting/`):
   `ReportingApi` reads netdata reporting, `reporting.netdata_graphs` +
   `reporting.netdata_get_data` (25.04) or `reporting.graphs` + `reporting.get_data`
@@ -555,6 +594,25 @@ owner's say-so.
   and keeps anything else (`*/7`, ranges, month lists) in the advanced mode as typed;
   `CronField.accepts` validates. `cronDescription` turns a cron into words. Unconfirmed on a real
   NAS: that 25.04 takes lists and steps in every field (it is croniter underneath).
+- NVMe-oF (`lib/features/sharing/nvmet_screen.dart`, `nvmet_dialogs.dart`,
+  `SharingApi.nvmetConfig` and the `*Nvmet*` calls, 25.10 and newer): the
+  subsystem list, then one screen per subsystem with its shared storage
+  (`nvmet.namespace.*`), ports (`nvmet.port_subsys.*`, `nvmet.port.create`,
+  TCP only) and who may connect (`allow_any_host`, `nvmet.host.*`,
+  `nvmet.host_subsys.*`). Every action is gated on its own method in
+  `core.get_methods` (`NvmetConfig.can`), which also hides what the user's role
+  may not do. Zvols come from `iscsi.extent.disk_choices` (the unused ones;
+  without it only files are offered); a file needs a size only when it does not
+  exist yet. `nvmet.port.transport_address_choices` lists static addresses
+  only, so on DHCP the address is typed. Removing storage never sends
+  `remove`, so zvols and files stay; deleting a subsystem sends `force`, which
+  drops its namespaces and links. Unused ports and hosts are kept, and RDMA,
+  FC, DH-CHAP keys, ANA and `nvmet.global.config` are left to the web UI. The
+  payloads are written from the middleware source (`TS-25.10.10`, `TS-27.0.1`)
+  and unconfirmed on a real NAS: check the query row shapes (`subsys.id`,
+  `port.id`, `host.id`), a DHCP server's address list and a zvol whose name has
+  a space. Fake server: `nvmet`, `nvmetReadOnly`, `nvmetRejection`,
+  `nvmetAddresses`.
 - System updates and power (`SystemApi`, `lib/features/system/updates_screen.dart`,
   `power_actions.dart`): `UpdateInfo` is normalised across `update.status`
   (code `REBOOT_REQUIRED`, `new_version.filesize/changelog`, both optional) and
@@ -562,7 +620,11 @@ owner's say-so.
   install and restart later (`applyUpdate(reboot: false)`), and shows "Restart
   now" once an update waits for a restart. Reboot and shutdown both go through
   `confirmPower` (More tab and Updates screen). The job's live progress is the
-  existing `JobKind.systemUpdate`.
+  existing `JobKind.systemUpdate`. Update profile (25.10+): gated on
+  `update.profile_choices`, read from `update.config`, set with
+  `update.update [{profile}]`, which on 25.04 means "install" instead, so never
+  send it without the gate. The choices need the NAS to be online; without them
+  only the set profile is shown. Unconfirmed on a real NAS.
 - All-servers overview (`lib/core/overview/server_overview.dart`,
   `lib/features/instances/servers_overview_screen.dart`): the grid button in the
   server list's app bar (shown with two or more servers) opens one card per
@@ -647,6 +709,10 @@ owner's say-so.
   saving even though the list hides them. Shells come from the optional
   `user.shell_choices` (gated on `core.get_methods`). Payloads are written from
   the middleware source and unconfirmed on a real NAS. Fake server: `shellChoices`.
+  "One-time password" in a user's menu (`auth.generate_onetime_password
+  [{username}]`, in the source since 25.04, gated on `core.get_methods`) shows
+  the answer once in `SecretDialog`; hidden for locked and key-only accounts and
+  for system accounts other than root. Unconfirmed on a real NAS.
 - Store rating prompt (`lib/core/review/`): only the builds from a store ask
   (`installedFromStore`: the `play` flavor and `APP_STORE=true`; `main`
   overrides `reviewServiceProvider` there, it is null everywhere else). The
@@ -659,6 +725,27 @@ owner's say-so.
   from a notification or a shortcut. Store rules: never a question or a button
   of our own before the sheet (a future "Rate the app" row must open the store
   listing instead). Tests: `FakeReviewPrompter`.
+- Object storage and WebShare (27; `lib/core/api/s3_api.dart`,
+  `webshare_api.dart`, `lib/features/sharing/s3_screen.dart`,
+  `s3_dialogs.dart`, `webshare_screen.dart`): the two rows in the Shares tab
+  are gated on `sharing.s3.query` and `sharing.webshare.query`, so 25.04 and
+  25.10 never see them. S3: `sharing.s3.create/update/delete` (delete leaves the
+  dataset and objects), `s3.accesskey.query/create/update/delete` (the secret
+  comes back from `create` only), `s3.config` (read only, to say where it
+  listens; none listed is port 9000 HTTP). Nothing has to be configured before
+  the `s3` service can start. A new bucket makes `<parent>/<name>` (it must not
+  exist, and no writable share or task may reach it); the `DATASET` layout
+  serves an existing one read-only. Updates send only changed fields, so grants
+  set in the web UI are kept (the app does not edit them). WebShare:
+  `sharing.webshare.create/update/delete`; an account needs the `webshare` flag
+  (user editor) to sign in. `truenas.entitlements.check` (`core/api/entitlements.dart`)
+  asks about `WEBSHARE` and `S3_VERSIONING` and the server's sentence is shown;
+  without the licence a share can still be turned off or deleted. Outside
+  TrueNAS hardware the WebShare service also refuses to start until TrueNAS
+  Connect is set up (the start error says so). Written from the `TS-27.0.1`
+  source and unconfirmed on a real NAS: every payload, that `service.query`
+  lists `s3` and `webshare`, and the licence answers. Fake server (with `v27`):
+  `s3Buckets`, `s3Keys`, `s3Listeners`, `webshares`, `unlicensed`.
 - App ID `hu.adrian.truenasmobile` on both platforms. MIT licence.
 - Branch names are descriptive kebab-case, e.g. `claude/shell-reverse-proxy`.
 - PRs follow `.github/pull_request_template.md`. The owner merges as soon as

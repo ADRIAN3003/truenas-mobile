@@ -6517,6 +6517,984 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No'**
   String get commonNo;
+
+  /// Title of the S3 object storage screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Object Storage (S3)'**
+  String get s3Title;
+
+  /// Number of S3 buckets.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No buckets} =1{1 bucket} other{{count} buckets}}'**
+  String s3BucketCount(int count);
+
+  /// Heading of the S3 bucket list.
+  ///
+  /// In en, this message translates to:
+  /// **'Buckets'**
+  String get s3Buckets;
+
+  /// Shown when there are no S3 buckets.
+  ///
+  /// In en, this message translates to:
+  /// **'No buckets yet'**
+  String get s3NoBuckets;
+
+  /// Creates an S3 bucket.
+  ///
+  /// In en, this message translates to:
+  /// **'Add bucket'**
+  String get s3AddBucket;
+
+  /// Field for an S3 bucket name.
+  ///
+  /// In en, this message translates to:
+  /// **'Bucket name'**
+  String get s3BucketName;
+
+  /// Validation message for a bucket name.
+  ///
+  /// In en, this message translates to:
+  /// **'3 to 63 lowercase letters, digits, dots or hyphens, starting and ending with a letter or digit'**
+  String get s3BucketNameRule;
+
+  /// Field for the account that owns a bucket.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get s3Owner;
+
+  /// Owner line of a bucket.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner: {name}'**
+  String s3OwnedBy(String name);
+
+  /// Shown when no account can own a bucket.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a user account first. The root account cannot own buckets.'**
+  String get s3NoUsers;
+
+  /// Switch: the bucket serves an existing dataset.
+  ///
+  /// In en, this message translates to:
+  /// **'Serve an existing dataset'**
+  String get s3Existing;
+
+  /// Explains serving an existing dataset.
+  ///
+  /// In en, this message translates to:
+  /// **'Read only over S3'**
+  String get s3ExistingHint;
+
+  /// Field for the dataset a bucket serves.
+  ///
+  /// In en, this message translates to:
+  /// **'Dataset'**
+  String get s3Dataset;
+
+  /// Field for the parent dataset of a new bucket.
+  ///
+  /// In en, this message translates to:
+  /// **'Create in'**
+  String get s3ParentDataset;
+
+  /// Which dataset a new bucket creates.
+  ///
+  /// In en, this message translates to:
+  /// **'New dataset: {dataset}'**
+  String s3NewDataset(String dataset);
+
+  /// Switch that keeps old object versions.
+  ///
+  /// In en, this message translates to:
+  /// **'Versioning'**
+  String get s3Versioning;
+
+  /// Explains S3 versioning.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps old versions. Once on, it can only be paused.'**
+  String get s3VersioningHint;
+
+  /// Label of a bucket with versioning.
+  ///
+  /// In en, this message translates to:
+  /// **'Versioning on'**
+  String get s3VersioningOn;
+
+  /// Shown when the licence does not include versioning; the server reason follows.
+  ///
+  /// In en, this message translates to:
+  /// **'Versioning needs a licence.'**
+  String get s3VersioningUnlicensed;
+
+  /// Confirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Bucket added'**
+  String get s3BucketCreated;
+
+  /// Confirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Bucket saved'**
+  String get s3BucketSaved;
+
+  /// Confirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Bucket removed'**
+  String get s3BucketDeleted;
+
+  /// Title of the delete confirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete bucket {name}?'**
+  String s3BucketDeleteTitle(String name);
+
+  /// Body of the delete confirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'S3 stops serving it. The dataset {dataset} and its objects stay on the pool.'**
+  String s3BucketDeleteBody(String dataset);
+
+  /// Where the S3 service listens by default.
+  ///
+  /// In en, this message translates to:
+  /// **'Listens on every address, port 9000 (HTTP)'**
+  String get s3ListensDefault;
+
+  /// Where the S3 service listens.
+  ///
+  /// In en, this message translates to:
+  /// **'Listens on {addresses}'**
+  String s3Listens(String addresses);
+
+  /// Heading of the S3 access key list.
+  ///
+  /// In en, this message translates to:
+  /// **'Access keys'**
+  String get s3Keys;
+
+  /// Shown when there are no access keys.
+  ///
+  /// In en, this message translates to:
+  /// **'No access keys yet'**
+  String get s3NoKeys;
+
+  /// Creates an S3 access key.
+  ///
+  /// In en, this message translates to:
+  /// **'Add access key'**
+  String get s3AddKey;
+
+  /// Title of the dialog showing the new secret.
+  ///
+  /// In en, this message translates to:
+  /// **'Access key created'**
+  String get s3KeyCreatedTitle;
+
+  /// Warns that the secret is shown once.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the secret now. It is not shown again.'**
+  String get s3KeyCreatedBody;
+
+  /// Label of the S3 access key id.
+  ///
+  /// In en, this message translates to:
+  /// **'Access key ID'**
+  String get s3AccessKeyId;
+
+  /// Label of the S3 secret.
+  ///
+  /// In en, this message translates to:
+  /// **'Secret access key'**
+  String get s3SecretKey;
+
+  /// Confirmation after copying a value.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} copied'**
+  String s3Copied(String label);
+
+  /// Menu entry that disables a key.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable'**
+  String get s3KeyDisable;
+
+  /// Menu entry that enables a key.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable'**
+  String get s3KeyEnable;
+
+  /// Confirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Access key disabled'**
+  String get s3KeyDisabled;
+
+  /// Confirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Access key enabled'**
+  String get s3KeyEnabled;
+
+  /// Confirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Access key deleted'**
+  String get s3KeyDeleted;
+
+  /// Title of the delete confirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete access key {name}?'**
+  String s3KeyDeleteTitle(String name);
+
+  /// Body of the delete confirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Clients using it can no longer sign in.'**
+  String get s3KeyDeleteBody;
+
+  /// Access key status.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get s3KeyExpired;
+
+  /// Access key status.
+  ///
+  /// In en, this message translates to:
+  /// **'Account missing'**
+  String get s3KeyUserMissing;
+
+  /// Access key status after a restore without the secret seed.
+  ///
+  /// In en, this message translates to:
+  /// **'Secret lost, make a new key'**
+  String get s3KeySecretLost;
+
+  /// Banner on the object storage screen.
+  ///
+  /// In en, this message translates to:
+  /// **'The S3 service is stopped, so clients can\'t reach these buckets.'**
+  String get s3ServiceStopped;
+
+  /// Title of the WebShare list; a product name.
+  ///
+  /// In en, this message translates to:
+  /// **'WebShare'**
+  String get webshareTitle;
+
+  /// Switch and label: user home folders are made under this share.
+  ///
+  /// In en, this message translates to:
+  /// **'Home folders'**
+  String get webshareHomeBase;
+
+  /// Explains the home folders switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Each user\'s home folder is made here. Only one share can do this.'**
+  String get webshareHomeBaseHint;
+
+  /// Shown when the server licence does not include WebShare; the server reason follows.
+  ///
+  /// In en, this message translates to:
+  /// **'WebShare needs a licence'**
+  String get webshareUnlicensed;
+
+  /// Hint under the WebShare list.
+  ///
+  /// In en, this message translates to:
+  /// **'To sign in, an account needs WebShare access. Turn it on for the account under Users.'**
+  String get webshareAccessHint;
+
+  /// NVMe-oF screens: Add subsystem
+  ///
+  /// In en, this message translates to:
+  /// **'Add subsystem'**
+  String get nvmetAddSubsystem;
+
+  /// NVMe-oF screens: Name
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get nvmetName;
+
+  /// NVMe-oF screens: Rename
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get nvmetRename;
+
+  /// NVMe-oF screens: Delete subsystem
+  ///
+  /// In en, this message translates to:
+  /// **'Delete subsystem'**
+  String get nvmetDeleteSubsystem;
+
+  /// NVMe-oF screens: Delete {name}?
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}?'**
+  String nvmetDeleteTitle(String name);
+
+  /// NVMe-oF screens: Connected computers lose its disks. The zvols and files themselves are kept.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected computers lose its disks. The zvols and files themselves are kept.'**
+  String get nvmetDeleteBody;
+
+  /// NVMe-oF screens: Subsystem deleted
+  ///
+  /// In en, this message translates to:
+  /// **'Subsystem deleted'**
+  String get nvmetDeleted;
+
+  /// NVMe-oF screens: NQN
+  ///
+  /// In en, this message translates to:
+  /// **'NQN'**
+  String get nvmetNqn;
+
+  /// NVMe-oF screens: Shared storage
+  ///
+  /// In en, this message translates to:
+  /// **'Shared storage'**
+  String get nvmetStorage;
+
+  /// NVMe-oF screens: Add zvol or file
+  ///
+  /// In en, this message translates to:
+  /// **'Add zvol or file'**
+  String get nvmetAddStorage;
+
+  /// NVMe-oF screens: Nothing is shared yet. Add a zvol or a file.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is shared yet. Add a zvol or a file.'**
+  String get nvmetNoStorage;
+
+  /// NVMe-oF screens: Zvol
+  ///
+  /// In en, this message translates to:
+  /// **'Zvol'**
+  String get nvmetZvol;
+
+  /// NVMe-oF screens: File
+  ///
+  /// In en, this message translates to:
+  /// **'File'**
+  String get nvmetFile;
+
+  /// NVMe-oF screens: File name
+  ///
+  /// In en, this message translates to:
+  /// **'File name'**
+  String get nvmetFileName;
+
+  /// NVMe-oF screens: Enter a file name without /
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a file name without /'**
+  String get nvmetFileNameInvalid;
+
+  /// NVMe-oF screens: Size (GiB)
+  ///
+  /// In en, this message translates to:
+  /// **'Size (GiB)'**
+  String get nvmetFileSize;
+
+  /// NVMe-oF screens: Leave empty to share a file that already exists.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty to share a file that already exists.'**
+  String get nvmetFileSizeHelp;
+
+  /// NVMe-oF screens: No unused zvol. Create one under Storage, or share a file.
+  ///
+  /// In en, this message translates to:
+  /// **'No unused zvol. Create one under Storage, or share a file.'**
+  String get nvmetNoZvols;
+
+  /// NVMe-oF screens: Remove
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get nvmetRemove;
+
+  /// NVMe-oF screens: Remove {name}?
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}?'**
+  String nvmetRemoveTitle(String name);
+
+  /// NVMe-oF screens: Connected computers lose this disk. The zvol or file itself is kept.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected computers lose this disk. The zvol or file itself is kept.'**
+  String get nvmetRemoveStorageBody;
+
+  /// NVMe-oF screens: Ports
+  ///
+  /// In en, this message translates to:
+  /// **'Ports'**
+  String get nvmetPorts;
+
+  /// NVMe-oF screens: Add port
+  ///
+  /// In en, this message translates to:
+  /// **'Add port'**
+  String get nvmetAddPort;
+
+  /// NVMe-oF screens: New port…
+  ///
+  /// In en, this message translates to:
+  /// **'New port…'**
+  String get nvmetNewPort;
+
+  /// NVMe-oF screens: Not reachable on the network yet. Add a port.
+  ///
+  /// In en, this message translates to:
+  /// **'Not reachable on the network yet. Add a port.'**
+  String get nvmetNoPorts;
+
+  /// NVMe-oF screens: IP address
+  ///
+  /// In en, this message translates to:
+  /// **'IP address'**
+  String get nvmetPortAddress;
+
+  /// NVMe-oF screens: This server's address. Only fixed ones are listed.
+  ///
+  /// In en, this message translates to:
+  /// **'This server\'s address. Only fixed ones are listed.'**
+  String get nvmetPortAddressHelp;
+
+  /// NVMe-oF screens: Port number
+  ///
+  /// In en, this message translates to:
+  /// **'Port number'**
+  String get nvmetPortNumber;
+
+  /// NVMe-oF screens: {count, plural, =0{No ports} =1{1 port} other{{count} ports}}
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No ports} =1{1 port} other{{count} ports}}'**
+  String nvmetPortCount(int count);
+
+  /// NVMe-oF screens: Computers can no longer reach this subsystem at this address. The port itself is kept.
+  ///
+  /// In en, this message translates to:
+  /// **'Computers can no longer reach this subsystem at this address. The port itself is kept.'**
+  String get nvmetRemovePortBody;
+
+  /// NVMe-oF screens: Who can connect
+  ///
+  /// In en, this message translates to:
+  /// **'Who can connect'**
+  String get nvmetAccess;
+
+  /// NVMe-oF screens: Allow any host
+  ///
+  /// In en, this message translates to:
+  /// **'Allow any host'**
+  String get nvmetAllowAny;
+
+  /// NVMe-oF screens: Add host
+  ///
+  /// In en, this message translates to:
+  /// **'Add host'**
+  String get nvmetAddHost;
+
+  /// NVMe-oF screens: New host…
+  ///
+  /// In en, this message translates to:
+  /// **'New host…'**
+  String get nvmetNewHost;
+
+  /// NVMe-oF screens: Host NQN
+  ///
+  /// In en, this message translates to:
+  /// **'Host NQN'**
+  String get nvmetHostNqn;
+
+  /// NVMe-oF screens: On the other computer: /etc/nvme/hostnqn
+  ///
+  /// In en, this message translates to:
+  /// **'On the other computer: /etc/nvme/hostnqn'**
+  String get nvmetHostNqnHelp;
+
+  /// NVMe-oF screens: No host is allowed, so nothing can connect. Add one, or allow any host.
+  ///
+  /// In en, this message translates to:
+  /// **'No host is allowed, so nothing can connect. Add one, or allow any host.'**
+  String get nvmetNoHosts;
+
+  /// NVMe-oF screens: This computer can no longer connect to this subsystem.
+  ///
+  /// In en, this message translates to:
+  /// **'This computer can no longer connect to this subsystem.'**
+  String get nvmetRemoveHostBody;
+
+  /// No description provided for @updateProfileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update profile'**
+  String get updateProfileTitle;
+
+  /// No description provided for @updateProfileValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Update profile: {profile}'**
+  String updateProfileValue(String profile);
+
+  /// No description provided for @updateProfileNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Only releases rated for it are offered.'**
+  String get updateProfileNote;
+
+  /// No description provided for @updateProfileChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Update profile changed'**
+  String get updateProfileChanged;
+
+  /// No description provided for @userOneTimePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'One-time password'**
+  String get userOneTimePassword;
+
+  /// No description provided for @userOneTimeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'One-time password for {name}'**
+  String userOneTimeTitle(String name);
+
+  /// No description provided for @userOneTimeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Signs in once, within 24 hours. Copy it now: it is not shown again.'**
+  String get userOneTimeBody;
+
+  /// No description provided for @sharePurpose.
+  ///
+  /// In en, this message translates to:
+  /// **'Purpose'**
+  String get sharePurpose;
+
+  /// No description provided for @sharePurposeDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'General sharing'**
+  String get sharePurposeDefault;
+
+  /// No description provided for @sharePurposeDefaultHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Works with most computers and phones.'**
+  String get sharePurposeDefaultHelp;
+
+  /// No description provided for @sharePurposeTimeMachine.
+  ///
+  /// In en, this message translates to:
+  /// **'Time Machine'**
+  String get sharePurposeTimeMachine;
+
+  /// No description provided for @sharePurposeTimeMachineHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Macs can back up to it.'**
+  String get sharePurposeTimeMachineHelp;
+
+  /// No description provided for @sharePurposeMultiprotocol.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiprotocol'**
+  String get sharePurposeMultiprotocol;
+
+  /// No description provided for @sharePurposeMultiprotocolHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'For a folder that NFS, FTP or apps also use. Slower over SMB.'**
+  String get sharePurposeMultiprotocolHelp;
+
+  /// No description provided for @sharePurposePrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Private datasets'**
+  String get sharePurposePrivate;
+
+  /// No description provided for @sharePurposePrivateHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Each user gets their own dataset.'**
+  String get sharePurposePrivateHelp;
+
+  /// No description provided for @sharePurposeTimeLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Time locked'**
+  String get sharePurposeTimeLocked;
+
+  /// No description provided for @sharePurposeTimeLockedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Files become read-only over SMB after a 15 minute grace period.'**
+  String get sharePurposeTimeLockedHelp;
+
+  /// No description provided for @sharePurposeFcp.
+  ///
+  /// In en, this message translates to:
+  /// **'Final Cut Pro'**
+  String get sharePurposeFcp;
+
+  /// No description provided for @sharePurposeFcpHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage set up the way Apple recommends for Final Cut Pro.'**
+  String get sharePurposeFcpHelp;
+
+  /// No description provided for @sharePurposeVeeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Veeam repository'**
+  String get sharePurposeVeeam;
+
+  /// No description provided for @sharePurposeVeeamHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'For Veeam backups. Needs a TrueNAS Enterprise licence.'**
+  String get sharePurposeVeeamHelp;
+
+  /// No description provided for @vmSecureBoot.
+  ///
+  /// In en, this message translates to:
+  /// **'Secure Boot'**
+  String get vmSecureBoot;
+
+  /// No description provided for @vmSecureBootHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Boots only signed systems. Windows 11 needs it, with a TPM.'**
+  String get vmSecureBootHelp;
+
+  /// No description provided for @vmSecureBootFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Set when the machine was created.'**
+  String get vmSecureBootFixed;
+
+  /// Containers: New container
+  ///
+  /// In en, this message translates to:
+  /// **'New container'**
+  String get ctCreateTitle;
+
+  /// Containers: Image
+  ///
+  /// In en, this message translates to:
+  /// **'Image'**
+  String get ctImage;
+
+  /// Containers: Choose an image
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an image'**
+  String get ctImageChoose;
+
+  /// Containers: Search images
+  ///
+  /// In en, this message translates to:
+  /// **'Search images'**
+  String get ctImageSearch;
+
+  /// Containers: No matching image
+  ///
+  /// In en, this message translates to:
+  /// **'No matching image'**
+  String get ctImageEmpty;
+
+  /// Containers: Version
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get ctImageVersion;
+
+  /// Containers: No pool can hold a container. Create or unlock a pool first.
+  ///
+  /// In en, this message translates to:
+  /// **'No pool can hold a container. Create or unlock a pool first.'**
+  String get ctNoPool;
+
+  /// Containers: Letters, digits, hyphens and dots.
+  ///
+  /// In en, this message translates to:
+  /// **'Letters, digits, hyphens and dots.'**
+  String get ctNameHelp;
+
+  /// Containers: Stop the container to rename it.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop the container to rename it.'**
+  String get ctNameStopFirst;
+
+  /// Containers: Resources
+  ///
+  /// In en, this message translates to:
+  /// **'Resources'**
+  String get ctSectionResources;
+
+  /// Containers: Memory limit (MiB)
+  ///
+  /// In en, this message translates to:
+  /// **'Memory limit (MiB)'**
+  String get ctMemory;
+
+  /// Containers: Leave empty for no limit.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty for no limit.'**
+  String get ctMemoryHelp;
+
+  /// Containers: No limit
+  ///
+  /// In en, this message translates to:
+  /// **'No limit'**
+  String get ctMemoryNone;
+
+  /// Containers: CPUs
+  ///
+  /// In en, this message translates to:
+  /// **'CPUs'**
+  String get ctCpuset;
+
+  /// Containers: Such as 0-3 or 0,2. Leave empty to use all.
+  ///
+  /// In en, this message translates to:
+  /// **'Such as 0-3 or 0,2. Leave empty to use all.'**
+  String get ctCpusetHelp;
+
+  /// Containers: Use numbers and ranges, such as 0-3,6
+  ///
+  /// In en, this message translates to:
+  /// **'Use numbers and ranges, such as 0-3,6'**
+  String get ctCpusetInvalid;
+
+  /// Containers: All
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get ctCpusetAll;
+
+  /// Containers: Startup and clock
+  ///
+  /// In en, this message translates to:
+  /// **'Startup and clock'**
+  String get ctSectionStartup;
+
+  /// Containers: Container clock
+  ///
+  /// In en, this message translates to:
+  /// **'Container clock'**
+  String get ctClock;
+
+  /// Containers: Seconds it gets to stop before it is killed (5 to 300).
+  ///
+  /// In en, this message translates to:
+  /// **'Seconds it gets to stop before it is killed (5 to 300).'**
+  String get ctShutdownHelp;
+
+  /// Containers: Network
+  ///
+  /// In en, this message translates to:
+  /// **'Network'**
+  String get ctSectionNetwork;
+
+  /// Containers: Without one the container has no network.
+  ///
+  /// In en, this message translates to:
+  /// **'Without one the container has no network.'**
+  String get ctNicHelp;
+
+  /// Containers: Default bridge
+  ///
+  /// In en, this message translates to:
+  /// **'Default bridge'**
+  String get ctNicDefaultBridge;
+
+  /// Containers: Default route interface (macvlan)
+  ///
+  /// In en, this message translates to:
+  /// **'Default route interface (macvlan)'**
+  String get ctNicDefaultRoute;
+
+  /// Containers: Creating {name}
+  ///
+  /// In en, this message translates to:
+  /// **'Creating {name}'**
+  String ctCreating(String name);
+
+  /// Containers: The download carries on if you leave this screen. Stay connected to the server so the network adapter gets added.
+  ///
+  /// In en, this message translates to:
+  /// **'The download carries on if you leave this screen. Stay connected to the server so the network adapter gets added.'**
+  String get ctCreatingNote;
+
+  /// Containers: The server carries on if you leave this screen.
+  ///
+  /// In en, this message translates to:
+  /// **'The server carries on if you leave this screen.'**
+  String get ctCreatingNoteNoNic;
+
+  /// Containers: {name} was created, but its network adapter could not be added: {error}
+  ///
+  /// In en, this message translates to:
+  /// **'{name} was created, but its network adapter could not be added: {error}'**
+  String ctCreatedNoNic(String name, String error);
+
+  /// Containers: Changes take effect the next time the container starts.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes take effect the next time the container starts.'**
+  String get ctEditNote;
+
+  /// Containers: User IDs
+  ///
+  /// In en, this message translates to:
+  /// **'User IDs'**
+  String get ctIdmap;
+
+  /// Containers: Unprivileged
+  ///
+  /// In en, this message translates to:
+  /// **'Unprivileged'**
+  String get ctIdmapDefault;
+
+  /// Containers: Unprivileged, isolated
+  ///
+  /// In en, this message translates to:
+  /// **'Unprivileged, isolated'**
+  String get ctIdmapIsolated;
+
+  /// Containers: Privileged
+  ///
+  /// In en, this message translates to:
+  /// **'Privileged'**
+  String get ctIdmapNone;
+
+  /// Containers: No network adapter, so this container has no network.
+  ///
+  /// In en, this message translates to:
+  /// **'No network adapter, so this container has no network.'**
+  String get ctNoNetwork;
+
+  /// Containers: The container and its files are deleted for good.
+  ///
+  /// In en, this message translates to:
+  /// **'The container and its files are deleted for good.'**
+  String get ctDeleteBody;
+
+  /// Containers: The container is stopped first, then it and its files are deleted for good.
+  ///
+  /// In en, this message translates to:
+  /// **'The container is stopped first, then it and its files are deleted for good.'**
+  String get ctDeleteRunningBody;
+
+  /// Containers: Also delete its snapshots and child datasets
+  ///
+  /// In en, this message translates to:
+  /// **'Also delete its snapshots and child datasets'**
+  String get ctDeleteRecursive;
+
+  /// Containers: Needed when it has any. They cannot be recovered.
+  ///
+  /// In en, this message translates to:
+  /// **'Needed when it has any. They cannot be recovered.'**
+  String get ctDeleteRecursiveHelp;
+
+  /// Containers: Shared folder
+  ///
+  /// In en, this message translates to:
+  /// **'Shared folder'**
+  String get ctDeviceFilesystem;
+
+  /// Containers: GPU
+  ///
+  /// In en, this message translates to:
+  /// **'GPU'**
+  String get ctDeviceGpu;
+
+  /// Containers: Folder on the server
+  ///
+  /// In en, this message translates to:
+  /// **'Folder on the server'**
+  String get ctFsSource;
+
+  /// Containers: Such as /mnt/tank/media
+  ///
+  /// In en, this message translates to:
+  /// **'Such as /mnt/tank/media'**
+  String get ctFsSourceHelp;
+
+  /// Containers: Must start with /mnt/
+  ///
+  /// In en, this message translates to:
+  /// **'Must start with /mnt/'**
+  String get ctFsSourceInvalid;
+
+  /// Containers: Path in the container
+  ///
+  /// In en, this message translates to:
+  /// **'Path in the container'**
+  String get ctFsTarget;
+
+  /// Containers: Such as /media
+  ///
+  /// In en, this message translates to:
+  /// **'Such as /media'**
+  String get ctFsTargetHelp;
+
+  /// Containers: Must start with /
+  ///
+  /// In en, this message translates to:
+  /// **'Must start with /'**
+  String get ctFsTargetInvalid;
+
+  /// Containers: This server has no GPU free for a container.
+  ///
+  /// In en, this message translates to:
+  /// **'This server has no GPU free for a container.'**
+  String get ctNoGpu;
+
+  /// Containers: This server has no free USB device.
+  ///
+  /// In en, this message translates to:
+  /// **'This server has no free USB device.'**
+  String get ctNoUsb;
+
+  /// Containers: The container no longer gets this device.
+  ///
+  /// In en, this message translates to:
+  /// **'The container no longer gets this device.'**
+  String get ctDeviceRemoveBody;
+
+  /// Containers: Stop the container to remove a device.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop the container to remove a device.'**
+  String get ctDeviceStopFirst;
 }
 
 class _AppLocalizationsDelegate

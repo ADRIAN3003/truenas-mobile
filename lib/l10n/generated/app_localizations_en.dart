@@ -4135,4 +4135,21 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get s3ServiceStopped =>
       'The S3 service is stopped, so clients can\'t reach these buckets.';
+
+  @override
+  String get webshareTitle => 'WebShare';
+
+  @override
+  String get webshareHomeBase => 'Home folders';
+
+  @override
+  String get webshareHomeBaseHint =>
+      'Each user\'s home folder is made here. Only one share can do this.';
+
+  @override
+  String get webshareUnlicensed => 'WebShare needs a licence';
+
+  @override
+  String get webshareAccessHint =>
+      'To sign in, an account needs WebShare access. Turn it on for the account under Users.';
 }

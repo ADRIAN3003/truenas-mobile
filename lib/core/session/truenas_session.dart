@@ -14,6 +14,7 @@ import '../api/shell_session.dart';
 import '../api/storage_api.dart';
 import '../api/system_api.dart';
 import '../api/truenas_connection.dart';
+import '../api/webshare_api.dart';
 import '../api/workloads_api.dart';
 import '../instances/server_instance.dart';
 import '../logging/app_log.dart';
@@ -60,6 +61,7 @@ class TrueNasSession {
   late final storage = StorageApi(client, catalog);
   late final sharing = SharingApi(client, catalog);
   late final s3 = S3Api(client, catalog);
+  late final webshare = WebShareApi(client, catalog);
   late final workloads = WorkloadsApi(client, catalog);
   late final system = SystemApi(client, catalog);
   late final explorer = ExplorerApi(client);

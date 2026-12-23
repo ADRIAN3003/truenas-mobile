@@ -109,6 +109,7 @@ class _ServicesScreenState extends State<ServicesScreen>
   'iscsitarget' => (Icons.adjust_rounded, AppPalette.tilePurple),
   'nvmet' => (Icons.memory_rounded, AppPalette.tileOrange),
   's3' => (Icons.inventory_2_rounded, AppPalette.tileGreen),
+  'webshare' => (Icons.language_rounded, AppPalette.tileBlue),
   'ssh' => (Icons.terminal_rounded, AppPalette.tileSlate),
   'ftp' => (Icons.upload_file_rounded, AppPalette.tileGreen),
   'snmp' => (Icons.monitor_heart_rounded, AppPalette.tileGreen),

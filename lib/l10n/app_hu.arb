@@ -1114,5 +1114,10 @@
   "s3KeyExpired": "Lejárt",
   "s3KeyUserMissing": "A fiók hiányzik",
   "s3KeySecretLost": "A titkos kulcs elveszett, hozzon létre újat",
-  "s3ServiceStopped": "Az S3 szolgáltatás le van állítva, ezért a kliensek nem érik el a vödröket."
+  "s3ServiceStopped": "Az S3 szolgáltatás le van állítva, ezért a kliensek nem érik el a vödröket.",
+  "webshareTitle": "WebShare",
+  "webshareHomeBase": "Saját mappák",
+  "webshareHomeBaseHint": "Itt jön létre minden felhasználó saját mappája. Ez csak egy megosztásnál lehet bekapcsolva.",
+  "webshareUnlicensed": "A WebShare-hez licenc szükséges",
+  "webshareAccessHint": "A bejelentkezéshez a fióknak WebShare-hozzáférés kell. Ezt a fiókon kapcsolhatja be a Felhasználók között."
 }

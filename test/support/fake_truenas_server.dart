@@ -236,6 +236,17 @@ class FakeTrueNasServer {
   ];
   List<Map<String, dynamic>> s3Listeners = [];
 
+  final webshares = <Map<String, dynamic>>[
+    {
+      'id': 1,
+      'name': 'files',
+      'path': '/mnt/tank/media',
+      'enabled': true,
+      'is_home_base': false,
+      'locked': false,
+    },
+  ];
+
   /// Features `truenas.entitlements.check` refuses.
   final unlicensed = <String>{};
 
@@ -1157,6 +1168,9 @@ class FakeTrueNasServer {
               if (service == 'sharing.s3' && v27)
                 for (final m in ['query', 'create', 'update', 'delete'])
                   'sharing.s3.$m': <String, dynamic>{},
+              if (service == 'sharing.webshare' && v27)
+                for (final m in ['query', 'create', 'update', 'delete'])
+                  'sharing.webshare.$m': <String, dynamic>{},
               if (service == 's3.accesskey' && v27)
                 for (final m in ['query', 'create', 'update', 'delete'])
                   's3.accesskey.$m': <String, dynamic>{},
@@ -1290,6 +1304,25 @@ class FakeTrueNasServer {
                   : 'This system is not licensed to use the '
                         '${params.first} feature.',
             };
+          case 'sharing.webshare.query':
+            result = webshares;
+          case 'sharing.webshare.create':
+            final data = params.first as Map<String, dynamic>;
+            webshares.add({
+              'id': webshares.length + 1,
+              'enabled': true,
+              'locked': false,
+              ...data,
+            });
+            result = webshares.last;
+          case 'sharing.webshare.update':
+            webshares
+                .firstWhere((s) => s['id'] == params[0])
+                .addAll(params[1] as Map<String, dynamic>);
+            result = true;
+          case 'sharing.webshare.delete':
+            webshares.removeWhere((s) => s['id'] == params[0]);
+            result = null;
           case 's3.config':
             result = {'listeners': s3Listeners};
           case 'sharing.s3.query':

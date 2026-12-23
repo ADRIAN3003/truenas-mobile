@@ -659,6 +659,27 @@ owner's say-so.
   from a notification or a shortcut. Store rules: never a question or a button
   of our own before the sheet (a future "Rate the app" row must open the store
   listing instead). Tests: `FakeReviewPrompter`.
+- Object storage and WebShare (27; `lib/core/api/s3_api.dart`,
+  `webshare_api.dart`, `lib/features/sharing/s3_screen.dart`,
+  `s3_dialogs.dart`, `webshare_screen.dart`): the two rows in the Shares tab
+  are gated on `sharing.s3.query` and `sharing.webshare.query`, so 25.04 and
+  25.10 never see them. S3: `sharing.s3.create/update/delete` (delete leaves the
+  dataset and objects), `s3.accesskey.query/create/update/delete` (the secret
+  comes back from `create` only), `s3.config` (read only, to say where it
+  listens; none listed is port 9000 HTTP). Nothing has to be configured before
+  the `s3` service can start. A new bucket makes `<parent>/<name>` (it must not
+  exist, and no writable share or task may reach it); the `DATASET` layout
+  serves an existing one read-only. Updates send only changed fields, so grants
+  set in the web UI are kept (the app does not edit them). WebShare:
+  `sharing.webshare.create/update/delete`; an account needs the `webshare` flag
+  (user editor) to sign in. `truenas.entitlements.check` (`core/api/entitlements.dart`)
+  asks about `WEBSHARE` and `S3_VERSIONING` and the server's sentence is shown;
+  without the licence a share can still be turned off or deleted. Outside
+  TrueNAS hardware the WebShare service also refuses to start until TrueNAS
+  Connect is set up (the start error says so). Written from the `TS-27.0.1`
+  source and unconfirmed on a real NAS: every payload, that `service.query`
+  lists `s3` and `webshare`, and the licence answers. Fake server (with `v27`):
+  `s3Buckets`, `s3Keys`, `s3Listeners`, `webshares`, `unlicensed`.
 - App ID `hu.adrian.truenasmobile` on both platforms. MIT licence.
 - Branch names are descriptive kebab-case, e.g. `claude/shell-reverse-proxy`.
 - PRs follow `.github/pull_request_template.md`. The owner merges as soon as

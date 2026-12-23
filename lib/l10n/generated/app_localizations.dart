@@ -6787,6 +6787,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The S3 service is stopped, so clients can\'t reach these buckets.'**
   String get s3ServiceStopped;
+
+  /// Title of the WebShare list; a product name.
+  ///
+  /// In en, this message translates to:
+  /// **'WebShare'**
+  String get webshareTitle;
+
+  /// Switch and label: user home folders are made under this share.
+  ///
+  /// In en, this message translates to:
+  /// **'Home folders'**
+  String get webshareHomeBase;
+
+  /// Explains the home folders switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Each user\'s home folder is made here. Only one share can do this.'**
+  String get webshareHomeBaseHint;
+
+  /// Shown when the server licence does not include WebShare; the server reason follows.
+  ///
+  /// In en, this message translates to:
+  /// **'WebShare needs a licence'**
+  String get webshareUnlicensed;
+
+  /// Hint under the WebShare list.
+  ///
+  /// In en, this message translates to:
+  /// **'To sign in, an account needs WebShare access. Turn it on for the account under Users.'**
+  String get webshareAccessHint;
 }
 
 class _AppLocalizationsDelegate

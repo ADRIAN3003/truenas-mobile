@@ -13,6 +13,7 @@ import 's3_screen.dart';
 import 'services_screen.dart';
 import 'sharing_widgets.dart';
 import 'smb_shares_screen.dart';
+import 'webshare_screen.dart';
 
 /// What the Shares tab shows. Block sharing parts are null when the
 /// server doesn't offer them or the user may not read them.
@@ -24,6 +25,7 @@ class _Overview {
     this.iscsi,
     this.nvmet,
     this.buckets,
+    this.webshares,
   });
 
   final List<ServiceEntry> services;
@@ -32,6 +34,7 @@ class _Overview {
   final (int, int)? iscsi;
   final int? nvmet;
   final int? buckets;
+  final int? webshares;
 
   ServiceEntry? service(String name) =>
       services.where((s) => s.service == name).firstOrNull;
@@ -61,7 +64,8 @@ class _SharesTabState extends State<SharesTab>
     }
 
     final s3 = widget.session.s3;
-    final (services, smb, nfs, iscsi, nvmet, buckets) = await (
+    final webshare = widget.session.webshare;
+    final (services, smb, nfs, iscsi, nvmet, buckets, webshares) = await (
       sharing.services(),
       sharing.smbShares(),
       sharing.nfsShares(),
@@ -79,6 +83,11 @@ class _SharesTabState extends State<SharesTab>
       optional(
         () async => await s3.isAvailable() ? (await s3.buckets()).length : null,
       ),
+      optional(
+        () async => await webshare.isAvailable()
+            ? (await webshare.shares()).length
+            : null,
+      ),
     ).wait;
     return _Overview(
       services: services,
@@ -87,6 +96,7 @@ class _SharesTabState extends State<SharesTab>
       iscsi: iscsi,
       nvmet: nvmet,
       buckets: buckets,
+      webshares: webshares,
     );
   }
 
@@ -146,6 +156,15 @@ class _SharesTabState extends State<SharesTab>
                 subtitle: l10n.nvmetSummary(count),
                 detail: _state(o.service('nvmet')),
                 onTap: () => _open(() => NvmetScreen(session: session)),
+              ),
+            if (o.webshares case final count?)
+              NavRow(
+                icon: Icons.language_rounded,
+                color: AppPalette.tileBlue,
+                title: l10n.webshareTitle,
+                subtitle: l10n.sharesCount(count),
+                detail: _state(o.service('webshare')),
+                onTap: () => _open(() => WebShareScreen(session: session)),
               ),
             if (o.buckets case final count?)
               NavRow(

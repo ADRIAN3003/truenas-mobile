@@ -6,6 +6,7 @@ import 'package:truenas_mobile/core/instances/server_instance.dart';
 import 'package:truenas_mobile/core/session/truenas_session.dart';
 import 'package:truenas_mobile/features/sharing/s3_screen.dart';
 import 'package:truenas_mobile/features/sharing/shares_tab.dart';
+import 'package:truenas_mobile/features/sharing/webshare_screen.dart';
 import 'package:truenas_mobile/l10n/generated/app_localizations.dart';
 import 'package:truenas_mobile/shared/ui.dart';
 
@@ -43,13 +44,15 @@ void main() {
       server.v27 = v27;
       server.legacy = legacy;
       if (v27) {
-        server.services.add({
-          'id': 9,
-          'service': 's3',
-          'enable': false,
-          'state': 'STOPPED',
-          'pids': [],
-        });
+        for (final (id, name) in [(9, 's3'), (10, 'webshare')]) {
+          server.services.add({
+            'id': id,
+            'service': name,
+            'enable': false,
+            'state': 'STOPPED',
+            'pids': [],
+          });
+        }
       }
       final (s, _) = await connectToInstance(
         ServerInstance(
@@ -90,12 +93,15 @@ void main() {
     await settle(tester);
   }
 
-  testWidgets('the shares tab offers object storage on 27', (tester) async {
+  testWidgets('the shares tab offers object storage and WebShare on 27', (
+    tester,
+  ) async {
     await connect(tester);
     await show(tester, Scaffold(body: SharesTab(session: session)));
 
     expect(find.text('Object Storage (S3)'), findsOneWidget);
     expect(find.text('1 bucket'), findsOneWidget);
+    expect(find.text('WebShare'), findsOneWidget);
     await disconnect(tester);
   });
 
@@ -108,9 +114,12 @@ void main() {
 
       expect(find.text('SMB shares'), findsOneWidget);
       expect(find.text('Object Storage (S3)'), findsNothing);
+      expect(find.text('WebShare'), findsNothing);
       expect(
         server.calls.where(
-          (c) => c.$1.startsWith('sharing.s3') || c.$1.startsWith('s3.'),
+          (c) =>
+              RegExp(r'^(s3\.|sharing\.s3|sharing\.webshare|truenas\.)')
+                  .hasMatch(c.$1),
         ),
         isEmpty,
       );
@@ -232,6 +241,52 @@ void main() {
     await tap(tester, find.text('Delete'));
     await tap(tester, find.text('Delete').last);
     expect(server.s3Keys.map((k) => k['name']), ['backup job']);
+    await disconnect(tester);
+  });
+
+  testWidgets('a WebShare share is added, edited and deleted', (tester) async {
+    await connect(tester);
+    await show(tester, WebShareScreen(session: session));
+
+    expect(find.text('files'), findsOneWidget);
+    expect(find.textContaining('WebShare service is stopped'), findsOneWidget);
+
+    await tap(tester, find.text('Add share'));
+    await tap(tester, find.text('Create'));
+    expect(find.text('Required'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('shareName')), 'homes');
+    await tap(tester, find.text('Home folders'));
+    await tap(tester, find.text('Create'));
+    expect(paramsOf('sharing.webshare.create'), [
+      {'name': 'homes', 'path': '/mnt/tank', 'is_home_base': true},
+    ]);
+
+    await tap(tester, find.text('homes'));
+    await tap(tester, find.widgetWithText(AppSwitchTile, 'Home folders'));
+    await tap(tester, find.text('Save'));
+    expect(paramsOf('sharing.webshare.update'), [
+      2,
+      {'is_home_base': false},
+    ]);
+
+    await tap(tester, find.text('homes'));
+    await tap(tester, find.text('Delete'));
+    await tap(tester, find.text('Delete').last);
+    expect(server.webshares.map((s) => s['name']), ['files']);
+    await disconnect(tester);
+  });
+
+  testWidgets('without a licence WebShare says why and only allows turning '
+      'off', (tester) async {
+    await connect(tester);
+    server.unlicensed.add('WEBSHARE');
+    await show(tester, WebShareScreen(session: session));
+
+    expect(find.text('WebShare needs a licence'), findsOneWidget);
+    expect(find.textContaining('not licensed'), findsOneWidget);
+    expect(find.text('Add share'), findsNothing);
+    await tap(tester, find.byType(Switch));
+    expect(server.webshares.single['enabled'], isFalse);
     await disconnect(tester);
   });
 }

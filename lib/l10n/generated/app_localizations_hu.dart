@@ -4109,4 +4109,21 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get s3ServiceStopped =>
       'Az S3 szolgáltatás le van állítva, ezért a kliensek nem érik el a vödröket.';
+
+  @override
+  String get webshareTitle => 'WebShare';
+
+  @override
+  String get webshareHomeBase => 'Saját mappák';
+
+  @override
+  String get webshareHomeBaseHint =>
+      'Itt jön létre minden felhasználó saját mappája. Ez csak egy megosztásnál lehet bekapcsolva.';
+
+  @override
+  String get webshareUnlicensed => 'A WebShare-hez licenc szükséges';
+
+  @override
+  String get webshareAccessHint =>
+      'A bejelentkezéshez a fióknak WebShare-hozzáférés kell. Ezt a fiókon kapcsolhatja be a Felhasználók között.';
 }

@@ -5495,5 +5495,25 @@
   "s3ServiceStopped": "The S3 service is stopped, so clients can't reach these buckets.",
   "@s3ServiceStopped": {
     "description": "Banner on the object storage screen."
+  },
+  "webshareTitle": "WebShare",
+  "@webshareTitle": {
+    "description": "Title of the WebShare list; a product name."
+  },
+  "webshareHomeBase": "Home folders",
+  "@webshareHomeBase": {
+    "description": "Switch and label: user home folders are made under this share."
+  },
+  "webshareHomeBaseHint": "Each user's home folder is made here. Only one share can do this.",
+  "@webshareHomeBaseHint": {
+    "description": "Explains the home folders switch."
+  },
+  "webshareUnlicensed": "WebShare needs a licence",
+  "@webshareUnlicensed": {
+    "description": "Shown when the server licence does not include WebShare; the server reason follows."
+  },
+  "webshareAccessHint": "To sign in, an account needs WebShare access. Turn it on for the account under Users.",
+  "@webshareAccessHint": {
+    "description": "Hint under the WebShare list."
   }
 }

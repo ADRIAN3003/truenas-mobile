@@ -1,98 +1,228 @@
 ---
 name: flutter-ui
-description: Use when creating design token systems, theme definitions, reusable UI components, or accessible widget layouts.
-metadata:
-    platforms: "flutter"
-    languages: "dart"
-    category: "ui"
+description: Pixel-perfect Flutter UI — smooth animations, GoRouter navigation, back/forth logic, Riverpod + Provider state management. Use when building Flutter screens, navigation flows, animations, or state-connected widgets.
 ---
 
-# 1. Performance & Rendering
+# Flutter UI System
 
--   **Const-First**: Every widget that can be `const` MUST be `const`.
--   **Lazy Rendering**: Use `SliverList.builder` or `SliverGrid.builder` for lists > 10 items.
--   **Repaint Boundaries**: Wrap complex animations in `RepaintBoundary`.
--   **Impeller Rendering**: Impeller is the default rendering engine for iOS and Android. Ensure custom canvas paints are optimized and do not rely on Skia-specific behaviors.
--   **Isolate Parsing**: Use `compute()` or `Isolate` for JSON > 1MB.
--   **BuildContext Safety**: Check `mounted` before using `context` across async gaps.
+> **Philosophy:** Flutter owns every pixel. Const-first. Theme-driven. GPU-animated. State-scoped.
 
-# 2. Design Tokens (Theming)
+---
 
-Use `AppColors`, `AppSpacing`, `AppRadius`, and `AppTypography`. NEVER hardcode raw values.
--   **Colors**: Use `context.colorScheme.primary` or `AppColors`. Support light/dark modes.
--   **Spacing**: Use `AppSpacing.sm` (8), `AppSpacing.md` (16), etc. Use `SizedBox` for gaps.
--   **Radius**: Use `AppRadius.md` (12) for consistent rounding.
--   **Typography**: Use `context.textTheme.bodyMedium`. Support text scaling.
+## 🔧 Runtime Scripts
 
-# 3. Reusable Components
+| Script | Purpose | Usage |
+|--------|---------|-------|
+| `scripts/flutter_ui_audit.py` | Audit: missing const, dispose leaks, deprecated APIs | `python scripts/flutter_ui_audit.py <path>` |
 
--   **Single Responsibility**: Each component has one clear purpose.
--   **Parameterization**: Expose parameters for customization.
--   **Complexity**: Extract widgets or code blocks used multiple times into `core/views/widgets`.
--   **Keys**: Assign `Key('feature_action_id')` to interactive widgets for test access.
+---
 
-# 4. Widget & Interaction Patterns
+## 🔴 MANDATORY: Read Reference Files First
 
--   **Extraction**: STRICTLY prohibit private `_build*()` methods. Extract into separate widget classes.
--   **Slivers**: Prefer `CustomScrollView` with Slivers for non-trivial scrollable layouts.
--   **FAB**: Use Floating Action Buttons for primary positive actions (Add, Create).
--   **Scroll Padding**: Add dynamic bottom padding when a FAB or BottomBar is present to prevent overlap.
--   **Pop Handling**: NEVER use the deprecated `WillPopScope` widget. Use the standard `PopScope` widget to intercept or block back-navigation.
--   **Sheets vs Screens**: Prefer full `Scaffold` screens over `ModalBottomSheet` for complex forms.
+**⛔ DO NOT code until relevant files are read:**
 
-# 5. Adaptive & Responsive Design and Common Fixes
+| File | Content | Priority |
+|------|---------|----------|
+| **[flutter-design-thinking.md](flutter-design-thinking.md)** | Anti-memorization, forces context analysis | **⬜ CRITICAL FIRST** |
+| **[flutter-state-ui.md](flutter-state-ui.md)** | Riverpod + Provider rules Claude MUST enforce | **⬜ CRITICAL** |
+| **[flutter-navigation.md](flutter-navigation.md)** | GoRouter, PopScope, back logic, deep links | **⬜ CRITICAL** |
+| **[flutter-animations.md](flutter-animations.md)** | Implicit, explicit, Hero, page transitions, physics | **⬜ CRITICAL** |
+| **[flutter-performance.md](flutter-performance.md)** | const, RepaintBoundary, 60fps, shader warmup | **⬜ CRITICAL** |
+| [flutter-theme-system.md](flutter-theme-system.md) | Material 3, ColorScheme, TextTheme, ThemeExtension | ⬜ Read |
+| [flutter-layout-system.md](flutter-layout-system.md) | Responsive, LayoutBuilder, MediaQuery, Slivers | ⬜ Read |
+| [flutter-custom-paint.md](flutter-custom-paint.md) | Canvas, CustomPainter, pixel-perfect rendering | ⬜ Read |
 
--   **Mobile First**: Design for mobile, then adapt for tablet (`600-840dp`) and desktop (`>840dp`). Use `MediaQuery.sizeOf(context).width`.
--   **Layout Builder**: Use `LayoutBuilder` when widget rendering depends on the immediate parent's constraints, not the whole screen.
--   **Safe Area & Android 15**: Wrap main layouts in `SafeArea` to avoid device notches and system bar overlays. Since Android 15 enforces edge-to-edge rendering by default, use `MediaQuery.paddingOf(context)` or `SafeArea` to prevent widgets from clipping under the system status or navigation bars.
--   **Modular UI Imports**: Flutter 3.44+ decouples `material` and `cupertino` from the core framework. In pure structural widgets, import only `package:flutter/widgets.dart` to maintain clear library separation.
--   **Overflow Fixes**:
-    -   `A RenderFlex overflowed...`: Typically means a widget is demanding more space than available in a `Row` or `Column`. Wrap the offending widget in `Expanded` or `Flexible`.
-    -   `Vertical viewport was given unbounded height`: Often happens when nesting scrollable views (like `ListView` inside `Column`). Use `Expanded` on the `ListView` or set `shrinkWrap: true`.
--   **Rules**: Never lock orientation unless strictly required by a unique feature. Support keyboard navigation and hover effects for desktop users.
+> 🧠 **flutter-design-thinking.md FIRST** — prevents AI from applying memorized patterns.
 
-# 6. Responsive Layout Patterns
+---
 
-## LayoutBuilder vs MediaQuery
+## ⚠️ ASK BEFORE ASSUMING
 
-| Tool | Use When | Returns |
-|---|---|---|
-| `MediaQuery.sizeOf(context)` | Layout depends on **screen size** (app-level breakpoints) | `Size` of the screen |
-| `LayoutBuilder` | Layout depends on **parent constraints** (widget-level) | `BoxConstraints` from parent |
+| Aspect | Ask |
+|--------|-----|
+| **State manager** | "Riverpod, Provider, BLoC, or vanilla?" |
+| **Navigation** | "GoRouter, auto_route, or Navigator 1.0?" |
+| **Design system** | "Material 3, Cupertino, or custom?" |
+| **Platforms** | "Mobile only, or tablet/desktop adaptive?" |
+| **Flutter version** | "3.12+? (PopScope vs WillPopScope)" |
 
-**Rule**: Use `MediaQuery` for page-level layouts. Use `LayoutBuilder` for reusable components that adapt to their container.
+---
 
-## Breakpoint Conventions
+## ⛔ ANTI-PATTERNS
 
-| Window Class | Width | Layout | Columns |
-|---|---|---|---|
-| Compact | < 600dp | Single column, bottom nav | 4 |
-| Medium | 600-840dp | Two-pane, navigation rail | 8 |
-| Expanded | > 840dp | Multi-pane, side navigation | 12 |
+### Performance
 
-## Adaptive Layout Pattern
-```dart
-Widget build(BuildContext context) {
-  final width = MediaQuery.sizeOf(context).width;
-  return switch (width) {
-    < 600 => const MobileLayout(),
-    < 840 => const TabletLayout(),
-    _ => const DesktopLayout(),
-  };
-}
+| ❌ NEVER | ✅ ALWAYS |
+|----------|-----------|
+| `ListView` with static children for long lists | `ListView.builder` |
+| `setState` in animation loop | `AnimatedBuilder` |
+| `Opacity(opacity: 0)` to hide | `Visibility` or conditional render |
+| `IntrinsicHeight`/`IntrinsicWidth` in lists | Fixed heights or `SliverFixedExtentList` |
+| Missing `const` on StatelessWidget | `const MyWidget({super.key})` always |
+| `Column` + `ListView` without `Expanded` | Wrap `ListView` in `Expanded` |
+| Hardcoded `Color(0xFF...)` in widgets | `Theme.of(context).colorScheme.primary` |
+| Hardcoded `fontSize` | `Theme.of(context).textTheme.bodyLarge` |
+
+### Animation
+
+| ❌ NEVER | ✅ ALWAYS |
+|----------|-----------|
+| Animate `width`/`height` | Animate `Transform` (scale/translate) |
+| `AnimationController` without `dispose()` | Dispose in `dispose()` method |
+| `addListener(() => setState((){}))` | `AnimatedBuilder` |
+| Missing `RepaintBoundary` on complex painters | Wrap `CustomPaint` in `RepaintBoundary` |
+| Hero tag collision | Unique data-driven tags |
+| No easing curve | `Curves.easeInOut` minimum |
+
+### Navigation
+
+| ❌ NEVER | ✅ ALWAYS |
+|----------|-----------|
+| `WillPopScope` (Flutter 3.12+ deprecated) | `PopScope` with `canPop` + `onPopInvokedWithResult` |
+| `Navigator.push` in GoRouter app | `context.go()` / `context.push()` |
+| Hardcoded route strings everywhere | Centralized route constants |
+| No route guard for auth screens | GoRouter `redirect` callback |
+| Back button does nothing at root | `PopScope(canPop: false)` + exit dialog |
+
+### State
+
+| ❌ NEVER | ✅ ALWAYS |
+|----------|-----------|
+| `ref.read()` in `build()` (Riverpod) | `ref.watch()` in `build()` |
+| Provider defined inside `build()` | Top-level `final myProvider = ...` |
+| `context.read<T>()` in `build()` (Provider) | `context.watch<T>()` in `build()` |
+| `BuildContext` in `ChangeNotifier` | Pass data, not context |
+| `notifyListeners()` before mutation | Mutate first, then `notifyListeners()` |
+| `.when()` without error handler | Always `when(data:, loading:, error:)` |
+| `Consumer<T>` wrapping entire screen | `Selector<T, R>` on smallest widget |
+
+---
+
+## 🗺️ Navigation: go() vs push() vs replace()
+
+| Method | Back Stack | Use When |
+|--------|-----------|----------|
+| `context.go('/path')` | Replaces stack | Tab switching, auth redirect |
+| `context.push('/path')` | Adds to stack | Drill-down navigation |
+| `context.replace('/path')` | Replaces current, no pop | Login → Home after auth |
+| `context.pop()` | Removes current | Back button, close modal |
+| `context.pop(result)` | Removes + returns data | Form submit, picker result |
+
+---
+
+## 🎬 Animation Selection
+
+```
+WHAT ARE YOU ANIMATING?
+├── Simple property change → AnimatedContainer, AnimatedOpacity, TweenAnimationBuilder
+├── Complex sequence/stagger → AnimationController + CurvedAnimation + AnimatedBuilder
+├── Shared element (cross-screen) → Hero widget + unique tag
+├── Page enter/exit → GoRouter CustomTransitionPage or pageBuilder
+├── Spring/bounce/momentum → SpringSimulation, BouncingScrollPhysics
+└── Vector/sprite → Rive or Lottie package
 ```
 
-## Constraint Widgets
+**GPU-safe:** `transform`, `opacity` → smooth
+**CPU-bound:** `width`, `height`, `margin`, `padding` → jank
 
-| Widget | Behavior | Use When |
-|---|---|---|
-| `Expanded` | Fill ALL remaining space in `Row`/`Column` | Child should stretch |
-| `Flexible` | Allow child to be SMALLER than remaining space | Child has natural size |
-| `FractionallySizedBox` | Size as fraction of parent (e.g., 0.5 = 50%) | Proportional layouts |
-| `ConstrainedBox` | Set min/max constraints | Bounded flexibility |
-| `SizedBox` | Fixed absolute dimensions | Known exact size |
+---
 
-# 7. UI States & Accessibility
+## 📊 State Manager Auto-Detect
 
--   **States**: Always handle Loading, Error, and Empty states with clear messaging.
--   **Accessibility**: Include `Semantics` labels. Ensure 48x48 dp touch targets. WCAG AA contrast.
+Scan imports before writing any state code:
+
+| Import Found | Use |
+|-------------|-----|
+| `flutter_riverpod` | Riverpod rules |
+| `provider` package | Provider rules |
+| Neither | Ask user → recommend Riverpod for new projects |
+
+---
+
+## ⚡ Performance Quick Reference
+
+```dart
+class MyCard extends StatelessWidget {
+  const MyCard({super.key});
+  @override
+  Widget build(BuildContext context) => const Padding(
+    padding: EdgeInsets.all(16),
+    child: Text('Hello'),
+  );
+}
+
+RepaintBoundary(child: AnimatedWidget(...))
+
+ListView.builder(itemCount: n, itemBuilder: (ctx, i) => Item(items[i]))
+
+final name = ref.watch(userProvider.select((u) => u.name));
+```
+
+---
+
+## 🧠 CHECKPOINT (Fill Before Any Flutter Work)
+
+```
+🧠 FLUTTER CHECKPOINT:
+
+State:      [ Riverpod / Provider / BLoC / Vanilla ]
+Navigation: [ GoRouter / auto_route / Navigator 1.0 ]
+Design:     [ Material 3 / Cupertino / Custom ]
+Platforms:  [ Mobile / Tablet / Desktop / Web ]
+Files Read: [ List files read ]
+
+3 Rules I Will Apply:
+1. _______________
+2. _______________
+3. _______________
+
+Anti-Patterns I Will Avoid:
+1. _______________
+2. _______________
+```
+
+> 🔴 **Can't fill checkpoint? → Read the skill files.**
+
+---
+
+## 📋 Checklists
+
+### Per Screen
+- [ ] `ConsumerWidget` if Riverpod? `const` constructor?
+- [ ] Touch targets ≥ 48dp?
+- [ ] Loading + error states defined?
+- [ ] Back navigation tested (PopScope or GoRouter canPop)?
+- [ ] No hardcoded colors or font sizes?
+
+### Per Animation
+- [ ] Animating `transform`/`opacity`, not `width`/`height`?
+- [ ] `AnimationController.dispose()` called?
+- [ ] Duration ≥ 150ms with easing curve?
+- [ ] `RepaintBoundary` on complex painters?
+
+### Pre-Release
+- [ ] Run audit script — fix all 🔴 findings
+- [ ] `flutter analyze` — no missing const warnings
+- [ ] Android back button tested — no stuck screens
+- [ ] Dark mode tested — all colors from Theme
+- [ ] Tablet layout tested — no overflow
+- [ ] All `.when()` handle error state
+
+---
+
+## 📚 Reference Files
+
+| File | Use When |
+|------|---------|
+| [flutter-design-thinking.md](flutter-design-thinking.md) | **FIRST — prevents AI defaults** |
+| [flutter-state-ui.md](flutter-state-ui.md) | Riverpod + Provider rules, patterns, migration |
+| [flutter-navigation.md](flutter-navigation.md) | GoRouter, back logic, deep links, tabs |
+| [flutter-animations.md](flutter-animations.md) | Implicit, explicit, Hero, transitions, physics |
+| [flutter-theme-system.md](flutter-theme-system.md) | Material 3, ColorScheme, TextTheme |
+| [flutter-layout-system.md](flutter-layout-system.md) | Responsive, LayoutBuilder, Slivers |
+| [flutter-performance.md](flutter-performance.md) | const, RepaintBoundary, DevTools |
+| [flutter-custom-paint.md](flutter-custom-paint.md) | Canvas, CustomPainter, pixel-perfect |
+
+---
+
+> Pixel-perfect = every spacing, color, and type choice is intentional and theme-driven. Own the pixels through your design system, not magic numbers.

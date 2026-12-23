@@ -4287,4 +4287,89 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get nvmetRemoveHostBody =>
       'This computer can no longer connect to this subsystem.';
+
+  @override
+  String get updateProfileTitle => 'Update profile';
+
+  @override
+  String updateProfileValue(String profile) {
+    return 'Update profile: $profile';
+  }
+
+  @override
+  String get updateProfileNote => 'Only releases rated for it are offered.';
+
+  @override
+  String get updateProfileChanged => 'Update profile changed';
+
+  @override
+  String get userOneTimePassword => 'One-time password';
+
+  @override
+  String userOneTimeTitle(String name) {
+    return 'One-time password for $name';
+  }
+
+  @override
+  String get userOneTimeBody =>
+      'Signs in once, within 24 hours. Copy it now: it is not shown again.';
+
+  @override
+  String get sharePurpose => 'Purpose';
+
+  @override
+  String get sharePurposeDefault => 'General sharing';
+
+  @override
+  String get sharePurposeDefaultHelp => 'Works with most computers and phones.';
+
+  @override
+  String get sharePurposeTimeMachine => 'Time Machine';
+
+  @override
+  String get sharePurposeTimeMachineHelp => 'Macs can back up to it.';
+
+  @override
+  String get sharePurposeMultiprotocol => 'Multiprotocol';
+
+  @override
+  String get sharePurposeMultiprotocolHelp =>
+      'For a folder that NFS, FTP or apps also use. Slower over SMB.';
+
+  @override
+  String get sharePurposePrivate => 'Private datasets';
+
+  @override
+  String get sharePurposePrivateHelp => 'Each user gets their own dataset.';
+
+  @override
+  String get sharePurposeTimeLocked => 'Time locked';
+
+  @override
+  String get sharePurposeTimeLockedHelp =>
+      'Files become read-only over SMB after a 15 minute grace period.';
+
+  @override
+  String get sharePurposeFcp => 'Final Cut Pro';
+
+  @override
+  String get sharePurposeFcpHelp =>
+      'Storage set up the way Apple recommends for Final Cut Pro.';
+
+  @override
+  String get sharePurposeVeeam => 'Veeam repository';
+
+  @override
+  String get sharePurposeVeeamHelp =>
+      'For Veeam backups. Needs a TrueNAS Enterprise licence.';
+
+  @override
+  String get vmSecureBoot => 'Secure Boot';
+
+  @override
+  String get vmSecureBootHelp =>
+      'Boots only signed systems. Windows 11 needs it, with a TPM.';
+
+  @override
+  String get vmSecureBootFixed => 'Set when the machine was created.';
 }

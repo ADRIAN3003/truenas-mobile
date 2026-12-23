@@ -17,6 +17,7 @@ class LocalUser {
     this.shell = '',
     this.sshPublicKey = '',
     this.webshare,
+    this.passwordDisabled = false,
   });
 
   factory LocalUser.fromJson(Map<String, dynamic> json) => LocalUser(
@@ -37,6 +38,7 @@ class LocalUser {
     shell: (json['shell'] ?? '').toString(),
     sshPublicKey: (json['sshpubkey'] ?? '').toString(),
     webshare: json['webshare'] as bool?,
+    passwordDisabled: json['password_disabled'] == true,
   );
 
   /// `group` is an object with an `id` on a user from `user.query`; the
@@ -57,6 +59,9 @@ class LocalUser {
   /// System accounts such as `root` or `daemon`.
   final bool builtin;
   final bool locked;
+
+  /// Signs in with a key only; no password, one-time or not.
+  final bool passwordDisabled;
   final bool smb;
   final bool twoFactor;
 
@@ -333,6 +338,48 @@ class UpdateInfo {
   /// Size of the download, when the server says.
   final int? sizeBytes;
   final String? error;
+}
+
+/// The update profile from `update.config` with what else
+/// `update.profile_choices` offers (25.10 and newer).
+class UpdateProfiles {
+  const UpdateProfiles({required this.current, this.choices = const []});
+
+  /// The id that is set, e.g. `GENERAL`.
+  final String current;
+
+  /// Empty when the server could not list them (it asks online).
+  final List<UpdateProfile> choices;
+
+  UpdateProfile? get selected {
+    for (final choice in choices) {
+      if (choice.id == current) return choice;
+    }
+    return null;
+  }
+}
+
+/// One entry of `update.profile_choices`, in the server's words.
+class UpdateProfile {
+  const UpdateProfile({
+    required this.id,
+    required this.name,
+    required this.description,
+    required this.available,
+  });
+
+  factory UpdateProfile.fromJson(String id, Map<String, dynamic> json) =>
+      UpdateProfile(
+        id: id,
+        name: _text(json['name']) ?? id,
+        description: _text(json['description']) ?? '',
+        available: json['available'] == true,
+      );
+
+  final String id;
+  final String name;
+  final String description;
+  final bool available;
 }
 
 String? _text(Object? value) {

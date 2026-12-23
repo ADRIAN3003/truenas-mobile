@@ -1178,5 +1178,44 @@
   "nvmetHostNqn": "A gép NQN-je",
   "nvmetHostNqnHelp": "A másik gépen: /etc/nvme/hostnqn",
   "nvmetNoHosts": "Egy gép sincs engedélyezve, így semmi sem tud csatlakozni. Adj hozzá egyet, vagy engedélyezz bármely gépet.",
-  "nvmetRemoveHostBody": "Ez a gép többé nem csatlakozhat ehhez az alrendszerhez."
+  "nvmetRemoveHostBody": "Ez a gép többé nem csatlakozhat ehhez az alrendszerhez.",
+  "updateProfileTitle": "Frissítési profil",
+  "updateProfileValue": "Frissítési profil: {profile}",
+  "@updateProfileValue": {
+    "placeholders": {
+      "profile": {
+        "type": "String"
+      }
+    }
+  },
+  "updateProfileNote": "Csak az ehhez minősített kiadásokat ajánlja fel.",
+  "updateProfileChanged": "Frissítési profil módosítva",
+  "userOneTimePassword": "Egyszer használatos jelszó",
+  "userOneTimeTitle": "Egyszer használatos jelszó: {name}",
+  "@userOneTimeTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "userOneTimeBody": "Egyszer lehet vele bejelentkezni, 24 órán belül. Másold ki most, mert többé nem jelenik meg.",
+  "sharePurpose": "Cél",
+  "sharePurposeDefault": "Általános megosztás",
+  "sharePurposeDefaultHelp": "A legtöbb számítógéppel és telefonnal működik.",
+  "sharePurposeTimeMachine": "Time Machine",
+  "sharePurposeTimeMachineHelp": "A Macek ide készíthetnek biztonsági mentést.",
+  "sharePurposeMultiprotocol": "Többprotokollos",
+  "sharePurposeMultiprotocolHelp": "Olyan mappához, amelyet NFS, FTP vagy alkalmazás is használ. SMB-n lassabb.",
+  "sharePurposePrivate": "Privát adatkészletek",
+  "sharePurposePrivateHelp": "Minden felhasználó saját adatkészletet kap.",
+  "sharePurposeTimeLocked": "Időzáras",
+  "sharePurposeTimeLockedHelp": "A fájlok 15 perc türelmi idő után SMB-n csak olvashatók.",
+  "sharePurposeFcp": "Final Cut Pro",
+  "sharePurposeFcpHelp": "Az Apple Final Cut Próhoz ajánlott beállításaival.",
+  "sharePurposeVeeam": "Veeam tároló",
+  "sharePurposeVeeamHelp": "Veeam mentésekhez. TrueNAS Enterprise licencet igényel.",
+  "vmSecureBoot": "Secure Boot",
+  "vmSecureBootHelp": "Csak aláírt rendszert indít el. A Windows 11-nek ez és TPM kell.",
+  "vmSecureBootFixed": "A gép létrehozásakor lett beállítva."
 }

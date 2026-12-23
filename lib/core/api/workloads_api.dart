@@ -350,6 +350,7 @@ class WorkloadsApi {
       resolutions,
       binds,
       max,
+      firmwares,
     ) = await (
       labels('vm.bootloader_options'),
       labels('vm.cpu_model_choices'),
@@ -358,7 +359,9 @@ class WorkloadsApi {
       list('vm.resolution_choices'),
       labels('vm.device.bind_choices'),
       maxVcpus(),
+      labels('vm.bootloader_ovmf_choices'),
     ).wait;
+    final secure = firmwares.keys.where((f) => f.contains('secboot'));
     return VmChoices(
       bootloaders: bootloaders,
       cpuModels: cpuModels,
@@ -367,6 +370,9 @@ class WorkloadsApi {
       resolutions: resolutions,
       binds: binds,
       maxVcpus: max,
+      secureFirmware: secure.contains('OVMF_CODE_4M.secboot.fd')
+          ? 'OVMF_CODE_4M.secboot.fd'
+          : secure.firstOrNull,
     );
   }
 

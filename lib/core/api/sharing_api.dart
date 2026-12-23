@@ -52,12 +52,38 @@ class SharingApi {
   Future<List<SmbShare>> smbShares() async =>
       (await _query('sharing.smb.query')).map(SmbShare.fromJson).toList();
 
+  /// The purposes to choose from for a new share; empty before 25.10, whose
+  /// `sharing.smb.presets` answers with other presets.
+  Future<List<String>> smbPurposes() async {
+    if (!await _catalog.has('sharing.smb.presets')) return const [];
+    try {
+      final presets = asMap(await _client.call('sharing.smb.presets'));
+      if (!presets.containsKey('TIMEMACHINE_SHARE')) return const [];
+      return [
+        for (final purpose in smbSharePurposes)
+          if (presets.containsKey(purpose)) purpose,
+      ];
+    } catch (_) {
+      return const [];
+    }
+  }
+
   Future<void> createSmbShare({
     required String name,
     required String path,
     String comment = '',
+    String? purpose,
   }) => _client.call('sharing.smb.create', [
-    {'name': name, 'path': path, 'comment': comment},
+    {
+      'name': name,
+      'path': path,
+      'comment': comment,
+      // The server wants `options` with a purpose; empty takes its defaults.
+      if (purpose != null && purpose != smbSharePurposes.first) ...{
+        'purpose': purpose,
+        'options': <String, Object?>{},
+      },
+    },
   ]);
 
   Future<void> updateSmbShare(int id, Map<String, Object?> changes) =>

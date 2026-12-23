@@ -79,6 +79,16 @@ class SystemApi {
     }
   }
 
+  Future<bool> canGenerateOneTimePassword() =>
+      _catalog.has('auth.generate_onetime_password');
+
+  /// A password that signs [username] in once, within 24 hours. The server
+  /// never shows it again.
+  Future<String> generateOneTimePassword(String username) async =>
+      (await _client.call('auth.generate_onetime_password', [
+        {'username': username},
+      ])).toString();
+
   /// Deletes the user and its primary group if nothing else uses it.
   Future<void> deleteUser(int id) => _client.call('user.delete', [
     id,
@@ -160,6 +170,37 @@ class SystemApi {
       asMap(await _client.call('update.check_available')),
     );
   }
+
+  /// The update profile (release train choice); null on servers without it
+  /// (25.04, where `update.update` installs an update instead).
+  Future<UpdateProfiles?> updateProfiles() async {
+    if (!await _catalog.has('update.profile_choices')) return null;
+    final String current;
+    try {
+      final config = asMap(await _client.call('update.config'));
+      current = (config['profile'] ?? '').toString();
+    } catch (_) {
+      return null;
+    }
+    if (current.isEmpty) return null;
+    var choices = const <UpdateProfile>[];
+    try {
+      choices = [
+        for (final e in asMap(
+          await _client.call('update.profile_choices'),
+        ).entries)
+          UpdateProfile.fromJson(e.key, asMap(e.value)),
+      ];
+    } catch (_) {
+      // Offline: still say which profile is set.
+    }
+    return UpdateProfiles(current: current, choices: choices);
+  }
+
+  /// Only for servers where [updateProfiles] answered.
+  Future<void> setUpdateProfile(String id) => _client.call('update.update', [
+    {'profile': id},
+  ]);
 
   /// Downloads and applies the update, then reboots unless [reboot] is off
   /// (the update then takes effect at the next restart). Returns the job id;

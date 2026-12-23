@@ -37,11 +37,15 @@ class _SmbSharesScreenState extends State<SmbSharesScreen>
 
   Future<void> _create() async {
     final l10n = AppLocalizations.of(context);
-    final paths = await shareablePaths(_session);
+    final (paths, purposes) = await (
+      shareablePaths(_session),
+      _session.sharing.smbPurposes(),
+    ).wait;
     if (!mounted) return;
     final request = await showAppDialog<NewShareRequest>(
       context: context,
-      builder: (_) => NewShareDialog(paths: paths, withName: true),
+      builder: (_) =>
+          NewShareDialog(paths: paths, withName: true, purposes: purposes),
     );
     if (request == null || !mounted) return;
     final ok = await runWithFeedback(
@@ -50,6 +54,7 @@ class _SmbSharesScreenState extends State<SmbSharesScreen>
         name: request.name!,
         path: request.path,
         comment: request.comment,
+        purpose: request.purpose,
       ),
       success: l10n.shareCreated,
     );

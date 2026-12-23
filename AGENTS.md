@@ -341,7 +341,11 @@ owner's say-so.
   start. The payloads are written from the middleware source and unconfirmed on a
   real NAS apart from the device shape above: check the new-zvol path and
   `trusted_platform_module` (only sent when the row has it) on 25.04.
-  Fake server: `vmEditor`, `vms`, `vmDevices`.
+  Fake server: `vmEditor`, `vms`, `vmDevices`. Secure Boot is offered for a
+  new UEFI machine only (25.10+ refuses it on `vm.update`), when
+  `vm.bootloader_ovmf_choices` has a `secboot` file, which is sent as
+  `bootloader_ovmf` because 25.04 keeps plain firmware otherwise. An existing
+  machine only shows that it is on. Unconfirmed on a real NAS.
 - Apps tab bulk actions hand the work to the server as one `core.bulk` job
   (what the web UI's "Update All" does), so it carries on when the app is
   closed: "Update all", or Select, tick apps, then Update, Start, Stop or
@@ -457,6 +461,12 @@ owner's say-so.
   `NoQuickActions`, `main` overrides it on Android. Untested on a real phone as
   of writing: check the launcher's pin prompt, a tap with the app closed and
   open, and that a stale shortcut (server or task removed) says so.
+- SMB shares (`SharingApi`): 25.10 replaced presets with `purpose` + `options`.
+  Edits send only `comment`, `enabled`, `readonly` (`ro` on 25.04) and
+  `browsable`, which both accept. A new share can pick a purpose where
+  `sharing.smb.presets` lists `TIMEMACHINE_SHARE` (25.04's presets have other
+  names), sent as `{purpose, options: {}}`; the default purpose sends neither.
+  `EXTERNAL_SHARE` and `LEGACY_SHARE` are not offered. Unconfirmed on a real NAS.
 - History charts (`lib/core/api/reporting_api.dart`, `lib/features/reporting/`):
   `ReportingApi` reads netdata reporting, `reporting.netdata_graphs` +
   `reporting.netdata_get_data` (25.04) or `reporting.graphs` + `reporting.get_data`
@@ -581,7 +591,11 @@ owner's say-so.
   install and restart later (`applyUpdate(reboot: false)`), and shows "Restart
   now" once an update waits for a restart. Reboot and shutdown both go through
   `confirmPower` (More tab and Updates screen). The job's live progress is the
-  existing `JobKind.systemUpdate`.
+  existing `JobKind.systemUpdate`. Update profile (25.10+): gated on
+  `update.profile_choices`, read from `update.config`, set with
+  `update.update [{profile}]`, which on 25.04 means "install" instead, so never
+  send it without the gate. The choices need the NAS to be online; without them
+  only the set profile is shown. Unconfirmed on a real NAS.
 - All-servers overview (`lib/core/overview/server_overview.dart`,
   `lib/features/instances/servers_overview_screen.dart`): the grid button in the
   server list's app bar (shown with two or more servers) opens one card per
@@ -666,6 +680,10 @@ owner's say-so.
   saving even though the list hides them. Shells come from the optional
   `user.shell_choices` (gated on `core.get_methods`). Payloads are written from
   the middleware source and unconfirmed on a real NAS. Fake server: `shellChoices`.
+  "One-time password" in a user's menu (`auth.generate_onetime_password
+  [{username}]`, in the source since 25.04, gated on `core.get_methods`) shows
+  the answer once in `SecretDialog`; hidden for locked and key-only accounts and
+  for system accounts other than root. Unconfirmed on a real NAS.
 - Store rating prompt (`lib/core/review/`): only the builds from a store ask
   (`installedFromStore`: the `play` flavor and `APP_STORE=true`; `main`
   overrides `reviewServiceProvider` there, it is null everywhere else). The

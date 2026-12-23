@@ -43,6 +43,19 @@ class ServiceEntry {
   };
 }
 
+/// The purposes (25.10 and newer) the app can create a share with, the
+/// server's default first. `EXTERNAL_SHARE` needs a remote path and
+/// `LEGACY_SHARE` is only for migrated shares.
+const smbSharePurposes = [
+  'DEFAULT_SHARE',
+  'TIMEMACHINE_SHARE',
+  'MULTIPROTOCOL_SHARE',
+  'PRIVATE_DATASETS_SHARE',
+  'TIME_LOCKED_SHARE',
+  'FCP_SHARE',
+  'VEEAM_REPOSITORY_SHARE',
+];
+
 /// An SMB share from `sharing.smb.query`.
 class SmbShare {
   const SmbShare({

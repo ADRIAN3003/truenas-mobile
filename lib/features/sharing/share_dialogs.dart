@@ -80,9 +80,13 @@ class NewShareRequest {
     required this.comment,
     required this.readOnly,
     this.name,
+    this.purpose,
   });
 
   final String? name;
+
+  /// SMB on 25.10 and newer only.
+  final String? purpose;
   final String path;
   final String comment;
   final bool readOnly;
@@ -95,9 +99,13 @@ class NewShareDialog extends StatefulWidget {
     super.key,
     required this.paths,
     required this.withName,
+    this.purposes = const [],
   });
 
   final List<String> paths;
+
+  /// SMB share purposes to choose from; empty hides the field.
+  final List<String> purposes;
 
   /// SMB shares have a name; NFS exports are named by their path.
   final bool withName;
@@ -113,6 +121,7 @@ class _NewShareDialogState extends State<NewShareDialog> {
   late String? _path = widget.paths.firstOrNull;
   bool _nameEdited = false;
   bool _readOnly = false;
+  late String? _purpose = widget.purposes.firstOrNull;
 
   @override
   void initState() {
@@ -172,6 +181,29 @@ class _NewShareDialogState extends State<NewShareDialog> {
                       controller: _comment,
                       decoration: InputDecoration(labelText: l10n.shareComment),
                     ),
+                    if (_purpose case final purpose?)
+                      DropdownButtonFormField<String>(
+                        key: const Key('sharePurpose'),
+                        style: Theme.of(context).textTheme.bodyLarge,
+                        initialValue: purpose,
+                        isExpanded: true,
+                        decoration: InputDecoration(
+                          labelText: l10n.sharePurpose,
+                          helperText: _purposeText(l10n, purpose).$2,
+                          helperMaxLines: 4,
+                        ),
+                        items: [
+                          for (final p in widget.purposes)
+                            DropdownMenuItem(
+                              value: p,
+                              child: Text(
+                                _purposeText(l10n, p).$1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                        ],
+                        onChanged: (p) => setState(() => _purpose = p),
+                      ),
                     if (!widget.withName)
                       AppSwitchTile(
                         contentPadding: EdgeInsets.zero,
@@ -203,6 +235,7 @@ class _NewShareDialogState extends State<NewShareDialog> {
                   path: path,
                   comment: _comment.text.trim(),
                   readOnly: _readOnly,
+                  purpose: _purpose,
                 ),
               );
             },
@@ -211,6 +244,33 @@ class _NewShareDialogState extends State<NewShareDialog> {
     );
   }
 }
+
+/// Name and one-line explanation of an SMB share purpose.
+(String, String) _purposeText(AppLocalizations l10n, String purpose) =>
+    switch (purpose) {
+      'TIMEMACHINE_SHARE' => (
+        l10n.sharePurposeTimeMachine,
+        l10n.sharePurposeTimeMachineHelp,
+      ),
+      'MULTIPROTOCOL_SHARE' => (
+        l10n.sharePurposeMultiprotocol,
+        l10n.sharePurposeMultiprotocolHelp,
+      ),
+      'PRIVATE_DATASETS_SHARE' => (
+        l10n.sharePurposePrivate,
+        l10n.sharePurposePrivateHelp,
+      ),
+      'TIME_LOCKED_SHARE' => (
+        l10n.sharePurposeTimeLocked,
+        l10n.sharePurposeTimeLockedHelp,
+      ),
+      'FCP_SHARE' => (l10n.sharePurposeFcp, l10n.sharePurposeFcpHelp),
+      'VEEAM_REPOSITORY_SHARE' => (
+        l10n.sharePurposeVeeam,
+        l10n.sharePurposeVeeamHelp,
+      ),
+      _ => (l10n.sharePurposeDefault, l10n.sharePurposeDefaultHelp),
+    };
 
 class ShareEditResult {
   const ShareEditResult({

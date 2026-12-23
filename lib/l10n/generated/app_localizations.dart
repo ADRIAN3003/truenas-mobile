@@ -7045,6 +7045,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This computer can no longer connect to this subsystem.'**
   String get nvmetRemoveHostBody;
+
+  /// No description provided for @updateProfileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update profile'**
+  String get updateProfileTitle;
+
+  /// No description provided for @updateProfileValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Update profile: {profile}'**
+  String updateProfileValue(String profile);
+
+  /// No description provided for @updateProfileNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Only releases rated for it are offered.'**
+  String get updateProfileNote;
+
+  /// No description provided for @updateProfileChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Update profile changed'**
+  String get updateProfileChanged;
+
+  /// No description provided for @userOneTimePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'One-time password'**
+  String get userOneTimePassword;
+
+  /// No description provided for @userOneTimeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'One-time password for {name}'**
+  String userOneTimeTitle(String name);
+
+  /// No description provided for @userOneTimeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Signs in once, within 24 hours. Copy it now: it is not shown again.'**
+  String get userOneTimeBody;
+
+  /// No description provided for @sharePurpose.
+  ///
+  /// In en, this message translates to:
+  /// **'Purpose'**
+  String get sharePurpose;
+
+  /// No description provided for @sharePurposeDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'General sharing'**
+  String get sharePurposeDefault;
+
+  /// No description provided for @sharePurposeDefaultHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Works with most computers and phones.'**
+  String get sharePurposeDefaultHelp;
+
+  /// No description provided for @sharePurposeTimeMachine.
+  ///
+  /// In en, this message translates to:
+  /// **'Time Machine'**
+  String get sharePurposeTimeMachine;
+
+  /// No description provided for @sharePurposeTimeMachineHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Macs can back up to it.'**
+  String get sharePurposeTimeMachineHelp;
+
+  /// No description provided for @sharePurposeMultiprotocol.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiprotocol'**
+  String get sharePurposeMultiprotocol;
+
+  /// No description provided for @sharePurposeMultiprotocolHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'For a folder that NFS, FTP or apps also use. Slower over SMB.'**
+  String get sharePurposeMultiprotocolHelp;
+
+  /// No description provided for @sharePurposePrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Private datasets'**
+  String get sharePurposePrivate;
+
+  /// No description provided for @sharePurposePrivateHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Each user gets their own dataset.'**
+  String get sharePurposePrivateHelp;
+
+  /// No description provided for @sharePurposeTimeLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Time locked'**
+  String get sharePurposeTimeLocked;
+
+  /// No description provided for @sharePurposeTimeLockedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Files become read-only over SMB after a 15 minute grace period.'**
+  String get sharePurposeTimeLockedHelp;
+
+  /// No description provided for @sharePurposeFcp.
+  ///
+  /// In en, this message translates to:
+  /// **'Final Cut Pro'**
+  String get sharePurposeFcp;
+
+  /// No description provided for @sharePurposeFcpHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage set up the way Apple recommends for Final Cut Pro.'**
+  String get sharePurposeFcpHelp;
+
+  /// No description provided for @sharePurposeVeeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Veeam repository'**
+  String get sharePurposeVeeam;
+
+  /// No description provided for @sharePurposeVeeamHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'For Veeam backups. Needs a TrueNAS Enterprise licence.'**
+  String get sharePurposeVeeamHelp;
+
+  /// No description provided for @vmSecureBoot.
+  ///
+  /// In en, this message translates to:
+  /// **'Secure Boot'**
+  String get vmSecureBoot;
+
+  /// No description provided for @vmSecureBootHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Boots only signed systems. Windows 11 needs it, with a TPM.'**
+  String get vmSecureBootHelp;
+
+  /// No description provided for @vmSecureBootFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Set when the machine was created.'**
+  String get vmSecureBootFixed;
 }
 
 class _AppLocalizationsDelegate

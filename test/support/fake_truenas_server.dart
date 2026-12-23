@@ -75,6 +75,12 @@ class FakeTrueNasServer {
   /// Every method call received, with its params.
   final calls = <(String, List<dynamic>)>[];
 
+  /// Whether the server has `auth.generate_onetime_password`.
+  bool oneTimePasswords = true;
+
+  /// The update profile in `update.config` (25.10 and newer).
+  String updateProfile = 'GENERAL';
+
   /// Datasets served by `pool.dataset.query`; create and delete change them.
   final datasets = <Map<String, dynamic>>[
     _dataset('tank', 1000, 3000),
@@ -367,6 +373,10 @@ class FakeTrueNasServer {
   /// Whether the server lets VMs be created, changed and deleted
   /// (`vm.create`, `vm.update`, `vm.delete`, `vm.device.*`).
   bool vmEditor = true;
+
+  /// Whether `vm.bootloader_ovmf_choices` is there to pick a Secure Boot
+  /// firmware from.
+  bool secureBootFirmware = true;
 
   /// What `docker.status` reports.
   String dockerStatus = 'RUNNING';
@@ -1197,6 +1207,10 @@ class FakeTrueNasServer {
                 ])
                   '$service.$m': <String, dynamic>{},
               if (service == 'core') 'core.bulk': <String, dynamic>{},
+              if (service == 'sharing.smb')
+                'sharing.smb.presets': <String, dynamic>{},
+              if (service == 'auth' && oneTimePasswords)
+                'auth.generate_onetime_password': <String, dynamic>{},
               if (service == 'user' && shellChoices.isNotEmpty)
                 'user.shell_choices': <String, dynamic>{},
               if (service == 'vm' && vmEditor)
@@ -1206,6 +1220,7 @@ class FakeTrueNasServer {
                   'update',
                   'delete',
                   'bootloader_options',
+                  if (secureBootFirmware) 'bootloader_ovmf_choices',
                   'random_mac',
                   'resolution_choices',
                   'maximum_supported_vcpus',
@@ -1275,7 +1290,13 @@ class FakeTrueNasServer {
                 for (final m
                     in legacy
                         ? ['check_available', 'update']
-                        : ['status', 'run'])
+                        : [
+                            'status',
+                            'run',
+                            'config',
+                            'update',
+                            'profile_choices',
+                          ])
                   'update.$m': <String, dynamic>{},
             };
           case 'reporting.netdata_graphs' || 'reporting.graphs':
@@ -1336,6 +1357,22 @@ class FakeTrueNasServer {
             result = params[0];
           case 'sharing.smb.query':
             result = smbShares;
+          case 'sharing.smb.presets':
+            // 25.04 answers with its older presets, under other names.
+            result = {
+              for (final name
+                  in legacy
+                      ? ['NO_PRESET', 'DEFAULT_SHARE', 'ENHANCED_TIMEMACHINE']
+                      : [
+                          'DEFAULT_SHARE',
+                          'LEGACY_SHARE',
+                          'TIMEMACHINE_SHARE',
+                          'MULTIPROTOCOL_SHARE',
+                          'TIME_LOCKED_SHARE',
+                          'EXTERNAL_SHARE',
+                        ])
+                name: {'verbose_name': name},
+            };
           case 'sharing.smb.create':
             final data = params.first as Map<String, dynamic>;
             smbShares.add({
@@ -1593,6 +1630,16 @@ class FakeTrueNasServer {
             result = true;
           case 'vm.bootloader_options':
             result = {'UEFI': 'UEFI', 'UEFI_CSM': 'Legacy BIOS'};
+          case 'vm.bootloader_ovmf_choices':
+            result = {
+              for (final f in [
+                'OVMF_CODE.fd',
+                'OVMF_CODE.secboot.fd',
+                'OVMF_CODE_4M.fd',
+                'OVMF_CODE_4M.secboot.fd',
+              ])
+                f: f,
+            };
           case 'vm.cpu_model_choices':
             result = {'Skylake-Client': 'Skylake-Client'};
           case 'vm.resolution_choices':
@@ -1751,6 +1798,8 @@ class FakeTrueNasServer {
             result = params.first;
           case 'user.shell_choices':
             result = shellChoices;
+          case 'auth.generate_onetime_password':
+            result = '1_abcdef-ghijkl-mnopqr-stuvwx';
           case 'user.delete':
             users.removeWhere((u) => u['id'] == params.first);
             result = true;
@@ -1887,8 +1936,27 @@ class FakeTrueNasServer {
                 : availableUpdate == null
                 ? {'status': 'UNAVAILABLE'}
                 : {'status': 'AVAILABLE', 'version': availableUpdate};
+          case 'update.update' when !legacy:
+            updateProfile = (params.first as Map)['profile'] as String;
+            result = {'id': 1, 'autocheck': true, 'profile': updateProfile};
           case 'update.run' || 'update.update':
             result = _job();
+          case 'update.config':
+            result = {'id': 1, 'autocheck': true, 'profile': updateProfile};
+          case 'update.profile_choices':
+            result = {
+              for (final (id, name, available) in [
+                ('DEVELOPER', 'Developer', false),
+                ('EARLY_ADOPTER', 'Early Adopter', true),
+                ('GENERAL', 'General', true),
+              ])
+                id: {
+                  'name': name,
+                  'footnote': '',
+                  'description': '$name releases.',
+                  'available': available,
+                },
+            };
           case 'boot.environment.query':
             result = bootEnvironments;
           case 'boot.environment.activate':

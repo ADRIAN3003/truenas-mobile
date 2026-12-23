@@ -12,7 +12,7 @@ import '../storage/storage_helpers.dart';
 import '../../shared/dialogs.dart';
 import 'account_editors.dart';
 
-typedef _AccountsData = (List<LocalUser>, List<LocalGroup>);
+typedef _AccountsData = (List<LocalUser>, List<LocalGroup>, bool);
 
 /// Local users and groups: list, add, edit, lock and delete.
 class UsersScreen extends StatefulWidget {
@@ -33,6 +33,7 @@ class _UsersScreenState extends State<UsersScreen>
   Future<_AccountsData> fetch() => (
     _session.system.users(builtin: _showBuiltin),
     _session.system.groups(builtin: _showBuiltin),
+    _session.system.canGenerateOneTimePassword(),
   ).wait;
 
   Future<void> _createUser() async {
@@ -104,6 +105,24 @@ class _UsersScreenState extends State<UsersScreen>
           : l10n.userUnlockedMessage(user.username),
     );
     if (ok) await load();
+  }
+
+  Future<void> _oneTimePassword(LocalUser user) async {
+    final l10n = AppLocalizations.of(context);
+    String? password;
+    final ok = await runWithFeedback(context, () async {
+      password = await _session.system.generateOneTimePassword(user.username);
+    });
+    if (!ok || !mounted) return;
+    await showAppDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => SecretDialog(
+        title: l10n.userOneTimeTitle(user.username),
+        body: l10n.userOneTimeBody,
+        secret: password!,
+      ),
+    );
   }
 
   Future<void> _deleteUser(LocalUser user) async {
@@ -181,7 +200,7 @@ class _UsersScreenState extends State<UsersScreen>
             error: error,
             onRefresh: load,
             builder: (data) {
-              final (users, groups) = data;
+              final (users, groups, oneTime) = data;
               final builtinToggle = AppSwitchTile(
                 title: Text(l10n.usersShowBuiltin),
                 value: _showBuiltin,
@@ -208,6 +227,14 @@ class _UsersScreenState extends State<UsersScreen>
                                 onEdit: () => _editUser(user),
                                 onLock: (v) => _setLocked(user, v),
                                 onDelete: () => _deleteUser(user),
+                                // Of the system accounts only root signs in.
+                                onOneTimePassword:
+                                    oneTime &&
+                                        !user.locked &&
+                                        !user.passwordDisabled &&
+                                        (!user.builtin || user.uid == 0)
+                                    ? () => _oneTimePassword(user)
+                                    : null,
                               ),
                           ],
                         ),
@@ -274,12 +301,16 @@ class _UserTile extends StatelessWidget {
     required this.onEdit,
     required this.onLock,
     required this.onDelete,
+    required this.onOneTimePassword,
   });
 
   final LocalUser user;
   final VoidCallback onEdit;
   final ValueChanged<bool> onLock;
   final VoidCallback onDelete;
+
+  /// Null when this account or server cannot have one.
+  final VoidCallback? onOneTimePassword;
 
   @override
   Widget build(BuildContext context) {
@@ -339,10 +370,13 @@ class _UserTile extends StatelessWidget {
         onSelected: (value) => switch (value) {
           'edit' => onEdit(),
           'lock' => onLock(!user.locked),
+          'otp' => onOneTimePassword?.call(),
           _ => onDelete(),
         },
         entries: [
           menuEntry('edit', l10n.edit),
+          if (onOneTimePassword != null)
+            menuEntry('otp', l10n.userOneTimePassword),
           if (!user.builtin)
             menuEntry('lock', user.locked ? l10n.userUnlock : l10n.userLock),
           if (!user.builtin)

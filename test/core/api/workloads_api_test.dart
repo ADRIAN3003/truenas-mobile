@@ -185,6 +185,14 @@ void main() {
       expect(server.vms.map((v) => v['name']), contains('debian'));
     });
 
+    test('never sends Secure Boot on update', () async {
+      await connect();
+      final vm = (await session.workloads.vm(1))!;
+      final row = {...vm.raw, 'enable_secure_boot': true};
+      final draft = VmDraft.fromJson(row)..memory = 16384;
+      expect(draft.changesFrom(row).keys, ['memory']);
+    });
+
     test('sends only what changed on update', () async {
       await connect();
       final vm = (await session.workloads.vm(1))!;

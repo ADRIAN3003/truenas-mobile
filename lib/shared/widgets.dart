@@ -1,7 +1,9 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
+import '../l10n/generated/app_localizations.dart';
 import 'dialogs.dart';
 import 'haptics.dart';
 import 'theme.dart';
@@ -217,4 +219,56 @@ class _TypeToConfirmFieldState extends State<_TypeToConfirmField> {
     decoration: InputDecoration(labelText: widget.label),
     onChanged: widget.onChanged,
   );
+}
+
+/// Shows a secret the server never returns again, with a button to copy it.
+class SecretDialog extends StatelessWidget {
+  const SecretDialog({
+    super.key,
+    required this.title,
+    required this.body,
+    required this.secret,
+  });
+
+  final String title;
+  final String body;
+  final String secret;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    return AppDialog(
+      title: Text(title),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(body),
+          const SizedBox(height: 16),
+          SelectableText(
+            secret,
+            style: const TextStyle(fontFamily: 'monospace'),
+          ),
+        ],
+      ),
+      actions: [
+        dialogAction(
+          context,
+          icon: Icons.copy,
+          label: l10n.copy,
+          onPressed: () async {
+            await Clipboard.setData(ClipboardData(text: secret));
+            messenger.showSnackBar(SnackBar(content: Text(l10n.apiKeyCopied)));
+          },
+        ),
+        dialogAction(
+          context,
+          label: l10n.done,
+          primary: true,
+          onPressed: () => Navigator.pop(context),
+        ),
+      ],
+    );
+  }
 }

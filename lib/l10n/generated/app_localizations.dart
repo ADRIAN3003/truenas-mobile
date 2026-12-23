@@ -7195,6 +7195,306 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Set when the machine was created.'**
   String get vmSecureBootFixed;
+
+  /// Containers: New container
+  ///
+  /// In en, this message translates to:
+  /// **'New container'**
+  String get ctCreateTitle;
+
+  /// Containers: Image
+  ///
+  /// In en, this message translates to:
+  /// **'Image'**
+  String get ctImage;
+
+  /// Containers: Choose an image
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an image'**
+  String get ctImageChoose;
+
+  /// Containers: Search images
+  ///
+  /// In en, this message translates to:
+  /// **'Search images'**
+  String get ctImageSearch;
+
+  /// Containers: No matching image
+  ///
+  /// In en, this message translates to:
+  /// **'No matching image'**
+  String get ctImageEmpty;
+
+  /// Containers: Version
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get ctImageVersion;
+
+  /// Containers: No pool can hold a container. Create or unlock a pool first.
+  ///
+  /// In en, this message translates to:
+  /// **'No pool can hold a container. Create or unlock a pool first.'**
+  String get ctNoPool;
+
+  /// Containers: Letters, digits, hyphens and dots.
+  ///
+  /// In en, this message translates to:
+  /// **'Letters, digits, hyphens and dots.'**
+  String get ctNameHelp;
+
+  /// Containers: Stop the container to rename it.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop the container to rename it.'**
+  String get ctNameStopFirst;
+
+  /// Containers: Resources
+  ///
+  /// In en, this message translates to:
+  /// **'Resources'**
+  String get ctSectionResources;
+
+  /// Containers: Memory limit (MiB)
+  ///
+  /// In en, this message translates to:
+  /// **'Memory limit (MiB)'**
+  String get ctMemory;
+
+  /// Containers: Leave empty for no limit.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty for no limit.'**
+  String get ctMemoryHelp;
+
+  /// Containers: No limit
+  ///
+  /// In en, this message translates to:
+  /// **'No limit'**
+  String get ctMemoryNone;
+
+  /// Containers: CPUs
+  ///
+  /// In en, this message translates to:
+  /// **'CPUs'**
+  String get ctCpuset;
+
+  /// Containers: Such as 0-3 or 0,2. Leave empty to use all.
+  ///
+  /// In en, this message translates to:
+  /// **'Such as 0-3 or 0,2. Leave empty to use all.'**
+  String get ctCpusetHelp;
+
+  /// Containers: Use numbers and ranges, such as 0-3,6
+  ///
+  /// In en, this message translates to:
+  /// **'Use numbers and ranges, such as 0-3,6'**
+  String get ctCpusetInvalid;
+
+  /// Containers: All
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get ctCpusetAll;
+
+  /// Containers: Startup and clock
+  ///
+  /// In en, this message translates to:
+  /// **'Startup and clock'**
+  String get ctSectionStartup;
+
+  /// Containers: Container clock
+  ///
+  /// In en, this message translates to:
+  /// **'Container clock'**
+  String get ctClock;
+
+  /// Containers: Seconds it gets to stop before it is killed (5 to 300).
+  ///
+  /// In en, this message translates to:
+  /// **'Seconds it gets to stop before it is killed (5 to 300).'**
+  String get ctShutdownHelp;
+
+  /// Containers: Network
+  ///
+  /// In en, this message translates to:
+  /// **'Network'**
+  String get ctSectionNetwork;
+
+  /// Containers: Without one the container has no network.
+  ///
+  /// In en, this message translates to:
+  /// **'Without one the container has no network.'**
+  String get ctNicHelp;
+
+  /// Containers: Default bridge
+  ///
+  /// In en, this message translates to:
+  /// **'Default bridge'**
+  String get ctNicDefaultBridge;
+
+  /// Containers: Default route interface (macvlan)
+  ///
+  /// In en, this message translates to:
+  /// **'Default route interface (macvlan)'**
+  String get ctNicDefaultRoute;
+
+  /// Containers: Creating {name}
+  ///
+  /// In en, this message translates to:
+  /// **'Creating {name}'**
+  String ctCreating(String name);
+
+  /// Containers: The download carries on if you leave this screen. Stay connected to the server so the network adapter gets added.
+  ///
+  /// In en, this message translates to:
+  /// **'The download carries on if you leave this screen. Stay connected to the server so the network adapter gets added.'**
+  String get ctCreatingNote;
+
+  /// Containers: The server carries on if you leave this screen.
+  ///
+  /// In en, this message translates to:
+  /// **'The server carries on if you leave this screen.'**
+  String get ctCreatingNoteNoNic;
+
+  /// Containers: {name} was created, but its network adapter could not be added: {error}
+  ///
+  /// In en, this message translates to:
+  /// **'{name} was created, but its network adapter could not be added: {error}'**
+  String ctCreatedNoNic(String name, String error);
+
+  /// Containers: Changes take effect the next time the container starts.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes take effect the next time the container starts.'**
+  String get ctEditNote;
+
+  /// Containers: User IDs
+  ///
+  /// In en, this message translates to:
+  /// **'User IDs'**
+  String get ctIdmap;
+
+  /// Containers: Unprivileged
+  ///
+  /// In en, this message translates to:
+  /// **'Unprivileged'**
+  String get ctIdmapDefault;
+
+  /// Containers: Unprivileged, isolated
+  ///
+  /// In en, this message translates to:
+  /// **'Unprivileged, isolated'**
+  String get ctIdmapIsolated;
+
+  /// Containers: Privileged
+  ///
+  /// In en, this message translates to:
+  /// **'Privileged'**
+  String get ctIdmapNone;
+
+  /// Containers: No network adapter, so this container has no network.
+  ///
+  /// In en, this message translates to:
+  /// **'No network adapter, so this container has no network.'**
+  String get ctNoNetwork;
+
+  /// Containers: The container and its files are deleted for good.
+  ///
+  /// In en, this message translates to:
+  /// **'The container and its files are deleted for good.'**
+  String get ctDeleteBody;
+
+  /// Containers: The container is stopped first, then it and its files are deleted for good.
+  ///
+  /// In en, this message translates to:
+  /// **'The container is stopped first, then it and its files are deleted for good.'**
+  String get ctDeleteRunningBody;
+
+  /// Containers: Also delete its snapshots and child datasets
+  ///
+  /// In en, this message translates to:
+  /// **'Also delete its snapshots and child datasets'**
+  String get ctDeleteRecursive;
+
+  /// Containers: Needed when it has any. They cannot be recovered.
+  ///
+  /// In en, this message translates to:
+  /// **'Needed when it has any. They cannot be recovered.'**
+  String get ctDeleteRecursiveHelp;
+
+  /// Containers: Shared folder
+  ///
+  /// In en, this message translates to:
+  /// **'Shared folder'**
+  String get ctDeviceFilesystem;
+
+  /// Containers: GPU
+  ///
+  /// In en, this message translates to:
+  /// **'GPU'**
+  String get ctDeviceGpu;
+
+  /// Containers: Folder on the server
+  ///
+  /// In en, this message translates to:
+  /// **'Folder on the server'**
+  String get ctFsSource;
+
+  /// Containers: Such as /mnt/tank/media
+  ///
+  /// In en, this message translates to:
+  /// **'Such as /mnt/tank/media'**
+  String get ctFsSourceHelp;
+
+  /// Containers: Must start with /mnt/
+  ///
+  /// In en, this message translates to:
+  /// **'Must start with /mnt/'**
+  String get ctFsSourceInvalid;
+
+  /// Containers: Path in the container
+  ///
+  /// In en, this message translates to:
+  /// **'Path in the container'**
+  String get ctFsTarget;
+
+  /// Containers: Such as /media
+  ///
+  /// In en, this message translates to:
+  /// **'Such as /media'**
+  String get ctFsTargetHelp;
+
+  /// Containers: Must start with /
+  ///
+  /// In en, this message translates to:
+  /// **'Must start with /'**
+  String get ctFsTargetInvalid;
+
+  /// Containers: This server has no GPU free for a container.
+  ///
+  /// In en, this message translates to:
+  /// **'This server has no GPU free for a container.'**
+  String get ctNoGpu;
+
+  /// Containers: This server has no free USB device.
+  ///
+  /// In en, this message translates to:
+  /// **'This server has no free USB device.'**
+  String get ctNoUsb;
+
+  /// Containers: The container no longer gets this device.
+  ///
+  /// In en, this message translates to:
+  /// **'The container no longer gets this device.'**
+  String get ctDeviceRemoveBody;
+
+  /// Containers: Stop the container to remove a device.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop the container to remove a device.'**
+  String get ctDeviceStopFirst;
 }
 
 class _AppLocalizationsDelegate

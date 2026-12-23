@@ -346,6 +346,35 @@ owner's say-so.
   `vm.bootloader_ovmf_choices` has a `secboot` file, which is sent as
   `bootloader_ovmf` because 25.04 keeps plain firmware otherwise. An existing
   machine only shows that it is on. Unconfirmed on a real NAS.
+- Container management (26+, `lib/features/workloads/container_screen.dart`,
+  `container_edit_screen.dart`, `container_device_screen.dart`,
+  `container_image_screen.dart`; `lib/core/models/containers.dart`;
+  `lib/core/api/containers_api.dart`). Listing, start, stop and the shell stay
+  in `WorkloadsApi`, which also covers Incus on 25.x; on a `container.*` server
+  a row also opens `ContainerScreen` and "+" creates one (gated on
+  `container.create`, `container.image.query_registry` and
+  `container.pool_choices`; edit, delete and devices each on their own
+  methods), so 25.x servers see none of it. `container.create` and
+  `container.delete` are jobs; `update` and `device.*` are not. Create takes
+  `{name, description, autostart, memory, cpuset, time, shutdown_timeout, pool,
+  image: {name, version}}` and **no devices**, and the server adds no NIC by
+  itself, so the app sends `container.device.create` (`{container, attributes:
+  {dtype: NIC, type, nic_attach}}`, null attach = the default bridge) when the
+  job ends; if the app is closed during the download the container has no
+  network until one is added. `update` gets only what changed and renaming
+  needs it stopped. `delete` is `[id, {force, recursive}]` (`force` stops it
+  first, `recursive` also destroys snapshots and child datasets).
+  `device.update` merges `attributes`; `device.delete` is refused while it
+  runs. Device kinds are NIC, FILESYSTEM (`source` under `/mnt`, `target`),
+  GPU (`gpu_choices`: PCI address to vendor) and USB (`device` from
+  `usb_choices`). Not offered: idmap, capabilities, init command and the
+  server-wide `lxc.config` (only its `preferred_pool` is read). Written from
+  the `TS-27.0.1` middleware source and unconfirmed on a real NAS: check the
+  registry's image names (`distro:release:arch:variant`, other architectures
+  than amd64 are hidden), the create job's `result`, the NIC step and the USB
+  device names. Fake server: `containerManagement`, `containers`,
+  `containerImages`, `holdContainerCreate`, `containerCreateError`,
+  `containerHasSnapshots`.
 - Apps tab bulk actions hand the work to the server as one `core.bulk` job
   (what the web UI's "Update All" does), so it carries on when the app is
   closed: "Update all", or Select, tick apps, then Update, Start, Stop or

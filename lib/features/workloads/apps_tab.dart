@@ -19,6 +19,8 @@ import '../storage/storage_helpers.dart';
 import 'app_catalog_screen.dart';
 import 'app_icon.dart';
 import 'app_screen.dart';
+import 'container_edit_screen.dart';
+import 'container_screen.dart';
 import 'update_all_apps.dart';
 import 'vm_edit_screen.dart';
 import 'vm_screen.dart';
@@ -33,6 +35,8 @@ class _Workloads {
     required this.canBulk,
     required this.canInstall,
     required this.canCreateVm,
+    required this.managesContainers,
+    required this.canCreateContainer,
   });
 
   final List<TrueNasApp> apps;
@@ -52,6 +56,13 @@ class _Workloads {
 
   /// Whether virtual machines can be created.
   final bool canCreateVm;
+
+  /// Whether a container opens a screen of its own (`container.*`, not the
+  /// Incus of 25.x).
+  final bool managesContainers;
+
+  /// Whether containers can be created.
+  final bool canCreateContainer;
 }
 
 const _appActions = [
@@ -113,6 +124,7 @@ class _AppsTabState extends State<AppsTab> with LoadState<AppsTab, _Workloads> {
       canBulk,
       canInstall,
       canCreateVm,
+      canCreateContainer,
     ) = await (
       _api.apps(),
       optional(_api.vms),
@@ -123,6 +135,7 @@ class _AppsTabState extends State<AppsTab> with LoadState<AppsTab, _Workloads> {
       _api.canBulk(),
       _api.canInstall(),
       _api.canCreateVm(),
+      widget.session.containers.canCreate(),
     ).wait;
     widget.onUpdateCount?.call(apps.where((a) => a.upgradeAvailable).length);
     _settling?.cancel();
@@ -143,6 +156,8 @@ class _AppsTabState extends State<AppsTab> with LoadState<AppsTab, _Workloads> {
       canBulk: canBulk,
       canInstall: canInstall,
       canCreateVm: canCreateVm,
+      managesContainers: backend == ContainerBackend.containers,
+      canCreateContainer: canCreateContainer,
     );
   }
 
@@ -368,6 +383,28 @@ class _AppsTabState extends State<AppsTab> with LoadState<AppsTab, _Workloads> {
       ),
     );
     if (created == true) await load();
+  }
+
+  Future<void> _openContainer(LinuxContainer container) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            ContainerScreen(session: widget.session, container: container),
+      ),
+    );
+    await load();
+  }
+
+  Future<void> _createContainer() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute<bool>(
+        builder: (_) => ContainerEditScreen(session: widget.session),
+      ),
+    );
+    // Also after leaving while it was still being created.
+    await load();
   }
 
   Future<void> _openApp(TrueNasApp app) async {
@@ -614,60 +651,78 @@ class _AppsTabState extends State<AppsTab> with LoadState<AppsTab, _Workloads> {
             ],
           ),
         if (w.containers case final containers?)
-          ...groupedSection(l10n.containersTitle, empty: l10n.containersEmpty, [
-            for (final container in containers)
-              ListTile(
-                leading: IconTile(
-                  container.isVm
-                      ? Icons.computer_rounded
-                      : Icons.inventory_2_rounded,
-                  container.isVm ? AppPalette.tilePurple : AppPalette.tileTeal,
-                  size: 40,
-                ),
-                title: Text(container.name),
-                subtitle: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (container.isVm || container.description != null)
-                      Text(
-                        [
-                          if (container.isVm) l10n.containerIsVm,
-                          ?container.description,
-                        ].join(' · '),
-                      ),
-                    const SizedBox(height: 4),
-                    WorkloadStateLabel(state: container.state),
-                  ],
-                ),
-                trailing: WorkloadMenu(
-                  busy: _busy.contains('ct:${container.id}'),
-                  actions: actionsFor(
-                    container.state,
-                    supported: w.containerActions,
-                  ),
-                  onShell: container.state == WorkloadState.running
-                      ? () async {
-                          final options = await _api.containerShell(container);
-                          if (!context.mounted) return;
-                          await openShell(
-                            context,
-                            widget.session,
-                            options,
-                            container.name,
-                            fallbackCommands: WorkloadsApi.shellFallbacks,
-                          );
-                        }
+          ...groupedSection(
+            l10n.containersTitle,
+            empty: l10n.containersEmpty,
+            trailing: w.canCreateContainer
+                ? IconButton(
+                    tooltip: l10n.ctCreateTitle,
+                    icon: const Icon(Icons.add_circle_outline),
+                    onPressed: _createContainer,
+                  )
+                : null,
+            [
+              for (final container in containers)
+                ListTile(
+                  onTap: w.managesContainers
+                      ? () => _openContainer(container)
                       : null,
-                  onSelected: (action) => _run(
-                    'ct:${container.id}',
-                    container.name,
-                    action,
-                    () => _api.containerAction(container, action),
-                    isVm: container.isVm,
+                  leading: IconTile(
+                    container.isVm
+                        ? Icons.computer_rounded
+                        : Icons.inventory_2_rounded,
+                    container.isVm
+                        ? AppPalette.tilePurple
+                        : AppPalette.tileTeal,
+                    size: 40,
+                  ),
+                  title: Text(container.name),
+                  subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (container.isVm || container.description != null)
+                        Text(
+                          [
+                            if (container.isVm) l10n.containerIsVm,
+                            ?container.description,
+                          ].join(' · '),
+                        ),
+                      const SizedBox(height: 4),
+                      WorkloadStateLabel(state: container.state),
+                    ],
+                  ),
+                  trailing: WorkloadMenu(
+                    busy: _busy.contains('ct:${container.id}'),
+                    actions: actionsFor(
+                      container.state,
+                      supported: w.containerActions,
+                    ),
+                    onShell: container.state == WorkloadState.running
+                        ? () async {
+                            final options = await _api.containerShell(
+                              container,
+                            );
+                            if (!context.mounted) return;
+                            await openShell(
+                              context,
+                              widget.session,
+                              options,
+                              container.name,
+                              fallbackCommands: WorkloadsApi.shellFallbacks,
+                            );
+                          }
+                        : null,
+                    onSelected: (action) => _run(
+                      'ct:${container.id}',
+                      container.name,
+                      action,
+                      () => _api.containerAction(container, action),
+                      isVm: container.isVm,
+                    ),
                   ),
                 ),
-              ),
-          ]),
+            ],
+          ),
       ],
     );
   }

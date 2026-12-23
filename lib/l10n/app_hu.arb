@@ -1217,5 +1217,72 @@
   "sharePurposeVeeamHelp": "Veeam mentésekhez. TrueNAS Enterprise licencet igényel.",
   "vmSecureBoot": "Secure Boot",
   "vmSecureBootHelp": "Csak aláírt rendszert indít el. A Windows 11-nek ez és TPM kell.",
-  "vmSecureBootFixed": "A gép létrehozásakor lett beállítva."
+  "vmSecureBootFixed": "A gép létrehozásakor lett beállítva.",
+  "ctCreateTitle": "Új konténer",
+  "ctImage": "Lemezkép",
+  "ctImageChoose": "Lemezkép választása",
+  "ctImageSearch": "Lemezképek keresése",
+  "ctImageEmpty": "Nincs ilyen lemezkép",
+  "ctImageVersion": "Verzió",
+  "ctNoPool": "Egyik tárolóra sem tehető konténer. Előbb hozz létre vagy oldj fel egy tárolót.",
+  "ctNameHelp": "Betűk, számok, kötőjelek és pontok.",
+  "ctNameStopFirst": "Átnevezéshez állítsd le a konténert.",
+  "ctSectionResources": "Erőforrások",
+  "ctMemory": "Memóriakorlát (MiB)",
+  "ctMemoryHelp": "Hagyd üresen, ha nem kell korlát.",
+  "ctMemoryNone": "Nincs korlát",
+  "ctCpuset": "Processzormagok",
+  "ctCpusetHelp": "Például 0-3 vagy 0,2. Hagyd üresen az összeshez.",
+  "ctCpusetInvalid": "Számokat és tartományokat adj meg, például 0-3,6",
+  "ctCpusetAll": "Mind",
+  "ctSectionStartup": "Indítás és óra",
+  "ctClock": "Konténer órája",
+  "ctShutdownHelp": "Ennyi másodpercet kap a leállásra, mielőtt kilövik (5–300).",
+  "ctSectionNetwork": "Hálózat",
+  "ctNicHelp": "Enélkül a konténernek nincs hálózata.",
+  "ctNicDefaultBridge": "Alapértelmezett híd",
+  "ctNicDefaultRoute": "Alapértelmezett útvonal interfésze (macvlan)",
+  "ctCreating": "{name} létrehozása",
+  "@ctCreating": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ctCreatingNote": "A letöltés akkor is folytatódik, ha elhagyod ezt a képernyőt. Maradj csatlakozva a szerverhez, hogy a hálózati kártya is bekerüljön.",
+  "ctCreatingNoteNoNic": "A szerver akkor is folytatja, ha elhagyod ezt a képernyőt.",
+  "ctCreatedNoNic": "{name} létrejött, de a hálózati kártyát nem sikerült hozzáadni: {error}",
+  "@ctCreatedNoNic": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "ctEditNote": "A módosítások a konténer következő indításakor lépnek életbe.",
+  "ctIdmap": "Felhasználói azonosítók",
+  "ctIdmapDefault": "Nem kiváltságos",
+  "ctIdmapIsolated": "Nem kiváltságos, elszigetelt",
+  "ctIdmapNone": "Kiváltságos",
+  "ctNoNetwork": "Nincs hálózati kártya, ezért a konténernek nincs hálózata.",
+  "ctDeleteBody": "A konténer és a fájljai véglegesen törlődnek.",
+  "ctDeleteRunningBody": "A konténer előbb leáll, majd a fájljaival együtt véglegesen törlődik.",
+  "ctDeleteRecursive": "A pillanatképeit és alárendelt adatkészleteit is törli",
+  "ctDeleteRecursiveHelp": "Akkor kell, ha van ilyen. Nem állíthatók helyre.",
+  "ctDeviceFilesystem": "Megosztott mappa",
+  "ctDeviceGpu": "GPU",
+  "ctFsSource": "Mappa a szerveren",
+  "ctFsSourceHelp": "Például /mnt/tank/media",
+  "ctFsSourceInvalid": "A /mnt/ előtaggal kell kezdődnie",
+  "ctFsTarget": "Útvonal a konténerben",
+  "ctFsTargetHelp": "Például /media",
+  "ctFsTargetInvalid": "A / jellel kell kezdődnie",
+  "ctNoGpu": "Ezen a szerveren nincs konténernek adható GPU.",
+  "ctNoUsb": "Ezen a szerveren nincs szabad USB-eszköz.",
+  "ctDeviceRemoveBody": "A konténer a továbbiakban nem kapja meg ezt az eszközt.",
+  "ctDeviceStopFirst": "Eszköz eltávolításához állítsd le a konténert."
 }

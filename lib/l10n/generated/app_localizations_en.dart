@@ -4372,4 +4372,168 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vmSecureBootFixed => 'Set when the machine was created.';
+
+  @override
+  String get ctCreateTitle => 'New container';
+
+  @override
+  String get ctImage => 'Image';
+
+  @override
+  String get ctImageChoose => 'Choose an image';
+
+  @override
+  String get ctImageSearch => 'Search images';
+
+  @override
+  String get ctImageEmpty => 'No matching image';
+
+  @override
+  String get ctImageVersion => 'Version';
+
+  @override
+  String get ctNoPool =>
+      'No pool can hold a container. Create or unlock a pool first.';
+
+  @override
+  String get ctNameHelp => 'Letters, digits, hyphens and dots.';
+
+  @override
+  String get ctNameStopFirst => 'Stop the container to rename it.';
+
+  @override
+  String get ctSectionResources => 'Resources';
+
+  @override
+  String get ctMemory => 'Memory limit (MiB)';
+
+  @override
+  String get ctMemoryHelp => 'Leave empty for no limit.';
+
+  @override
+  String get ctMemoryNone => 'No limit';
+
+  @override
+  String get ctCpuset => 'CPUs';
+
+  @override
+  String get ctCpusetHelp => 'Such as 0-3 or 0,2. Leave empty to use all.';
+
+  @override
+  String get ctCpusetInvalid => 'Use numbers and ranges, such as 0-3,6';
+
+  @override
+  String get ctCpusetAll => 'All';
+
+  @override
+  String get ctSectionStartup => 'Startup and clock';
+
+  @override
+  String get ctClock => 'Container clock';
+
+  @override
+  String get ctShutdownHelp =>
+      'Seconds it gets to stop before it is killed (5 to 300).';
+
+  @override
+  String get ctSectionNetwork => 'Network';
+
+  @override
+  String get ctNicHelp => 'Without one the container has no network.';
+
+  @override
+  String get ctNicDefaultBridge => 'Default bridge';
+
+  @override
+  String get ctNicDefaultRoute => 'Default route interface (macvlan)';
+
+  @override
+  String ctCreating(String name) {
+    return 'Creating $name';
+  }
+
+  @override
+  String get ctCreatingNote =>
+      'The download carries on if you leave this screen. Stay connected to the server so the network adapter gets added.';
+
+  @override
+  String get ctCreatingNoteNoNic =>
+      'The server carries on if you leave this screen.';
+
+  @override
+  String ctCreatedNoNic(String name, String error) {
+    return '$name was created, but its network adapter could not be added: $error';
+  }
+
+  @override
+  String get ctEditNote =>
+      'Changes take effect the next time the container starts.';
+
+  @override
+  String get ctIdmap => 'User IDs';
+
+  @override
+  String get ctIdmapDefault => 'Unprivileged';
+
+  @override
+  String get ctIdmapIsolated => 'Unprivileged, isolated';
+
+  @override
+  String get ctIdmapNone => 'Privileged';
+
+  @override
+  String get ctNoNetwork =>
+      'No network adapter, so this container has no network.';
+
+  @override
+  String get ctDeleteBody =>
+      'The container and its files are deleted for good.';
+
+  @override
+  String get ctDeleteRunningBody =>
+      'The container is stopped first, then it and its files are deleted for good.';
+
+  @override
+  String get ctDeleteRecursive =>
+      'Also delete its snapshots and child datasets';
+
+  @override
+  String get ctDeleteRecursiveHelp =>
+      'Needed when it has any. They cannot be recovered.';
+
+  @override
+  String get ctDeviceFilesystem => 'Shared folder';
+
+  @override
+  String get ctDeviceGpu => 'GPU';
+
+  @override
+  String get ctFsSource => 'Folder on the server';
+
+  @override
+  String get ctFsSourceHelp => 'Such as /mnt/tank/media';
+
+  @override
+  String get ctFsSourceInvalid => 'Must start with /mnt/';
+
+  @override
+  String get ctFsTarget => 'Path in the container';
+
+  @override
+  String get ctFsTargetHelp => 'Such as /media';
+
+  @override
+  String get ctFsTargetInvalid => 'Must start with /';
+
+  @override
+  String get ctNoGpu => 'This server has no GPU free for a container.';
+
+  @override
+  String get ctNoUsb => 'This server has no free USB device.';
+
+  @override
+  String get ctDeviceRemoveBody => 'The container no longer gets this device.';
+
+  @override
+  String get ctDeviceStopFirst => 'Stop the container to remove a device.';
 }

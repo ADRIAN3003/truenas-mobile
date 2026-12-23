@@ -845,6 +845,9 @@ class FakeTrueNasServer {
   };
   var _nextJobId = 100;
 
+  /// False leaves [runningScrub] out, for a server with nothing running.
+  bool scrubRunning = true;
+
   /// More jobs for `core.get_jobs` (oldest first, ids above [runningScrub]'s):
   /// tests add and change these to start and finish jobs.
   final jobs = <Map<String, dynamic>>[];
@@ -964,8 +967,13 @@ class FakeTrueNasServer {
       );
       socket.listen((raw) {
         // A message that was already on its way when the connection was
-        // dropped (dropConnections) gets no answer.
-        if (socket.readyState != WebSocket.open) return;
+        // dropped (dropConnections) gets no answer. The state alone does not
+        // tell: it stays open for a moment after close(), when the socket can
+        // no longer be written to.
+        if (!_apiSockets.contains(socket) ||
+            socket.readyState != WebSocket.open) {
+          return;
+        }
         final message = jsonDecode(raw as String) as Map<String, dynamic>;
         final params = message['params'] as List<dynamic>;
         Object? result;
@@ -1794,7 +1802,10 @@ class FakeTrueNasServer {
                 ? (params[1] as Map)['limit'] as int?
                 : null;
             result = [
-              for (final job in [...jobs.reversed, runningScrub])
+              for (final job in [
+                ...jobs.reversed,
+                if (scrubRunning) runningScrub,
+              ])
                 if (!hidden.contains(job['method'])) job,
             ].take(limit ?? 1000).toList();
           case 'core.get_jobs'
@@ -1817,7 +1828,7 @@ class FakeTrueNasServer {
                   ((params.first as List).first as List)[0] == 'state':
             // The jobs that are waiting or running.
             result = [
-              runningScrub,
+              if (scrubRunning) runningScrub,
               for (final job in jobs)
                 if (job['state'] == 'WAITING' || job['state'] == 'RUNNING') job,
             ];
@@ -1835,7 +1846,7 @@ class FakeTrueNasServer {
                 : null;
             result = [
               ...jobs.reversed,
-              runningScrub,
+              if (scrubRunning) runningScrub,
             ].take(limit ?? 1000).toList();
         }
         socket.add(

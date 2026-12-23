@@ -618,6 +618,18 @@ owner's say-so.
   saving even though the list hides them. Shells come from the optional
   `user.shell_choices` (gated on `core.get_methods`). Payloads are written from
   the middleware source and unconfirmed on a real NAS. Fake server: `shellChoices`.
+- Store rating prompt (`lib/core/review/`): only the builds from a store ask
+  (`installedFromStore`: the `play` flavor and `APP_STORE=true`; `main`
+  overrides `reviewServiceProvider` there, it is null everywhere else). The
+  sheet is the store's own (`in_app_review`), which decides whether it shows
+  and never says what happened. `ReviewService` asks after a server was opened
+  on 5 different days over at least a week, then once per app version, 120 days
+  apart, 3 times in all (`review.v1`). `ServerScreen` asks only in a calm
+  moment: 20 s after connecting (`reviewDelayProvider`), dashboard in front,
+  app resumed, no running job, no critical alert, and not when it was opened
+  from a notification or a shortcut. Store rules: never a question or a button
+  of our own before the sheet (a future "Rate the app" row must open the store
+  listing instead). Tests: `FakeReviewPrompter`.
 - App ID `hu.adrian.truenasmobile` on both platforms. MIT licence.
 - Branch names are descriptive kebab-case, e.g. `claude/shell-reverse-proxy`.
 - PRs follow `.github/pull_request_template.md`. The owner merges as soon as

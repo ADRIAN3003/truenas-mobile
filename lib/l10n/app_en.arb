@@ -5275,5 +5275,225 @@
   "dashboardUptime": "up {time}",
   "@dashboardUptime": {"placeholders": {"time": {"type": "String"}}},
   "commonYes": "Yes",
-  "commonNo": "No"
+  "commonNo": "No",
+  "s3Title": "Object Storage (S3)",
+  "@s3Title": {
+    "description": "Title of the S3 object storage screen."
+  },
+  "s3BucketCount": "{count, plural, =0{No buckets} =1{1 bucket} other{{count} buckets}}",
+  "@s3BucketCount": {
+    "description": "Number of S3 buckets.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "s3Buckets": "Buckets",
+  "@s3Buckets": {
+    "description": "Heading of the S3 bucket list."
+  },
+  "s3NoBuckets": "No buckets yet",
+  "@s3NoBuckets": {
+    "description": "Shown when there are no S3 buckets."
+  },
+  "s3AddBucket": "Add bucket",
+  "@s3AddBucket": {
+    "description": "Creates an S3 bucket."
+  },
+  "s3BucketName": "Bucket name",
+  "@s3BucketName": {
+    "description": "Field for an S3 bucket name."
+  },
+  "s3BucketNameRule": "3 to 63 lowercase letters, digits, dots or hyphens, starting and ending with a letter or digit",
+  "@s3BucketNameRule": {
+    "description": "Validation message for a bucket name."
+  },
+  "s3Owner": "Owner",
+  "@s3Owner": {
+    "description": "Field for the account that owns a bucket."
+  },
+  "s3OwnedBy": "Owner: {name}",
+  "@s3OwnedBy": {
+    "description": "Owner line of a bucket.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "s3NoUsers": "Create a user account first. The root account cannot own buckets.",
+  "@s3NoUsers": {
+    "description": "Shown when no account can own a bucket."
+  },
+  "s3Existing": "Serve an existing dataset",
+  "@s3Existing": {
+    "description": "Switch: the bucket serves an existing dataset."
+  },
+  "s3ExistingHint": "Read only over S3",
+  "@s3ExistingHint": {
+    "description": "Explains serving an existing dataset."
+  },
+  "s3Dataset": "Dataset",
+  "@s3Dataset": {
+    "description": "Field for the dataset a bucket serves."
+  },
+  "s3ParentDataset": "Create in",
+  "@s3ParentDataset": {
+    "description": "Field for the parent dataset of a new bucket."
+  },
+  "s3NewDataset": "New dataset: {dataset}",
+  "@s3NewDataset": {
+    "description": "Which dataset a new bucket creates.",
+    "placeholders": {
+      "dataset": {
+        "type": "String"
+      }
+    }
+  },
+  "s3Versioning": "Versioning",
+  "@s3Versioning": {
+    "description": "Switch that keeps old object versions."
+  },
+  "s3VersioningHint": "Keeps old versions. Once on, it can only be paused.",
+  "@s3VersioningHint": {
+    "description": "Explains S3 versioning."
+  },
+  "s3VersioningOn": "Versioning on",
+  "@s3VersioningOn": {
+    "description": "Label of a bucket with versioning."
+  },
+  "s3VersioningUnlicensed": "Versioning needs a licence.",
+  "@s3VersioningUnlicensed": {
+    "description": "Shown when the licence does not include versioning; the server reason follows."
+  },
+  "s3BucketCreated": "Bucket added",
+  "@s3BucketCreated": {
+    "description": "Confirmation."
+  },
+  "s3BucketSaved": "Bucket saved",
+  "@s3BucketSaved": {
+    "description": "Confirmation."
+  },
+  "s3BucketDeleted": "Bucket removed",
+  "@s3BucketDeleted": {
+    "description": "Confirmation."
+  },
+  "s3BucketDeleteTitle": "Delete bucket {name}?",
+  "@s3BucketDeleteTitle": {
+    "description": "Title of the delete confirmation.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "s3BucketDeleteBody": "S3 stops serving it. The dataset {dataset} and its objects stay on the pool.",
+  "@s3BucketDeleteBody": {
+    "description": "Body of the delete confirmation.",
+    "placeholders": {
+      "dataset": {
+        "type": "String"
+      }
+    }
+  },
+  "s3ListensDefault": "Listens on every address, port 9000 (HTTP)",
+  "@s3ListensDefault": {
+    "description": "Where the S3 service listens by default."
+  },
+  "s3Listens": "Listens on {addresses}",
+  "@s3Listens": {
+    "description": "Where the S3 service listens.",
+    "placeholders": {
+      "addresses": {
+        "type": "String"
+      }
+    }
+  },
+  "s3Keys": "Access keys",
+  "@s3Keys": {
+    "description": "Heading of the S3 access key list."
+  },
+  "s3NoKeys": "No access keys yet",
+  "@s3NoKeys": {
+    "description": "Shown when there are no access keys."
+  },
+  "s3AddKey": "Add access key",
+  "@s3AddKey": {
+    "description": "Creates an S3 access key."
+  },
+  "s3KeyCreatedTitle": "Access key created",
+  "@s3KeyCreatedTitle": {
+    "description": "Title of the dialog showing the new secret."
+  },
+  "s3KeyCreatedBody": "Copy the secret now. It is not shown again.",
+  "@s3KeyCreatedBody": {
+    "description": "Warns that the secret is shown once."
+  },
+  "s3AccessKeyId": "Access key ID",
+  "@s3AccessKeyId": {
+    "description": "Label of the S3 access key id."
+  },
+  "s3SecretKey": "Secret access key",
+  "@s3SecretKey": {
+    "description": "Label of the S3 secret."
+  },
+  "s3Copied": "{label} copied",
+  "@s3Copied": {
+    "description": "Confirmation after copying a value.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "s3KeyDisable": "Disable",
+  "@s3KeyDisable": {
+    "description": "Menu entry that disables a key."
+  },
+  "s3KeyEnable": "Enable",
+  "@s3KeyEnable": {
+    "description": "Menu entry that enables a key."
+  },
+  "s3KeyDisabled": "Access key disabled",
+  "@s3KeyDisabled": {
+    "description": "Confirmation."
+  },
+  "s3KeyEnabled": "Access key enabled",
+  "@s3KeyEnabled": {
+    "description": "Confirmation."
+  },
+  "s3KeyDeleted": "Access key deleted",
+  "@s3KeyDeleted": {
+    "description": "Confirmation."
+  },
+  "s3KeyDeleteTitle": "Delete access key {name}?",
+  "@s3KeyDeleteTitle": {
+    "description": "Title of the delete confirmation.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "s3KeyDeleteBody": "Clients using it can no longer sign in.",
+  "@s3KeyDeleteBody": {
+    "description": "Body of the delete confirmation."
+  },
+  "s3KeyExpired": "Expired",
+  "@s3KeyExpired": {
+    "description": "Access key status."
+  },
+  "s3KeyUserMissing": "Account missing",
+  "@s3KeyUserMissing": {
+    "description": "Access key status."
+  },
+  "s3KeySecretLost": "Secret lost, make a new key",
+  "@s3KeySecretLost": {
+    "description": "Access key status after a restore without the secret seed."
+  },
+  "s3ServiceStopped": "The S3 service is stopped, so clients can't reach these buckets.",
+  "@s3ServiceStopped": {
+    "description": "Banner on the object storage screen."
+  }
 }

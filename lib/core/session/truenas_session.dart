@@ -8,6 +8,7 @@ import '../api/method_catalog.dart';
 import '../api/protection_api.dart';
 import '../api/reconnecting_client.dart';
 import '../api/reporting_api.dart';
+import '../api/s3_api.dart';
 import '../api/sharing_api.dart';
 import '../api/shell_session.dart';
 import '../api/storage_api.dart';
@@ -58,6 +59,7 @@ class TrueNasSession {
   late final catalog = MethodCatalog(client);
   late final storage = StorageApi(client, catalog);
   late final sharing = SharingApi(client, catalog);
+  late final s3 = S3Api(client, catalog);
   late final workloads = WorkloadsApi(client, catalog);
   late final system = SystemApi(client, catalog);
   late final explorer = ExplorerApi(client);

@@ -3973,4 +3973,166 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonNo => 'No';
+
+  @override
+  String get s3Title => 'Object Storage (S3)';
+
+  @override
+  String s3BucketCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count buckets',
+      one: '1 bucket',
+      zero: 'No buckets',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get s3Buckets => 'Buckets';
+
+  @override
+  String get s3NoBuckets => 'No buckets yet';
+
+  @override
+  String get s3AddBucket => 'Add bucket';
+
+  @override
+  String get s3BucketName => 'Bucket name';
+
+  @override
+  String get s3BucketNameRule =>
+      '3 to 63 lowercase letters, digits, dots or hyphens, starting and ending with a letter or digit';
+
+  @override
+  String get s3Owner => 'Owner';
+
+  @override
+  String s3OwnedBy(String name) {
+    return 'Owner: $name';
+  }
+
+  @override
+  String get s3NoUsers =>
+      'Create a user account first. The root account cannot own buckets.';
+
+  @override
+  String get s3Existing => 'Serve an existing dataset';
+
+  @override
+  String get s3ExistingHint => 'Read only over S3';
+
+  @override
+  String get s3Dataset => 'Dataset';
+
+  @override
+  String get s3ParentDataset => 'Create in';
+
+  @override
+  String s3NewDataset(String dataset) {
+    return 'New dataset: $dataset';
+  }
+
+  @override
+  String get s3Versioning => 'Versioning';
+
+  @override
+  String get s3VersioningHint =>
+      'Keeps old versions. Once on, it can only be paused.';
+
+  @override
+  String get s3VersioningOn => 'Versioning on';
+
+  @override
+  String get s3VersioningUnlicensed => 'Versioning needs a licence.';
+
+  @override
+  String get s3BucketCreated => 'Bucket added';
+
+  @override
+  String get s3BucketSaved => 'Bucket saved';
+
+  @override
+  String get s3BucketDeleted => 'Bucket removed';
+
+  @override
+  String s3BucketDeleteTitle(String name) {
+    return 'Delete bucket $name?';
+  }
+
+  @override
+  String s3BucketDeleteBody(String dataset) {
+    return 'S3 stops serving it. The dataset $dataset and its objects stay on the pool.';
+  }
+
+  @override
+  String get s3ListensDefault => 'Listens on every address, port 9000 (HTTP)';
+
+  @override
+  String s3Listens(String addresses) {
+    return 'Listens on $addresses';
+  }
+
+  @override
+  String get s3Keys => 'Access keys';
+
+  @override
+  String get s3NoKeys => 'No access keys yet';
+
+  @override
+  String get s3AddKey => 'Add access key';
+
+  @override
+  String get s3KeyCreatedTitle => 'Access key created';
+
+  @override
+  String get s3KeyCreatedBody => 'Copy the secret now. It is not shown again.';
+
+  @override
+  String get s3AccessKeyId => 'Access key ID';
+
+  @override
+  String get s3SecretKey => 'Secret access key';
+
+  @override
+  String s3Copied(String label) {
+    return '$label copied';
+  }
+
+  @override
+  String get s3KeyDisable => 'Disable';
+
+  @override
+  String get s3KeyEnable => 'Enable';
+
+  @override
+  String get s3KeyDisabled => 'Access key disabled';
+
+  @override
+  String get s3KeyEnabled => 'Access key enabled';
+
+  @override
+  String get s3KeyDeleted => 'Access key deleted';
+
+  @override
+  String s3KeyDeleteTitle(String name) {
+    return 'Delete access key $name?';
+  }
+
+  @override
+  String get s3KeyDeleteBody => 'Clients using it can no longer sign in.';
+
+  @override
+  String get s3KeyExpired => 'Expired';
+
+  @override
+  String get s3KeyUserMissing => 'Account missing';
+
+  @override
+  String get s3KeySecretLost => 'Secret lost, make a new key';
+
+  @override
+  String get s3ServiceStopped =>
+      'The S3 service is stopped, so clients can\'t reach these buckets.';
 }

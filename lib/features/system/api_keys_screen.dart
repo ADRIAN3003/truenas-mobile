@@ -40,7 +40,8 @@ class _ApiKeysScreenState extends State<ApiKeysScreen>
     final current = _session.userInfo?['pw_name'] as String?;
     final request = await showAppDialog<(String, String)>(
       context: context,
-      builder: (_) => _NewKeyDialog(
+      builder: (context) => NewKeyDialog(
+        title: AppLocalizations.of(context).apiKeyCreate,
         usernames: usernames,
         initialUser: usernames.contains(current)
             ? current!
@@ -155,17 +156,25 @@ class _ApiKeysScreenState extends State<ApiKeysScreen>
   }
 }
 
-class _NewKeyDialog extends StatefulWidget {
-  const _NewKeyDialog({required this.usernames, required this.initialUser});
+/// Asks for a new key's name and the account it belongs to; answers with
+/// `(name, username)`.
+class NewKeyDialog extends StatefulWidget {
+  const NewKeyDialog({
+    super.key,
+    required this.title,
+    required this.usernames,
+    required this.initialUser,
+  });
 
+  final String title;
   final List<String> usernames;
   final String? initialUser;
 
   @override
-  State<_NewKeyDialog> createState() => _NewKeyDialogState();
+  State<NewKeyDialog> createState() => _NewKeyDialogState();
 }
 
-class _NewKeyDialogState extends State<_NewKeyDialog> {
+class _NewKeyDialogState extends State<NewKeyDialog> {
   final _name = TextEditingController();
   late String? _user = widget.initialUser;
 
@@ -187,7 +196,7 @@ class _NewKeyDialogState extends State<_NewKeyDialog> {
     final user = _user;
     final name = _name.text.trim();
     return AppDialog(
-      title: Text(l10n.apiKeyCreate),
+      title: Text(widget.title),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         spacing: 12,

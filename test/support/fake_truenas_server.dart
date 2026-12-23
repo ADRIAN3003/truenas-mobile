@@ -209,6 +209,36 @@ class FakeTrueNasServer {
     },
   ];
 
+  /// Object storage, offered when [v27].
+  final s3Buckets = <Map<String, dynamic>>[
+    {
+      'id': 1,
+      'name': 'backups',
+      'dataset': 'tank/backups',
+      'layout': 'BUCKET',
+      'enabled': true,
+      'owner': 'alice',
+      'versioning': 'OFF',
+      'object_lock': false,
+      'locked': false,
+    },
+  ];
+  final s3Keys = <Map<String, dynamic>>[
+    {
+      'id': 1,
+      'name': 'laptop',
+      'username': 'alice',
+      'access_key': 'AKIAEXAMPLEKEY000001',
+      'enabled': true,
+      'expires_at': null,
+      'status': 'ENABLED',
+    },
+  ];
+  List<Map<String, dynamic>> s3Listeners = [];
+
+  /// Features `truenas.entitlements.check` refuses.
+  final unlicensed = <String>{};
+
   /// NFS exports served by `sharing.nfs.query`.
   final nfsShares = <Map<String, dynamic>>[
     {
@@ -1124,6 +1154,15 @@ class FakeTrueNasServer {
                   'smart.test.$m': <String, dynamic>{},
               if (service == 'disk' && smartAttributes)
                 'disk.smart_attributes': <String, dynamic>{},
+              if (service == 'sharing.s3' && v27)
+                for (final m in ['query', 'create', 'update', 'delete'])
+                  'sharing.s3.$m': <String, dynamic>{},
+              if (service == 's3.accesskey' && v27)
+                for (final m in ['query', 'create', 'update', 'delete'])
+                  's3.accesskey.$m': <String, dynamic>{},
+              if (service == 's3' && v27) 's3.config': <String, dynamic>{},
+              if (service == 'truenas.entitlements' && v27)
+                'truenas.entitlements.check': <String, dynamic>{},
               if (service == 'service' && !legacy)
                 'service.control': <String, dynamic>{},
               if (service == 'nvmet.subsys' && !legacy)
@@ -1240,6 +1279,58 @@ class FakeTrueNasServer {
             result = true;
           case 'sharing.nfs.delete':
             nfsShares.removeWhere((s) => s['id'] == params[0]);
+            result = true;
+          case 'truenas.entitlements.check':
+            final licensed = !unlicensed.contains(params.first);
+            result = {
+              'entitled': licensed,
+              'reason': licensed ? 'ENTITLED' : 'NO_LICENSE',
+              'message': licensed
+                  ? ''
+                  : 'This system is not licensed to use the '
+                        '${params.first} feature.',
+            };
+          case 's3.config':
+            result = {'listeners': s3Listeners};
+          case 'sharing.s3.query':
+            result = s3Buckets;
+          case 'sharing.s3.create':
+            final data = params.first as Map<String, dynamic>;
+            s3Buckets.add({
+              'id': s3Buckets.length + 1,
+              'layout': 'BUCKET',
+              'enabled': true,
+              'versioning': 'OFF',
+              ...data,
+            });
+            result = s3Buckets.last;
+          case 'sharing.s3.update':
+            s3Buckets
+                .firstWhere((b) => b['id'] == params[0])
+                .addAll(params[1] as Map<String, dynamic>);
+            result = true;
+          case 'sharing.s3.delete':
+            s3Buckets.removeWhere((b) => b['id'] == params[0]);
+            result = true;
+          case 's3.accesskey.query':
+            result = s3Keys;
+          case 's3.accesskey.create':
+            final data = params.first as Map<String, dynamic>;
+            s3Keys.add({
+              'id': s3Keys.length + 1,
+              'access_key': 'AKIAEXAMPLEKEY000002',
+              'enabled': true,
+              'status': 'ENABLED',
+              ...data,
+            });
+            result = {...s3Keys.last, 'secret': 'shown-only-once'};
+          case 's3.accesskey.update':
+            final key = s3Keys.firstWhere((k) => k['id'] == params[0]);
+            key.addAll(params[1] as Map<String, dynamic>);
+            key['status'] = key['enabled'] == true ? 'ENABLED' : 'DISABLED';
+            result = key;
+          case 's3.accesskey.delete':
+            s3Keys.removeWhere((k) => k['id'] == params[0]);
             result = true;
           case 'app.container_console_choices':
             result = {

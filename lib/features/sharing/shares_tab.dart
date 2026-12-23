@@ -9,6 +9,7 @@ import '../../shared/ui.dart';
 import '../storage/storage_helpers.dart';
 import 'block_shares_screen.dart';
 import 'nfs_shares_screen.dart';
+import 's3_screen.dart';
 import 'services_screen.dart';
 import 'sharing_widgets.dart';
 import 'smb_shares_screen.dart';
@@ -22,6 +23,7 @@ class _Overview {
     required this.nfs,
     this.iscsi,
     this.nvmet,
+    this.buckets,
   });
 
   final List<ServiceEntry> services;
@@ -29,6 +31,7 @@ class _Overview {
   final List<NfsShare> nfs;
   final (int, int)? iscsi;
   final int? nvmet;
+  final int? buckets;
 
   ServiceEntry? service(String name) =>
       services.where((s) => s.service == name).firstOrNull;
@@ -57,7 +60,8 @@ class _SharesTabState extends State<SharesTab>
       }
     }
 
-    final (services, smb, nfs, iscsi, nvmet) = await (
+    final s3 = widget.session.s3;
+    final (services, smb, nfs, iscsi, nvmet, buckets) = await (
       sharing.services(),
       sharing.smbShares(),
       sharing.nfsShares(),
@@ -72,6 +76,9 @@ class _SharesTabState extends State<SharesTab>
             ? (await sharing.nvmetSubsystems()).length
             : null,
       ),
+      optional(
+        () async => await s3.isAvailable() ? (await s3.buckets()).length : null,
+      ),
     ).wait;
     return _Overview(
       services: services,
@@ -79,6 +86,7 @@ class _SharesTabState extends State<SharesTab>
       nfs: nfs,
       iscsi: iscsi,
       nvmet: nvmet,
+      buckets: buckets,
     );
   }
 
@@ -138,6 +146,15 @@ class _SharesTabState extends State<SharesTab>
                 subtitle: l10n.nvmetSummary(count),
                 detail: _state(o.service('nvmet')),
                 onTap: () => _open(() => NvmetScreen(session: session)),
+              ),
+            if (o.buckets case final count?)
+              NavRow(
+                icon: Icons.inventory_2_rounded,
+                color: AppPalette.tileGreen,
+                title: l10n.s3Title,
+                subtitle: l10n.s3BucketCount(count),
+                detail: _state(o.service('s3')),
+                onTap: () => _open(() => S3Screen(session: session)),
               ),
           ]),
           const SizedBox(height: 20),

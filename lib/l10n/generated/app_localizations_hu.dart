@@ -3945,4 +3945,168 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get commonNo => 'Nem';
+
+  @override
+  String get s3Title => 'Objektumtár (S3)';
+
+  @override
+  String s3BucketCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count vödör',
+      one: '1 vödör',
+      zero: 'Nincs vödör',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get s3Buckets => 'Vödrök';
+
+  @override
+  String get s3NoBuckets => 'Még nincs vödör';
+
+  @override
+  String get s3AddBucket => 'Vödör hozzáadása';
+
+  @override
+  String get s3BucketName => 'Vödör neve';
+
+  @override
+  String get s3BucketNameRule =>
+      '3–63 kisbetű, számjegy, pont vagy kötőjel; betűvel vagy számmal kezdődjön és végződjön';
+
+  @override
+  String get s3Owner => 'Tulajdonos';
+
+  @override
+  String s3OwnedBy(String name) {
+    return 'Tulajdonos: $name';
+  }
+
+  @override
+  String get s3NoUsers =>
+      'Előbb hozzon létre egy felhasználói fiókot. A root fiók nem lehet tulajdonos.';
+
+  @override
+  String get s3Existing => 'Meglévő adatkészlet megosztása';
+
+  @override
+  String get s3ExistingHint => 'S3-on csak olvasható';
+
+  @override
+  String get s3Dataset => 'Adatkészlet';
+
+  @override
+  String get s3ParentDataset => 'Létrehozás itt';
+
+  @override
+  String s3NewDataset(String dataset) {
+    return 'Új adatkészlet: $dataset';
+  }
+
+  @override
+  String get s3Versioning => 'Verziózás';
+
+  @override
+  String get s3VersioningHint =>
+      'Megőrzi a régi verziókat. Bekapcsolás után csak szüneteltethető.';
+
+  @override
+  String get s3VersioningOn => 'Verziózás bekapcsolva';
+
+  @override
+  String get s3VersioningUnlicensed => 'A verziózáshoz licenc szükséges.';
+
+  @override
+  String get s3BucketCreated => 'Vödör hozzáadva';
+
+  @override
+  String get s3BucketSaved => 'Vödör mentve';
+
+  @override
+  String get s3BucketDeleted => 'Vödör eltávolítva';
+
+  @override
+  String s3BucketDeleteTitle(String name) {
+    return 'Törli a(z) $name vödröt?';
+  }
+
+  @override
+  String s3BucketDeleteBody(String dataset) {
+    return 'Az S3 többé nem szolgálja ki. A(z) $dataset adatkészlet és objektumai a tárolókészleten maradnak.';
+  }
+
+  @override
+  String get s3ListensDefault => 'Minden címen, a 9000-es porton figyel (HTTP)';
+
+  @override
+  String s3Listens(String addresses) {
+    return 'Figyelt címek: $addresses';
+  }
+
+  @override
+  String get s3Keys => 'Hozzáférési kulcsok';
+
+  @override
+  String get s3NoKeys => 'Még nincs hozzáférési kulcs';
+
+  @override
+  String get s3AddKey => 'Hozzáférési kulcs hozzáadása';
+
+  @override
+  String get s3KeyCreatedTitle => 'Hozzáférési kulcs létrehozva';
+
+  @override
+  String get s3KeyCreatedBody =>
+      'Másolja ki most a titkos kulcsot. Később nem jelenik meg újra.';
+
+  @override
+  String get s3AccessKeyId => 'Hozzáférési kulcs azonosítója';
+
+  @override
+  String get s3SecretKey => 'Titkos hozzáférési kulcs';
+
+  @override
+  String s3Copied(String label) {
+    return 'Vágólapra másolva: $label';
+  }
+
+  @override
+  String get s3KeyDisable => 'Letiltás';
+
+  @override
+  String get s3KeyEnable => 'Engedélyezés';
+
+  @override
+  String get s3KeyDisabled => 'Hozzáférési kulcs letiltva';
+
+  @override
+  String get s3KeyEnabled => 'Hozzáférési kulcs engedélyezve';
+
+  @override
+  String get s3KeyDeleted => 'Hozzáférési kulcs törölve';
+
+  @override
+  String s3KeyDeleteTitle(String name) {
+    return 'Törli a(z) $name hozzáférési kulcsot?';
+  }
+
+  @override
+  String get s3KeyDeleteBody =>
+      'Az ezt használó kliensek többé nem tudnak bejelentkezni.';
+
+  @override
+  String get s3KeyExpired => 'Lejárt';
+
+  @override
+  String get s3KeyUserMissing => 'A fiók hiányzik';
+
+  @override
+  String get s3KeySecretLost => 'A titkos kulcs elveszett, hozzon létre újat';
+
+  @override
+  String get s3ServiceStopped =>
+      'Az S3 szolgáltatás le van állítva, ezért a kliensek nem érik el a vödröket.';
 }

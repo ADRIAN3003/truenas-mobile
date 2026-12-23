@@ -6517,6 +6517,276 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No'**
   String get commonNo;
+
+  /// Title of the S3 object storage screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Object Storage (S3)'**
+  String get s3Title;
+
+  /// Number of S3 buckets.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No buckets} =1{1 bucket} other{{count} buckets}}'**
+  String s3BucketCount(int count);
+
+  /// Heading of the S3 bucket list.
+  ///
+  /// In en, this message translates to:
+  /// **'Buckets'**
+  String get s3Buckets;
+
+  /// Shown when there are no S3 buckets.
+  ///
+  /// In en, this message translates to:
+  /// **'No buckets yet'**
+  String get s3NoBuckets;
+
+  /// Creates an S3 bucket.
+  ///
+  /// In en, this message translates to:
+  /// **'Add bucket'**
+  String get s3AddBucket;
+
+  /// Field for an S3 bucket name.
+  ///
+  /// In en, this message translates to:
+  /// **'Bucket name'**
+  String get s3BucketName;
+
+  /// Validation message for a bucket name.
+  ///
+  /// In en, this message translates to:
+  /// **'3 to 63 lowercase letters, digits, dots or hyphens, starting and ending with a letter or digit'**
+  String get s3BucketNameRule;
+
+  /// Field for the account that owns a bucket.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get s3Owner;
+
+  /// Owner line of a bucket.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner: {name}'**
+  String s3OwnedBy(String name);
+
+  /// Shown when no account can own a bucket.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a user account first. The root account cannot own buckets.'**
+  String get s3NoUsers;
+
+  /// Switch: the bucket serves an existing dataset.
+  ///
+  /// In en, this message translates to:
+  /// **'Serve an existing dataset'**
+  String get s3Existing;
+
+  /// Explains serving an existing dataset.
+  ///
+  /// In en, this message translates to:
+  /// **'Read only over S3'**
+  String get s3ExistingHint;
+
+  /// Field for the dataset a bucket serves.
+  ///
+  /// In en, this message translates to:
+  /// **'Dataset'**
+  String get s3Dataset;
+
+  /// Field for the parent dataset of a new bucket.
+  ///
+  /// In en, this message translates to:
+  /// **'Create in'**
+  String get s3ParentDataset;
+
+  /// Which dataset a new bucket creates.
+  ///
+  /// In en, this message translates to:
+  /// **'New dataset: {dataset}'**
+  String s3NewDataset(String dataset);
+
+  /// Switch that keeps old object versions.
+  ///
+  /// In en, this message translates to:
+  /// **'Versioning'**
+  String get s3Versioning;
+
+  /// Explains S3 versioning.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps old versions. Once on, it can only be paused.'**
+  String get s3VersioningHint;
+
+  /// Label of a bucket with versioning.
+  ///
+  /// In en, this message translates to:
+  /// **'Versioning on'**
+  String get s3VersioningOn;
+
+  /// Shown when the licence does not include versioning; the server reason follows.
+  ///
+  /// In en, this message translates to:
+  /// **'Versioning needs a licence.'**
+  String get s3VersioningUnlicensed;
+
+  /// Confirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Bucket added'**
+  String get s3BucketCreated;
+
+  /// Confirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Bucket saved'**
+  String get s3BucketSaved;
+
+  /// Confirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Bucket removed'**
+  String get s3BucketDeleted;
+
+  /// Title of the delete confirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete bucket {name}?'**
+  String s3BucketDeleteTitle(String name);
+
+  /// Body of the delete confirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'S3 stops serving it. The dataset {dataset} and its objects stay on the pool.'**
+  String s3BucketDeleteBody(String dataset);
+
+  /// Where the S3 service listens by default.
+  ///
+  /// In en, this message translates to:
+  /// **'Listens on every address, port 9000 (HTTP)'**
+  String get s3ListensDefault;
+
+  /// Where the S3 service listens.
+  ///
+  /// In en, this message translates to:
+  /// **'Listens on {addresses}'**
+  String s3Listens(String addresses);
+
+  /// Heading of the S3 access key list.
+  ///
+  /// In en, this message translates to:
+  /// **'Access keys'**
+  String get s3Keys;
+
+  /// Shown when there are no access keys.
+  ///
+  /// In en, this message translates to:
+  /// **'No access keys yet'**
+  String get s3NoKeys;
+
+  /// Creates an S3 access key.
+  ///
+  /// In en, this message translates to:
+  /// **'Add access key'**
+  String get s3AddKey;
+
+  /// Title of the dialog showing the new secret.
+  ///
+  /// In en, this message translates to:
+  /// **'Access key created'**
+  String get s3KeyCreatedTitle;
+
+  /// Warns that the secret is shown once.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the secret now. It is not shown again.'**
+  String get s3KeyCreatedBody;
+
+  /// Label of the S3 access key id.
+  ///
+  /// In en, this message translates to:
+  /// **'Access key ID'**
+  String get s3AccessKeyId;
+
+  /// Label of the S3 secret.
+  ///
+  /// In en, this message translates to:
+  /// **'Secret access key'**
+  String get s3SecretKey;
+
+  /// Confirmation after copying a value.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} copied'**
+  String s3Copied(String label);
+
+  /// Menu entry that disables a key.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable'**
+  String get s3KeyDisable;
+
+  /// Menu entry that enables a key.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable'**
+  String get s3KeyEnable;
+
+  /// Confirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Access key disabled'**
+  String get s3KeyDisabled;
+
+  /// Confirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Access key enabled'**
+  String get s3KeyEnabled;
+
+  /// Confirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Access key deleted'**
+  String get s3KeyDeleted;
+
+  /// Title of the delete confirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete access key {name}?'**
+  String s3KeyDeleteTitle(String name);
+
+  /// Body of the delete confirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Clients using it can no longer sign in.'**
+  String get s3KeyDeleteBody;
+
+  /// Access key status.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get s3KeyExpired;
+
+  /// Access key status.
+  ///
+  /// In en, this message translates to:
+  /// **'Account missing'**
+  String get s3KeyUserMissing;
+
+  /// Access key status after a restore without the secret seed.
+  ///
+  /// In en, this message translates to:
+  /// **'Secret lost, make a new key'**
+  String get s3KeySecretLost;
+
+  /// Banner on the object storage screen.
+  ///
+  /// In en, this message translates to:
+  /// **'The S3 service is stopped, so clients can\'t reach these buckets.'**
+  String get s3ServiceStopped;
 }
 
 class _AppLocalizationsDelegate

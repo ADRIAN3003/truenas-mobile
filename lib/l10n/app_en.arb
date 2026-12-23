@@ -5275,5 +5275,10 @@
   "dashboardUptime": "up {time}",
   "@dashboardUptime": {"placeholders": {"time": {"type": "String"}}},
   "commonYes": "Yes",
-  "commonNo": "No"
+  "commonNo": "No",
+  "updateProfileTitle": "Update profile",
+  "updateProfileValue": "Update profile: {profile}",
+  "@updateProfileValue": {"placeholders": {"profile": {"type": "String"}}},
+  "updateProfileNote": "Only releases rated for it are offered.",
+  "updateProfileChanged": "Update profile changed"
 }

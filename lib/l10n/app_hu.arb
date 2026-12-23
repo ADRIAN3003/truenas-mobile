@@ -1069,5 +1069,10 @@
   "storageTasksFailed": "{count, plural, =1{1 feladat sikertelen} other{{count} feladat sikertelen}}",
   "dashboardUptime": "{time} óta fut",
   "commonYes": "Igen",
-  "commonNo": "Nem"
+  "commonNo": "Nem",
+  "updateProfileTitle": "Frissítési profil",
+  "updateProfileValue": "Frissítési profil: {profile}",
+  "@updateProfileValue": {"placeholders": {"profile": {"type": "String"}}},
+  "updateProfileNote": "Csak az ehhez minősített kiadásokat ajánlja fel.",
+  "updateProfileChanged": "Frissítési profil módosítva"
 }

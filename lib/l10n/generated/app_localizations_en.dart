@@ -3973,4 +3973,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonNo => 'No';
+
+  @override
+  String get updateProfileTitle => 'Update profile';
+
+  @override
+  String updateProfileValue(String profile) {
+    return 'Update profile: $profile';
+  }
+
+  @override
+  String get updateProfileNote => 'Only releases rated for it are offered.';
+
+  @override
+  String get updateProfileChanged => 'Update profile changed';
 }

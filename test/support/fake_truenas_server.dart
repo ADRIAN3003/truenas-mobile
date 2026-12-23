@@ -75,6 +75,9 @@ class FakeTrueNasServer {
   /// Every method call received, with its params.
   final calls = <(String, List<dynamic>)>[];
 
+  /// The update profile in `update.config` (25.10 and newer).
+  String updateProfile = 'GENERAL';
+
   /// Datasets served by `pool.dataset.query`; create and delete change them.
   final datasets = <Map<String, dynamic>>[
     _dataset('tank', 1000, 3000),
@@ -1144,7 +1147,13 @@ class FakeTrueNasServer {
                 for (final m
                     in legacy
                         ? ['check_available', 'update']
-                        : ['status', 'run'])
+                        : [
+                            'status',
+                            'run',
+                            'config',
+                            'update',
+                            'profile_choices',
+                          ])
                   'update.$m': <String, dynamic>{},
             };
           case 'reporting.netdata_graphs' || 'reporting.graphs':
@@ -1668,8 +1677,27 @@ class FakeTrueNasServer {
                 : availableUpdate == null
                 ? {'status': 'UNAVAILABLE'}
                 : {'status': 'AVAILABLE', 'version': availableUpdate};
+          case 'update.update' when !legacy:
+            updateProfile = (params.first as Map)['profile'] as String;
+            result = {'id': 1, 'autocheck': true, 'profile': updateProfile};
           case 'update.run' || 'update.update':
             result = _job();
+          case 'update.config':
+            result = {'id': 1, 'autocheck': true, 'profile': updateProfile};
+          case 'update.profile_choices':
+            result = {
+              for (final (id, name, available) in [
+                ('DEVELOPER', 'Developer', false),
+                ('EARLY_ADOPTER', 'Early Adopter', true),
+                ('GENERAL', 'General', true),
+              ])
+                id: {
+                  'name': name,
+                  'footnote': '',
+                  'description': '$name releases.',
+                  'available': available,
+                },
+            };
           case 'boot.environment.query':
             result = bootEnvironments;
           case 'boot.environment.activate':

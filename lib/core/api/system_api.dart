@@ -161,6 +161,37 @@ class SystemApi {
     );
   }
 
+  /// The update profile (release train choice); null on servers without it
+  /// (25.04, where `update.update` installs an update instead).
+  Future<UpdateProfiles?> updateProfiles() async {
+    if (!await _catalog.has('update.profile_choices')) return null;
+    final String current;
+    try {
+      final config = asMap(await _client.call('update.config'));
+      current = (config['profile'] ?? '').toString();
+    } catch (_) {
+      return null;
+    }
+    if (current.isEmpty) return null;
+    var choices = const <UpdateProfile>[];
+    try {
+      choices = [
+        for (final e in asMap(
+          await _client.call('update.profile_choices'),
+        ).entries)
+          UpdateProfile.fromJson(e.key, asMap(e.value)),
+      ];
+    } catch (_) {
+      // Offline: still say which profile is set.
+    }
+    return UpdateProfiles(current: current, choices: choices);
+  }
+
+  /// Only for servers where [updateProfiles] answered.
+  Future<void> setUpdateProfile(String id) => _client.call('update.update', [
+    {'profile': id},
+  ]);
+
   /// Downloads and applies the update, then reboots unless [reboot] is off
   /// (the update then takes effect at the next restart). Returns the job id;
   /// the connection drops when the server restarts.

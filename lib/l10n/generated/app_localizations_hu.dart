@@ -3945,4 +3945,19 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get commonNo => 'Nem';
+
+  @override
+  String get updateProfileTitle => 'Frissítési profil';
+
+  @override
+  String updateProfileValue(String profile) {
+    return 'Frissítési profil: $profile';
+  }
+
+  @override
+  String get updateProfileNote =>
+      'Csak az ehhez minősített kiadásokat ajánlja fel.';
+
+  @override
+  String get updateProfileChanged => 'Frissítési profil módosítva';
 }

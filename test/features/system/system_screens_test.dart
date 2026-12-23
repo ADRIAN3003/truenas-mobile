@@ -40,9 +40,10 @@ void main() {
 
   setUp(() => HttpOverrides.global = null);
 
-  Future<void> connect(WidgetTester tester) async {
+  Future<void> connect(WidgetTester tester, {bool legacy = false}) async {
     await tester.runAsync(() async {
       server = await FakeTrueNasServer.start();
+      server.legacy = legacy;
       final (s, _) = await connectToInstance(
         ServerInstance(
           id: '1',
@@ -319,6 +320,35 @@ void main() {
     expect(find.text('truenas_default'), findsOneWidget);
     expect(find.text('Valid until Oct 13, 2026'), findsOneWidget);
     expect(find.text('Expired'), findsOneWidget);
+    await disconnect(tester);
+  });
+
+  testWidgets('shows the update profile and changes it', (tester) async {
+    await connect(tester);
+    await tester.pumpWidget(
+      wrap(UpdatesScreen(session: session, instanceId: '1')),
+    );
+    await settle(tester);
+    await tester.tap(find.text('Update profile: General'));
+    await tester.pumpAndSettle();
+    // Developer is not available to this server, so it is not offered.
+    expect(find.text('Developer'), findsNothing);
+    await tester.tap(find.text('Early Adopter'));
+    await settle(tester);
+    final update = server.calls.lastWhere((c) => c.$1 == 'update.update');
+    expect(update.$2.single, {'profile': 'EARLY_ADOPTER'});
+    expect(find.text('Update profile: Early Adopter'), findsOneWidget);
+    await disconnect(tester);
+  });
+
+  testWidgets('25.04 shows no update profile', (tester) async {
+    await connect(tester, legacy: true);
+    await tester.pumpWidget(
+      wrap(UpdatesScreen(session: session, instanceId: '1')),
+    );
+    await settle(tester);
+    expect(find.text('25.10.8 is available'), findsOneWidget);
+    expect(find.textContaining('Update profile'), findsNothing);
     await disconnect(tester);
   });
 

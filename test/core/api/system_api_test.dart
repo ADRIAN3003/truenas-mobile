@@ -174,6 +174,26 @@ void main() {
     expect((await session.system.checkForUpdate()).rebootRequired, isTrue);
   });
 
+  test('the update profile is listed and changed on 25.10 and newer', () async {
+    await connect();
+    final profiles = (await session.system.updateProfiles())!;
+    expect(profiles.current, 'GENERAL');
+    expect(profiles.selected!.name, 'General');
+    expect(profiles.choices.where((p) => p.available).map((p) => p.id), [
+      'EARLY_ADOPTER',
+      'GENERAL',
+    ]);
+    await session.system.setUpdateProfile('EARLY_ADOPTER');
+    expect(paramsOf('update.update').single, {'profile': 'EARLY_ADOPTER'});
+    expect((await session.system.updateProfiles())!.current, 'EARLY_ADOPTER');
+  });
+
+  test('25.04 has no update profile and is never sent update.update', () async {
+    await connect(legacy: true);
+    expect(await session.system.updateProfiles(), isNull);
+    expect(server.calls.where((c) => c.$1.startsWith('update.')), isEmpty);
+  });
+
   test('boot environments are newest first and can be changed', () async {
     await connect();
     final envs = await session.system.bootEnvironments();

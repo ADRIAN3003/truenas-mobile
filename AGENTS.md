@@ -562,7 +562,11 @@ owner's say-so.
   install and restart later (`applyUpdate(reboot: false)`), and shows "Restart
   now" once an update waits for a restart. Reboot and shutdown both go through
   `confirmPower` (More tab and Updates screen). The job's live progress is the
-  existing `JobKind.systemUpdate`.
+  existing `JobKind.systemUpdate`. Update profile (25.10+): gated on
+  `update.profile_choices`, read from `update.config`, set with
+  `update.update [{profile}]`, which on 25.04 means "install" instead, so never
+  send it without the gate. The choices need the NAS to be online; without them
+  only the set profile is shown. Unconfirmed on a real NAS.
 - All-servers overview (`lib/core/overview/server_overview.dart`,
   `lib/features/instances/servers_overview_screen.dart`): the grid button in the
   server list's app bar (shown with two or more servers) opens one card per

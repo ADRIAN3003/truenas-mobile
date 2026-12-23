@@ -6517,6 +6517,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No'**
   String get commonNo;
+
+  /// No description provided for @updateProfileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update profile'**
+  String get updateProfileTitle;
+
+  /// No description provided for @updateProfileValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Update profile: {profile}'**
+  String updateProfileValue(String profile);
+
+  /// No description provided for @updateProfileNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Only releases rated for it are offered.'**
+  String get updateProfileNote;
+
+  /// No description provided for @updateProfileChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Update profile changed'**
+  String get updateProfileChanged;
 }
 
 class _AppLocalizationsDelegate

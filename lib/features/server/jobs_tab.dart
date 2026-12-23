@@ -103,31 +103,31 @@ class _JobsTabState extends ConsumerState<JobsTab> {
     }
   }
 
-  /// Hides (or, from the snackbar's Undo, shows again) the jobs of [method].
-  Future<void> _setHidden(String method, {required bool hidden}) => ref
-      .read(settingsProvider.notifier)
-      .update(
-        (s) => s.copyWith(
-          hiddenJobMethods: {
-            for (final m in s.hiddenJobMethods)
-              if (m != method) m,
-            if (hidden) method,
-          },
-        ),
-      );
-
   Future<void> _hide(TrueNasJob job) async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
-    await _setHidden(job.method, hidden: true);
+    // Read now: the snackbar's Undo can run after this tab is gone.
+    final settings = ref.read(settingsProvider.notifier);
+    Future<void> setHidden(bool hidden) => settings.update(
+      (s) => s.copyWith(
+        hiddenJobMethods: {
+          for (final m in s.hiddenJobMethods)
+            if (m != job.method) m,
+          if (hidden) job.method,
+        },
+      ),
+    );
+    await setHidden(true);
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
           content: Text(l10n.jobTypeHidden(job.method)),
+          // Flutter keeps a snackbar with an action up until told otherwise.
+          persist: false,
           action: SnackBarAction(
             label: l10n.undo,
-            onPressed: () => _setHidden(job.method, hidden: false),
+            onPressed: () => setHidden(false),
           ),
         ),
       );

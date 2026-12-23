@@ -103,5 +103,16 @@ String newZvolName(String pool, String vm, int index) {
   return '$pool/${safe.isEmpty ? 'vm' : safe}-disk$index';
 }
 
+/// [newZvolName] with the first number, from 1, whose zvol is not among
+/// [paths].
+String freeZvolName(String pool, String vm, Set<Object?> paths) {
+  var index = 1;
+  String name() => newZvolName(pool, vm, index);
+  while (paths.contains('/dev/zvol/${name().replaceAll(' ', '+')}')) {
+    index++;
+  }
+  return name();
+}
+
 /// GiB as bytes.
 int gibToBytes(int gib) => gib * 1024 * 1024 * 1024;

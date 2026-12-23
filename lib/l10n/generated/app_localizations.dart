@@ -482,18 +482,6 @@ abstract class AppLocalizations {
   /// **'Could not connect: {details}'**
   String errorGeneric(String details);
 
-  /// Label for the server host name.
-  ///
-  /// In en, this message translates to:
-  /// **'Hostname'**
-  String get infoHostname;
-
-  /// Label for the TrueNAS version.
-  ///
-  /// In en, this message translates to:
-  /// **'TrueNAS version'**
-  String get infoVersion;
-
   /// Label for the API version in use.
   ///
   /// In en, this message translates to:
@@ -602,12 +590,6 @@ abstract class AppLocalizations {
   /// **'Memory'**
   String get memoryTitle;
 
-  /// Memory usage summary.
-  ///
-  /// In en, this message translates to:
-  /// **'{used} of {total} used'**
-  String memoryUsedOf(String used, String total);
-
   /// Legend label for memory used by services and apps.
   ///
   /// In en, this message translates to:
@@ -619,12 +601,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'ZFS cache'**
   String get memoryArc;
-
-  /// Legend label for free memory.
-  ///
-  /// In en, this message translates to:
-  /// **'Free'**
-  String get memoryFree;
 
   /// Title of the network throughput card.
   ///
@@ -931,12 +907,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{rpm} rpm'**
   String diskRpm(int rpm);
-
-  /// Label of the disk temperature on the disk screen.
-  ///
-  /// In en, this message translates to:
-  /// **'Temperature'**
-  String get diskTemperature;
 
   /// Title of the S.M.A.R.T. card on the disk screen.
   ///
@@ -1358,12 +1328,6 @@ abstract class AppLocalizations {
   /// **'Not encrypted'**
   String get datasetNotEncrypted;
 
-  /// Label marking a dataset as a zvol.
-  ///
-  /// In en, this message translates to:
-  /// **'Zvol'**
-  String get datasetZvol;
-
   /// Menu item that deletes a dataset.
   ///
   /// In en, this message translates to:
@@ -1609,12 +1573,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add share'**
   String get shareCreate;
-
-  /// Title of the share edit dialog.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit share'**
-  String get shareEdit;
 
   /// Field for the SMB share name.
   ///
@@ -1952,6 +1910,12 @@ abstract class AppLocalizations {
   /// **'Stop {name}?'**
   String stopTitle(String name);
 
+  /// Confirmation title for starting an app from a home screen shortcut.
+  ///
+  /// In en, this message translates to:
+  /// **'Start {name}?'**
+  String startTitle(String name);
+
   /// Confirmation body for stopping an app or container.
   ///
   /// In en, this message translates to:
@@ -2077,12 +2041,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{vcpus} vCPU · {memory}'**
   String vmSummary(int vcpus, String memory);
-
-  /// Label for a VM or container that starts on boot.
-  ///
-  /// In en, this message translates to:
-  /// **'Starts on boot'**
-  String get vmAutostart;
 
   /// Label for an Incus virtual machine listed among containers.
   ///
@@ -2894,12 +2852,6 @@ abstract class AppLocalizations {
   /// **'Shell'**
   String get shellTitle;
 
-  /// Shown while the shell starts.
-  ///
-  /// In en, this message translates to:
-  /// **'Opening a shell…'**
-  String get shellConnecting;
-
   /// Shown when the server closes the shell.
   ///
   /// In en, this message translates to:
@@ -3031,6 +2983,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Run now'**
   String get taskRunNow;
+
+  /// Confirmation title for running a task from a home screen shortcut.
+  ///
+  /// In en, this message translates to:
+  /// **'Run {name} now?'**
+  String runTitle(String name);
 
   /// Menu action for a running cloud task.
   ///
@@ -3539,8 +3497,14 @@ abstract class AppLocalizations {
   /// Helper text.
   ///
   /// In en, this message translates to:
-  /// **'For example auto-%Y-%m-%d_%H-%M'**
+  /// **'For example auto-%Y-%m-%d_%H-%M. Separate several with commas.'**
   String get replicationNamingSchemaHint;
+
+  /// Data protection: more snapshot names a push sends besides its snapshot tasks'
+  ///
+  /// In en, this message translates to:
+  /// **'Extra name pattern (optional)'**
+  String get replicationExtraNamingSchema;
 
   /// Shown for tasks that match snapshots by regex.
   ///
@@ -5294,12 +5258,6 @@ abstract class AppLocalizations {
   /// **'Could not share the log'**
   String get logShareFailed;
 
-  /// Label above the stack trace of a log entry.
-  ///
-  /// In en, this message translates to:
-  /// **'Details'**
-  String get logDetails;
-
   /// Button and menu entry that shows an app container's log.
   ///
   /// In en, this message translates to:
@@ -5851,6 +5809,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'That sync task no longer exists.'**
   String get shortcutTaskMissing;
+
+  /// Confirmation text for a home screen shortcut's action while the app lock is on.
+  ///
+  /// In en, this message translates to:
+  /// **'A home screen shortcut asked for this.'**
+  String get shortcutConfirmBody;
 
   /// Virtual machine editor: New virtual machine
   ///
@@ -7009,6 +6973,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Allow any host'**
   String get nvmetAllowAny;
+
+  /// NVMe-oF screens: title of the confirmation before allowing any host
+  ///
+  /// In en, this message translates to:
+  /// **'Allow any host?'**
+  String get nvmetAllowAnyTitle;
+
+  /// NVMe-oF screens: what allowing any host does
+  ///
+  /// In en, this message translates to:
+  /// **'Every computer that can reach this server will be able to connect, and read and write the shared disks.'**
+  String get nvmetAllowAnyBody;
 
   /// NVMe-oF screens: Add host
   ///

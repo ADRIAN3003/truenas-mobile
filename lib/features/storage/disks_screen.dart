@@ -107,12 +107,7 @@ class _DisksScreenState extends State<DisksScreen> {
             if (temperature != null)
               StatusPill(
                 label: l10n.cpuTemperature(temperature.toStringAsFixed(0)),
-                // Drives are rated to about 60 °C; 50 is worth a look.
-                tone: temperature >= 60
-                    ? StatusTone.critical
-                    : temperature >= 50
-                    ? StatusTone.warning
-                    : StatusTone.good,
+                tone: diskTemperatureTone(disk, temperature),
               ),
           ],
         ),

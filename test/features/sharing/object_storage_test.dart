@@ -244,6 +244,38 @@ void main() {
     await disconnect(tester);
   });
 
+  testWidgets('an expired access key cannot be switched on or off', (
+    tester,
+  ) async {
+    await connect(tester);
+    // The middleware refuses any update of a key whose expiry is past, and
+    // calls a disabled one DISABLED rather than EXPIRED.
+    server.s3Keys[0] = {
+      ...server.s3Keys[0],
+      'status': 'EXPIRED',
+      'expires_at': {r'$date': 1700000000000},
+    };
+    server.s3Keys.add({
+      ...server.s3Keys[0],
+      'id': 2,
+      'name': 'old',
+      'enabled': false,
+      'status': 'DISABLED',
+    });
+    await show(tester, S3Screen(session: session));
+
+    final menu = find.byWidgetPredicate((w) => w is PopupMenuButton);
+    for (final i in [0, 1]) {
+      await tap(tester, menu.at(i));
+      expect(find.text('Delete'), findsOneWidget);
+      expect(find.text('Disable'), findsNothing);
+      expect(find.text('Enable'), findsNothing);
+      await tester.tapAt(Offset.zero);
+      await tester.pumpAndSettle();
+    }
+    await disconnect(tester);
+  });
+
   testWidgets('a WebShare share is added, edited and deleted', (tester) async {
     await connect(tester);
     await show(tester, WebShareScreen(session: session));

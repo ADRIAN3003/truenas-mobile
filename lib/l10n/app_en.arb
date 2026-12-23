@@ -284,14 +284,6 @@
       }
     }
   },
-  "infoHostname": "Hostname",
-  "@infoHostname": {
-    "description": "Label for the server host name."
-  },
-  "infoVersion": "TrueNAS version",
-  "@infoVersion": {
-    "description": "Label for the TrueNAS version."
-  },
   "infoApiVersion": "API version",
   "@infoApiVersion": {
     "description": "Label for the API version in use."
@@ -379,18 +371,6 @@
   "@memoryTitle": {
     "description": "Title of the memory card."
   },
-  "memoryUsedOf": "{used} of {total} used",
-  "@memoryUsedOf": {
-    "description": "Memory usage summary.",
-    "placeholders": {
-      "used": {
-        "type": "String"
-      },
-      "total": {
-        "type": "String"
-      }
-    }
-  },
   "memoryServices": "Services",
   "@memoryServices": {
     "description": "Legend label for memory used by services and apps."
@@ -398,10 +378,6 @@
   "memoryArc": "ZFS cache",
   "@memoryArc": {
     "description": "Legend label for memory used by the ZFS ARC cache."
-  },
-  "memoryFree": "Free",
-  "@memoryFree": {
-    "description": "Legend label for free memory."
   },
   "networkTitle": "Network",
   "@networkTitle": {
@@ -659,10 +635,6 @@
         "type": "int"
       }
     }
-  },
-  "diskTemperature": "Temperature",
-  "@diskTemperature": {
-    "description": "Label of the disk temperature on the disk screen."
   },
   "diskSmartTitle": "S.M.A.R.T.",
   "@diskSmartTitle": {
@@ -1016,10 +988,6 @@
   "@datasetNotEncrypted": {
     "description": "Value when a dataset is not encrypted."
   },
-  "datasetZvol": "Zvol",
-  "@datasetZvol": {
-    "description": "Label marking a dataset as a zvol."
-  },
   "datasetDelete": "Delete dataset",
   "@datasetDelete": {
     "description": "Menu item that deletes a dataset."
@@ -1251,10 +1219,6 @@
   "shareCreate": "Add share",
   "@shareCreate": {
     "description": "Button that creates a share."
-  },
-  "shareEdit": "Edit share",
-  "@shareEdit": {
-    "description": "Title of the share edit dialog."
   },
   "shareName": "Share name",
   "@shareName": {
@@ -1543,6 +1507,15 @@
       }
     }
   },
+  "startTitle": "Start {name}?",
+  "@startTitle": {
+    "description": "Confirmation title for starting an app from a home screen shortcut.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "stopBody": "It can't be reached until it is started again.",
   "@stopBody": {
     "description": "Confirmation body for stopping an app or container."
@@ -1665,10 +1638,6 @@
         "type": "String"
       }
     }
-  },
-  "vmAutostart": "Starts on boot",
-  "@vmAutostart": {
-    "description": "Label for a VM or container that starts on boot."
   },
   "containerIsVm": "Incus VM",
   "@containerIsVm": {
@@ -2365,10 +2334,6 @@
   "@shellTitle": {
     "description": "Shell screen title."
   },
-  "shellConnecting": "Opening a shell…",
-  "@shellConnecting": {
-    "description": "Shown while the shell starts."
-  },
   "shellClosed": "The shell has ended.",
   "@shellClosed": {
     "description": "Shown when the server closes the shell."
@@ -2466,6 +2431,15 @@
   "taskRunNow": "Run now",
   "@taskRunNow": {
     "description": "Menu action."
+  },
+  "runTitle": "Run {name} now?",
+  "@runTitle": {
+    "description": "Confirmation title for running a task from a home screen shortcut.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "taskStop": "Stop",
   "@taskStop": {
@@ -2902,9 +2876,13 @@
   "@replicationNamingSchema": {
     "description": "Field label."
   },
-  "replicationNamingSchemaHint": "For example auto-%Y-%m-%d_%H-%M",
+  "replicationNamingSchemaHint": "For example auto-%Y-%m-%d_%H-%M. Separate several with commas.",
   "@replicationNamingSchemaHint": {
     "description": "Helper text."
+  },
+  "replicationExtraNamingSchema": "Extra name pattern (optional)",
+  "@replicationExtraNamingSchema": {
+    "description": "Data protection: more snapshot names a push sends besides its snapshot tasks'"
   },
   "replicationNameRegex": "Snapshots are matched by the pattern {regex}. Change it in the TrueNAS web interface.",
   "@replicationNameRegex": {
@@ -4329,10 +4307,6 @@
   "@logShareFailed": {
     "description": "Snackbar when the share sheet failed."
   },
-  "logDetails": "Details",
-  "@logDetails": {
-    "description": "Label above the stack trace of a log entry."
-  },
   "appLogsTitle": "Logs",
   "@appLogsTitle": {
     "description": "Button and menu entry that shows an app container's log."
@@ -4800,6 +4774,10 @@
   "shortcutTaskMissing": "That sync task no longer exists.",
   "@shortcutTaskMissing": {
     "description": "Snackbar when a shortcut's cloud sync task was deleted."
+  },
+  "shortcutConfirmBody": "A home screen shortcut asked for this.",
+  "@shortcutConfirmBody": {
+    "description": "Confirmation text for a home screen shortcut's action while the app lock is on."
   },
   "vmCreateTitle": "New virtual machine",
   "@vmCreateTitle": {
@@ -5688,6 +5666,14 @@
   "nvmetAllowAny": "Allow any host",
   "@nvmetAllowAny": {
     "description": "NVMe-oF screens: Allow any host"
+  },
+  "nvmetAllowAnyTitle": "Allow any host?",
+  "@nvmetAllowAnyTitle": {
+    "description": "NVMe-oF screens: title of the confirmation before allowing any host"
+  },
+  "nvmetAllowAnyBody": "Every computer that can reach this server will be able to connect, and read and write the shared disks.",
+  "@nvmetAllowAnyBody": {
+    "description": "NVMe-oF screens: what allowing any host does"
   },
   "nvmetAddHost": "Add host",
   "@nvmetAddHost": {

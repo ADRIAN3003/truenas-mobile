@@ -67,6 +67,16 @@ void main() {
     expect(paramsOf('group.delete')[1], {'delete_users': false});
   });
 
+  test('a user without a full name gets the username', () async {
+    await connect();
+    await session.system.createUser(
+      username: 'carol',
+      fullName: '',
+      password: 'pw',
+    );
+    expect((paramsOf('user.create').single as Map)['full_name'], 'carol');
+  });
+
   test('groups count their members', () async {
     await connect();
     final groups = await session.system.groups();
@@ -186,6 +196,16 @@ void main() {
     await session.system.setUpdateProfile('EARLY_ADOPTER');
     expect(paramsOf('update.update').single, {'profile': 'EARLY_ADOPTER'});
     expect((await session.system.updateProfiles())!.current, 'EARLY_ADOPTER');
+  });
+
+  test('a read-only user still sees the profile when offline', () async {
+    await connect();
+    server
+      ..updateReadOnly = true
+      ..failingProfileChoices = true;
+    final profiles = (await session.system.updateProfiles())!;
+    expect(profiles.current, 'GENERAL');
+    expect(profiles.choices, isEmpty);
   });
 
   test('25.04 has no update profile and is never sent update.update', () async {

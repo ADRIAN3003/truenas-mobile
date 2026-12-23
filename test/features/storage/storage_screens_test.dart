@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:truenas_mobile/core/instances/server_instance.dart';
 import 'package:truenas_mobile/core/models/storage.dart';
 import 'package:truenas_mobile/core/session/truenas_session.dart';
+import 'package:truenas_mobile/shared/theme.dart';
+import 'package:truenas_mobile/shared/ui.dart';
 import 'package:truenas_mobile/features/storage/datasets_screen.dart';
 import 'package:truenas_mobile/features/storage/disks_screen.dart';
 import 'package:truenas_mobile/features/storage/disk_screen.dart';
@@ -71,6 +73,26 @@ void main() {
 
     expect(find.text('tank'), findsOneWidget);
     expect(find.text('Disks'), findsOneWidget);
+    await disconnect(tester);
+  });
+
+  testWidgets('an NVMe disk runs hotter than other disks before it warns', (
+    tester,
+  ) async {
+    await connect(tester);
+    StatusTone toneOf(String label) =>
+        tester.widget<StatusPill>(find.widgetWithText(StatusPill, label)).tone;
+    for (final (celsius, tone) in [
+      (60, StatusTone.good),
+      (70, StatusTone.warning),
+      (80, StatusTone.critical),
+    ]) {
+      server.temperatures['nvme0n1'] = celsius;
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(wrap(DisksScreen(session: session)));
+      await settle(tester);
+      expect(toneOf('$celsius °C'), tone, reason: '$celsius °C');
+    }
     await disconnect(tester);
   });
 
@@ -309,6 +331,27 @@ void main() {
     await settle(tester);
     expect(server.datasets.map((d) => d['id']), contains('tank/backups'));
     expect(find.text('backups'), findsOneWidget);
+    await disconnect(tester);
+  });
+
+  testWidgets('a decimal volume size is sent in whole MiB', (tester) async {
+    await connect(tester);
+    await tester.pumpWidget(
+      wrap(DatasetsScreen(session: session, pool: 'tank')),
+    );
+    await settle(tester);
+    await tester.tap(find.text('Create dataset'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Zvol'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('datasetName')), 'disk');
+    await tester.enterText(find.byKey(const Key('datasetSize')), '1.3');
+    await tester.tap(find.text('Create'));
+    await settle(tester);
+    final created =
+        server.calls.lastWhere((c) => c.$1 == 'pool.dataset.create').$2.single
+            as Map;
+    expect(created['volsize'], 1331 * 1024 * 1024);
     await disconnect(tester);
   });
 

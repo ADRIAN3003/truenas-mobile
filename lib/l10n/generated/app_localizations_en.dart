@@ -224,12 +224,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get infoHostname => 'Hostname';
-
-  @override
-  String get infoVersion => 'TrueNAS version';
-
-  @override
   String get infoApiVersion => 'API version';
 
   @override
@@ -292,18 +286,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get memoryTitle => 'Memory';
 
   @override
-  String memoryUsedOf(String used, String total) {
-    return '$used of $total used';
-  }
-
-  @override
   String get memoryServices => 'Services';
 
   @override
   String get memoryArc => 'ZFS cache';
-
-  @override
-  String get memoryFree => 'Free';
 
   @override
   String get networkTitle => 'Network';
@@ -497,9 +483,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String diskRpm(int rpm) {
     return '$rpm rpm';
   }
-
-  @override
-  String get diskTemperature => 'Temperature';
 
   @override
   String get diskSmartTitle => 'S.M.A.R.T.';
@@ -746,9 +729,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get datasetNotEncrypted => 'Not encrypted';
 
   @override
-  String get datasetZvol => 'Zvol';
-
-  @override
   String get datasetDelete => 'Delete dataset';
 
   @override
@@ -906,9 +886,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shareCreate => 'Add share';
-
-  @override
-  String get shareEdit => 'Edit share';
 
   @override
   String get shareName => 'Share name';
@@ -1105,6 +1082,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String startTitle(String name) {
+    return 'Start $name?';
+  }
+
+  @override
   String get stopBody => 'It can\'t be reached until it is started again.';
 
   @override
@@ -1181,9 +1163,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String vmSummary(int vcpus, String memory) {
     return '$vcpus vCPU · $memory';
   }
-
-  @override
-  String get vmAutostart => 'Starts on boot';
 
   @override
   String get containerIsVm => 'Incus VM';
@@ -1678,9 +1657,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shellTitle => 'Shell';
 
   @override
-  String get shellConnecting => 'Opening a shell…';
-
-  @override
   String get shellClosed => 'The shell has ended.';
 
   @override
@@ -1749,6 +1725,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get taskRunNow => 'Run now';
+
+  @override
+  String runTitle(String name) {
+    return 'Run $name now?';
+  }
 
   @override
   String get taskStop => 'Stop';
@@ -2084,7 +2065,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get replicationNamingSchema => 'Snapshot name pattern';
 
   @override
-  String get replicationNamingSchemaHint => 'For example auto-%Y-%m-%d_%H-%M';
+  String get replicationNamingSchemaHint =>
+      'For example auto-%Y-%m-%d_%H-%M. Separate several with commas.';
+
+  @override
+  String get replicationExtraNamingSchema => 'Extra name pattern (optional)';
 
   @override
   String replicationNameRegex(String regex) {
@@ -3224,9 +3209,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logShareFailed => 'Could not share the log';
 
   @override
-  String get logDetails => 'Details';
-
-  @override
   String get appLogsTitle => 'Logs';
 
   @override
@@ -3577,6 +3559,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shortcutTaskMissing => 'That sync task no longer exists.';
+
+  @override
+  String get shortcutConfirmBody => 'A home screen shortcut asked for this.';
 
   @override
   String get vmCreateTitle => 'New virtual machine';
@@ -4267,6 +4252,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nvmetAllowAny => 'Allow any host';
+
+  @override
+  String get nvmetAllowAnyTitle => 'Allow any host?';
+
+  @override
+  String get nvmetAllowAnyBody =>
+      'Every computer that can reach this server will be able to connect, and read and write the shared disks.';
 
   @override
   String get nvmetAddHost => 'Add host';

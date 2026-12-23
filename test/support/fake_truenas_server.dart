@@ -246,6 +246,16 @@ class FakeTrueNasServer {
   /// Graphs the server does not list, e.g. `cputemp` on a VM.
   final hiddenGraphs = <String>{};
 
+  /// A user who may look at the update settings but not change them.
+  bool updateReadOnly = false;
+
+  /// `update.profile_choices` answers with an error, as when the NAS is
+  /// offline.
+  bool failingProfileChoices = false;
+
+  /// What `disk.temperatures` answers, in Celsius.
+  final temperatures = <String, num?>{'sda': 34, 'nvme0n1': null};
+
   /// `pool.query` answers with an error instead of the pools.
   bool failingPools = false;
 
@@ -642,6 +652,9 @@ class FakeTrueNasServer {
       'status': {'state': 'STOPPED', 'pid': null, 'domain_state': 'SHUTOFF'},
     },
   ];
+
+  /// The zvols `vm.device.disk_choices` offers.
+  final diskChoices = <String, String>{'/dev/zvol/tank/win11': 'tank/win11'};
 
   /// Devices of the VMs, served by `vm.device.query`.
   final vmDevices = <Map<String, dynamic>>[
@@ -1144,6 +1157,9 @@ class FakeTrueNasServer {
   /// Paths of WebSocket connections, e.g. `/api/v25.10.5`.
   final connectedPaths = <String>[];
 
+  /// Answer `core.get_methods` for a service with an error.
+  bool failingMethodLookups = false;
+
   /// Refuse calls other than `auth.*` before login, like the middleware.
   bool requireLogin = false;
 
@@ -1300,6 +1316,19 @@ class FakeTrueNasServer {
             result = null;
           case 'core.get_methods' when params.isEmpty:
             result = methodDocs;
+          case 'core.get_methods' when failingMethodLookups:
+            socket.add(
+              jsonEncode({
+                'jsonrpc': '2.0',
+                'id': message['id'],
+                'error': {
+                  'code': -32001,
+                  'message': 'Method call error',
+                  'data': {'reason': '[EFAULT] Try again'},
+                },
+              }),
+            );
+            return;
           case 'core.get_methods':
             final service = params.first as String;
             result = <String, dynamic>{
@@ -1427,7 +1456,7 @@ class FakeTrueNasServer {
                             'status',
                             'run',
                             'config',
-                            'update',
+                            if (!updateReadOnly) 'update',
                             'profile_choices',
                           ])
                   'update.$m': <String, dynamic>{},
@@ -1834,7 +1863,7 @@ class FakeTrueNasServer {
                   }
                 : {'enp1s0': 'enp1s0', 'br0': 'br0'};
           case 'vm.device.disk_choices':
-            result = {'/dev/zvol/tank/win11': 'tank/win11'};
+            result = diskChoices;
           case 'vm.device.bind_choices':
             result = {'0.0.0.0': '0.0.0.0'};
           case 'vm.start' || 'vm.poweroff':
@@ -2144,6 +2173,19 @@ class FakeTrueNasServer {
             result = _job();
           case 'update.config':
             result = {'id': 1, 'autocheck': true, 'profile': updateProfile};
+          case 'update.profile_choices' when failingProfileChoices:
+            socket.add(
+              jsonEncode({
+                'jsonrpc': '2.0',
+                'id': message['id'],
+                'error': {
+                  'code': -32001,
+                  'message': 'Method call error',
+                  'data': {'reason': '[ENETUNREACH] Offline'},
+                },
+              }),
+            );
+            return;
           case 'update.profile_choices':
             result = {
               for (final (id, name, available) in [
@@ -2281,7 +2323,7 @@ class FakeTrueNasServer {
           case 'disk.smart_attributes':
             result = params.first == 'sda' ? smartAttributeRows : [];
           case 'disk.temperatures':
-            result = {'sda': 34, 'nvme0n1': null};
+            result = temperatures;
           case 'alert.list':
             result = alerts;
           case 'alert.list_categories':
@@ -2729,8 +2771,8 @@ Map<String, dynamic> sampleReportingData(String name, String? identifier) {
   ];
   final (legend, data) = switch (name) {
     'cpu' => (
-      ['user', 'system', 'idle'],
-      rows((i) => [10.0 + i, 5.0, 80.0 - i]),
+      ['cpu', 'cpu0', 'cpu1'],
+      rows((i) => [15.0 + i, 30.0 + i, 40.0 + i]),
     ),
     'cputemp' => (['cpu0', 'cpu1'], rows((i) => [40.0 + i, 42.0 + i])),
     'interface' => (

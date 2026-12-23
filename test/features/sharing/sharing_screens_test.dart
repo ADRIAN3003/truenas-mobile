@@ -314,12 +314,25 @@ void main() {
     await press(tester, find.widgetWithText(FilledButton, 'Remove'));
     expect(sent('nvmet.host_subsys.delete').single, [8]);
 
+    // Opening the disks to the whole network asks first.
     await press(tester, find.text('Allow any host'));
+    await press(tester, find.widgetWithText(TextButton, 'Cancel'));
+    expect(sent('nvmet.subsys.update'), isEmpty);
+    await press(tester, find.text('Allow any host'));
+    await press(tester, find.widgetWithText(FilledButton, 'Allow any host'));
     expect(sent('nvmet.subsys.update').single, [
       1,
       {'allow_any_host': true},
     ]);
     expect(find.byTooltip('Add host'), findsNothing);
+
+    // Closing it again does not.
+    await press(tester, find.text('Allow any host'));
+    expect(sent('nvmet.subsys.update').last, [
+      1,
+      {'allow_any_host': false},
+    ]);
+    expect(find.byTooltip('Add host'), findsOneWidget);
 
     await press(tester, find.byWidgetPredicate((w) => w is PopupMenuButton));
     await press(tester, find.text('Delete subsystem'));

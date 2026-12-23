@@ -10,14 +10,17 @@ import 'package:truenas_mobile/core/instances/instances_provider.dart';
 import 'package:truenas_mobile/core/instances/server_instance.dart';
 import 'package:truenas_mobile/core/quick_actions/quick_actions.dart';
 import 'package:truenas_mobile/core/review/review_service.dart';
+import 'package:truenas_mobile/core/security/biometric_auth.dart';
 import 'package:truenas_mobile/core/settings/app_settings.dart';
 import 'package:truenas_mobile/core/settings/settings_provider.dart';
 import 'package:truenas_mobile/core/widgets/home_widgets.dart';
+import 'package:truenas_mobile/features/lock/app_lock_gate.dart';
 import 'package:truenas_mobile/features/server/server_screen.dart';
 import 'package:truenas_mobile/shared/glass.dart';
 import 'package:truenas_mobile/shared/theme.dart';
 import 'package:truenas_mobile/l10n/generated/app_localizations.dart';
 
+import '../../support/biometric_fakes.dart';
 import '../../support/fake_truenas_server.dart';
 import '../../support/home_widget_fakes.dart';
 import '../../support/memory_store.dart';
@@ -49,6 +52,7 @@ void main() {
     void Function(FakeTrueNasServer server)? before,
     bool openAlertsOnStart = false,
     QuickAction? quickAction,
+    TransitionBuilder? builder,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -86,6 +90,7 @@ void main() {
           container: container,
           child: MaterialApp(
             theme: buildAppTheme(Brightness.light, platform: platform),
+            builder: builder,
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: fromList
@@ -322,6 +327,51 @@ void main() {
       expect(find.text('Started Photos to B2'), findsOneWidget);
       await close(tester);
     });
+
+    for (final (kind, target, method, question, button) in [
+      (
+        QuickActionKind.appStart,
+        'jellyfin',
+        'app.start',
+        'Start jellyfin?',
+        'Start',
+      ),
+      (
+        QuickActionKind.cloudSyncRun,
+        '1',
+        'cloudsync.sync',
+        'Run Photos to B2 now?',
+        'Run now',
+      ),
+    ]) {
+      testWidgets('with the app lock, $method waits for unlock and a yes', (
+        tester,
+      ) async {
+        final auth = FakeBiometricAuth(passes: false);
+        await open(
+          tester,
+          const Size(400, 800),
+          quickAction: shortcut(kind, target),
+          settings: const AppSettings(appLock: true),
+          overrides: [biometricAuthProvider.overrideWithValue(auth)],
+          builder: (context, child) => AppLockGate(child: child!),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('TrueNAS Mobile is locked'), findsOneWidget);
+        expect(calledMethods(), isNot(contains(method)));
+
+        auth.passes = true;
+        await tester.tap(find.text('Unlock'));
+        await tester.pumpAndSettle();
+        expect(find.text(question), findsOneWidget);
+        expect(calledMethods(), isNot(contains(method)));
+
+        await tester.tap(find.widgetWithText(FilledButton, button));
+        await settle(tester);
+        expect(calledMethods(), contains(method));
+        await close(tester);
+      });
+    }
 
     testWidgets('says so when its cloud sync task is gone', (tester) async {
       await open(

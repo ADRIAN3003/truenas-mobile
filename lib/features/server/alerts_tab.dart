@@ -70,16 +70,22 @@ class _AlertsTabState extends ConsumerState<AlertsTab> {
     }
   }
 
-  Future<void> _toggle(TrueNasAlert alert) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final l10n = AppLocalizations.of(context);
+  /// The Undo of a snackbar can run after this screen is gone, so it passes
+  /// the [messenger] and [l10n] it captured while there was a context.
+  Future<void> _toggle(
+    TrueNasAlert alert, {
+    ScaffoldMessengerState? messenger,
+    AppLocalizations? l10n,
+  }) async {
+    messenger ??= ScaffoldMessenger.of(context);
+    l10n ??= AppLocalizations.of(context);
     try {
       if (alert.dismissed) {
         await widget.session.restoreAlert(alert.id);
       } else {
         await widget.session.dismissAlert(alert.id);
       }
-      await _load();
+      if (mounted) await _load();
     } catch (error) {
       messenger.showSnackBar(
         SnackBar(content: Text(describeConnectError(l10n, error))),
@@ -94,7 +100,7 @@ class _AlertsTabState extends ConsumerState<AlertsTab> {
     setState(() => _swiped.add(alert.id));
     // The row must be gone from the tree before a quick failure brings it back.
     await WidgetsBinding.instance.endOfFrame;
-    await _toggle(alert);
+    await _toggle(alert, messenger: messenger, l10n: l10n);
     if (!mounted) return;
     setState(() => _swiped.remove(alert.id));
     final now = _alerts?.where((a) => a.id == alert.id).firstOrNull;
@@ -107,11 +113,11 @@ class _AlertsTabState extends ConsumerState<AlertsTab> {
           content: Text(
             now.dismissed ? l10n.alertWasDismissed : l10n.alertWasRestored,
           ),
+          // Flutter keeps a snackbar with an action up until told otherwise.
+          persist: false,
           action: SnackBarAction(
             label: l10n.undo,
-            onPressed: () {
-              if (mounted) _toggle(now);
-            },
+            onPressed: () => _toggle(now, messenger: messenger, l10n: l10n),
           ),
         ),
       );

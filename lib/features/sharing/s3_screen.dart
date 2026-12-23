@@ -296,6 +296,11 @@ class _KeyTile extends StatelessWidget {
       'SECRET_LOST' => l10n.s3KeySecretLost,
       final other => other,
     };
+    // The server refuses to change a key whose expiry is past. A disabled one
+    // is reported as DISABLED, so the date counts too.
+    final expired =
+        accessKey.status == 'EXPIRED' ||
+        (accessKey.expiresAt?.isBefore(DateTime.now()) ?? false);
     return DetailRow(
       leading: const IconTile(
         Icons.key_rounded,
@@ -306,10 +311,11 @@ class _KeyTile extends StatelessWidget {
       trailing: AppPopupMenu<bool>(
         onSelected: (delete) => onAction(accessKey, delete),
         entries: [
-          menuEntry(
-            false,
-            accessKey.enabled ? l10n.s3KeyDisable : l10n.s3KeyEnable,
-          ),
+          if (!expired)
+            menuEntry(
+              false,
+              accessKey.enabled ? l10n.s3KeyDisable : l10n.s3KeyEnable,
+            ),
           menuEntry(true, l10n.delete, destructive: true),
         ],
       ),

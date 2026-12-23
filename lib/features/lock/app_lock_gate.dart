@@ -118,7 +118,12 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
     final showing = enabled && (_locked || _covered);
     return Stack(
       children: [
-        ExcludeSemantics(excluding: showing, child: widget.child),
+        // Locked, not merely covered: a notification pulled down keeps the
+        // keyboard where it was.
+        ExcludeFocus(
+          excluding: enabled && _locked,
+          child: ExcludeSemantics(excluding: showing, child: widget.child),
+        ),
         if (showing)
           Positioned.fill(
             child: LockScreen(

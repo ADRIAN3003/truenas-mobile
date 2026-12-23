@@ -15,6 +15,7 @@ import 'package:truenas_mobile/features/server/jobs_tab.dart';
 import 'package:truenas_mobile/l10n/generated/app_localizations.dart';
 import 'package:truenas_mobile/shared/theme.dart';
 import 'package:truenas_mobile/shared/ui.dart';
+import 'package:truenas_mobile/features/storage/storage_helpers.dart';
 
 import '../../support/alert_fakes.dart';
 import '../../support/fake_truenas_server.dart';
@@ -84,7 +85,11 @@ void main() {
       wrap(
         DashboardTab(
           session: session,
-          info: const {'hostname': 'nas', 'version': '25.10.7'},
+          info: const {
+            'hostname': 'nas',
+            'version': '25.10.7',
+            'uptime_seconds': 93600,
+          },
           onOpenAlerts: () {},
         ),
       ),
@@ -102,6 +107,9 @@ void main() {
     expect(find.text('tank'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('1.0 Mb/s'), 200);
     expect(find.text('In'), findsOneWidget);
+    // The header may cut the uptime off; the System card has it whole.
+    await tester.scrollUntilVisible(find.text('Uptime'), 200);
+    expect(find.widgetWithText(InfoRow, '1d 2h 0m'), findsOneWidget);
     expect(
       server.subscriptions,
       containsAll(['reporting.realtime', 'alert.list']),
@@ -238,6 +246,59 @@ void main() {
     await disconnect(tester);
   });
 
+  /// Swipes the first alert away, which shows the snackbar with Undo.
+  Future<void> swipeAway(WidgetTester tester) async {
+    await tester.drag(
+      find.text('Pool tank state is DEGRADED'),
+      const Offset(-600, 0),
+    );
+    await tester.pumpAndSettle();
+    await settle(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('Alert dismissed'), findsOneWidget);
+  }
+
+  testWidgets('the Undo snackbar of an alert closes by itself', (tester) async {
+    await connect(tester);
+    await tester.pumpWidget(wrap(AlertsTab(session: session)));
+    await settle(tester);
+    await swipeAway(tester);
+
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    expect(find.text('Alert dismissed'), findsNothing);
+    await disconnect(tester);
+  });
+
+  testWidgets('Undo still works after leaving the alerts', (tester) async {
+    await connect(tester);
+    await tester.pumpWidget(wrap(AlertsTab(session: session)));
+    await settle(tester);
+    await swipeAway(tester);
+
+    await tester.pumpWidget(wrap(const SizedBox()));
+    await tester.tap(find.text('Undo'));
+    await settle(tester);
+    await tester.pumpAndSettle();
+    expect(server.alerts.first['dismissed'], isFalse);
+    await disconnect(tester);
+  });
+
+  testWidgets('a failed Undo after leaving the alerts says so', (tester) async {
+    await connect(tester);
+    await tester.pumpWidget(wrap(AlertsTab(session: session)));
+    await settle(tester);
+    await swipeAway(tester);
+
+    await tester.pumpWidget(wrap(const SizedBox()));
+    await tester.runAsync(session.close);
+    await tester.tap(find.text('Undo'));
+    await settle(tester);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Connection is closed'), findsOneWidget);
+    await disconnect(tester);
+  });
+
   testWidgets('a kind of alert can be muted and unmuted', (tester) async {
     await connect(tester);
     final container = ProviderContainer(
@@ -345,6 +406,54 @@ void main() {
       tester.getTopLeft(find.text('Scrub · tank')).dy,
       lessThan(tester.getTopLeft(find.text('cronjob.run')).dy),
     );
+    await disconnect(tester);
+  });
+
+  testWidgets('the Undo of a hidden job type outlives the list', (
+    tester,
+  ) async {
+    await connect(tester);
+    final container = ProviderContainer(
+      overrides: [
+        settingsRepositoryProvider.overrideWithValue(
+          SettingsRepository(MemoryStore()),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    Widget app(Widget body) => UncontrolledProviderScope(
+      container: container,
+      child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(body: body),
+      ),
+    );
+    Future<void> hide() async {
+      await tester.tap(find.byType(PopupMenuButton<bool>).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Hide this type of job'));
+      await tester.pumpAndSettle();
+      await settle(tester);
+      expect(find.text('Undo'), findsOneWidget);
+    }
+
+    await tester.pumpWidget(app(JobsTab(session: session)));
+    await settle(tester);
+    await hide();
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    expect(find.text('Undo'), findsNothing);
+
+    container
+        .read(settingsProvider.notifier)
+        .update((s) => s.copyWith(hiddenJobMethods: {}));
+    await settle(tester);
+    await hide();
+    await tester.pumpWidget(app(const SizedBox()));
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(container.read(settingsProvider).hiddenJobMethods, isEmpty);
     await disconnect(tester);
   });
 

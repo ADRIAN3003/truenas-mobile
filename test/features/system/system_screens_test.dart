@@ -262,6 +262,23 @@ void main() {
     await disconnect(tester);
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
+  testWidgets('a user cannot lose the full name', (tester) async {
+    await connect(tester);
+    await tester.pumpWidget(wrap(UsersScreen(session: session)));
+    await settle(tester);
+    await tester.tap(find.text('alice'));
+    await settle(tester);
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Full name'),
+      ' ',
+    );
+    await tester.tap(find.text('Save'));
+    await settle(tester);
+    expect(find.text('Required'), findsOneWidget);
+    expect(server.calls.where((c) => c.$1 == 'user.update'), isEmpty);
+    await disconnect(tester);
+  });
+
   testWidgets('a user with no changes saves nothing', (tester) async {
     await connect(tester);
     await tester.pumpWidget(wrap(UsersScreen(session: session)));

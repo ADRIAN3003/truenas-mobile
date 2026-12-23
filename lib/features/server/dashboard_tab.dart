@@ -250,11 +250,18 @@ class _SystemCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final memory = info['physmem'];
+    final uptime = info['uptime_seconds'];
     final facts = <(String, String?)>[
       (l10n.infoApiVersion, session.apiVersion),
       (l10n.infoModel, info['model']?.toString()),
       (l10n.infoCores, info['cores']?.toString()),
       (l10n.infoMemory, memory is num ? formatBytes(memory) : null),
+      (
+        l10n.infoUptime,
+        uptime is num
+            ? formatDuration(Duration(seconds: uptime.round()))
+            : null,
+      ),
       (l10n.infoSignedInAs, session.userInfo?['pw_name']?.toString()),
     ];
     return _DashCard(

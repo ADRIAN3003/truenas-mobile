@@ -31,7 +31,6 @@ class WorkloadsApi {
 
   final JsonRpcClient _client;
   final MethodCatalog _catalog;
-  ContainerBackend? _backend;
 
   /// Calls a job method and waits for it to finish.
   Future<void> _job(
@@ -498,7 +497,7 @@ class WorkloadsApi {
       : {'virt_instance_id': c.id};
 
   Future<ContainerBackend> containerBackend() async =>
-      _backend ??= await _catalog.has('container.query')
+      await _catalog.has('container.query')
       ? ContainerBackend.containers
       : await _catalog.has('virt.instance.query')
       ? ContainerBackend.incus

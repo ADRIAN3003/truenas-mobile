@@ -10,7 +10,6 @@ class StorageApi {
 
   final JsonRpcClient _client;
   final MethodCatalog _catalog;
-  String? _snapshotService;
 
   Future<List<PoolDetail>> pools() async {
     final result = await _client.call('pool.query') as List<dynamic>;
@@ -64,7 +63,7 @@ class StorageApi {
   ]);
 
   /// `pool.snapshot` on 25.10 and newer, `zfs.snapshot` on 25.04.
-  Future<String> _snapshots() async => _snapshotService ??=
+  Future<String> _snapshots() async =>
       await _catalog.firstWith(['pool.snapshot', 'zfs.snapshot'], 'query') ??
       'pool.snapshot';
 

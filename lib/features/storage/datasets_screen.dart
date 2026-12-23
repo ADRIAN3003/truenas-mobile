@@ -197,12 +197,12 @@ class _CreateDatasetDialogState extends State<_CreateDatasetDialog> {
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
     final name = '$_parent/${_name.text.trim()}';
+    // A volume's size must be a multiple of its block size: whole MiB are.
     final size = _volume
-        ? (double.parse(_size.text.trim().replaceAll(',', '.')) *
-                  1024 *
-                  1024 *
-                  1024)
-              .round()
+        ? (double.parse(_size.text.trim().replaceAll(',', '.')) * 1024)
+                  .round() *
+              1024 *
+              1024
         : null;
     Navigator.pop(context, _CreateRequest(name, size));
   }

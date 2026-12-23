@@ -113,17 +113,28 @@ void main() {
       expect(data.mean(), [40, 42, null]);
     });
 
-    test('cpu usage is everything but idle, and a short row is a gap', () {
+    test('cpu usage is the total column, and a short row is a gap', () {
       final data = parse({
         'name': 'cpu',
-        'legend': ['time', 'user', 'system', 'idle'],
+        'legend': ['time', 'cpu', 'cpu0', 'cpu1'],
         'data': [
-          [1, 10, 5, 85],
-          [2, 60, 50, 0],
+          [1, 15, 10, 30],
+          [2, 101, 100, 100],
           [3],
         ],
       });
       expect(data.cpuUsage(), [15, 100, null]);
+    });
+
+    test('cpu usage without a total is the mean of the cores', () {
+      final data = parse({
+        'name': 'cpu',
+        'legend': ['time', 'cpu0', 'cpu1'],
+        'data': [
+          [1, 10, 30],
+        ],
+      });
+      expect(data.cpuUsage(), [20]);
     });
 
     test('an empty answer is empty', () {

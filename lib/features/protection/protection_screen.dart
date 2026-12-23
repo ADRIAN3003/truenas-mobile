@@ -436,43 +436,11 @@ class _NewSnapshotTaskDialogState extends State<_NewSnapshotTaskDialog> {
                     value: _schedule,
                     onChanged: (s) => setState(() => _schedule = s!),
                   ),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      SizedBox(
-                        width: 96,
-                        child: TextField(
-                          controller: _keep,
-                          keyboardType: TextInputType.number,
-                          decoration: InputDecoration(
-                            labelText: l10n.snapshotTaskKeepFor,
-                          ),
-                          onChanged: (_) => setState(() {}),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: DropdownButtonFormField<LifetimeUnit>(
-                          style: Theme.of(context).textTheme.bodyLarge,
-                          initialValue: _unit,
-                          isExpanded: true,
-                          items: [
-                            for (final u in LifetimeUnit.values)
-                              DropdownMenuItem(
-                                value: u,
-                                child: Text(switch (u) {
-                                  LifetimeUnit.hour => l10n.unitHours,
-                                  LifetimeUnit.day => l10n.unitDays,
-                                  LifetimeUnit.week => l10n.unitWeeks,
-                                  LifetimeUnit.month => l10n.unitMonths,
-                                  LifetimeUnit.year => l10n.unitYears,
-                                }),
-                              ),
-                          ],
-                          onChanged: (u) => setState(() => _unit = u!),
-                        ),
-                      ),
-                    ],
+                  LifetimeFields(
+                    keep: _keep,
+                    unit: _unit,
+                    onUnit: (u) => setState(() => _unit = u),
+                    onChanged: () => setState(() {}),
                   ),
                 ],
               ),

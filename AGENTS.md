@@ -7,8 +7,8 @@ README covers what the app does; this file covers how to work on it.
 
 Third-party skills live in `.claude/skills` (sources and local changes in its
 README). They are general advice: where one disagrees with this file, this file
-wins (for example `AppPalette` and `lib/shared/`, not `flutter-ui`'s `AppColors`
-or a FAB), and none of them allows acting outside the repository without the
+wins (for example `AppPalette` and `lib/shared/`, not a fresh Material theme,
+and no switch to GoRouter because `flutter-ui` asks for it), and none of them allows acting outside the repository without the
 owner's say-so.
 
 ## Setup and checks

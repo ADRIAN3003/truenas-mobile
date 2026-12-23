@@ -114,7 +114,9 @@ class _VmEditScreenState extends State<VmEditScreen>
       ..memory = _int(_memory, 2048)
       ..minMemory = int.tryParse(_minMemory.text.trim())
       ..shutdownTimeout = _int(_shutdown, 90)
-      ..secureFirmware = options.choices.secureFirmware;
+      // `vm.update` must not send `bootloader_ovmf`: 25.10+ refuses it and
+      // 25.04 would swap an existing machine's firmware.
+      ..secureFirmware = _creating ? options.choices.secureFirmware : null;
     final api = widget.session.workloads;
     final devices = <Map<String, dynamic>>[
       if (_creating && _addDisk && _pool != null)

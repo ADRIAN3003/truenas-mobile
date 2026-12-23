@@ -194,6 +194,10 @@ class SystemApi {
     } catch (_) {
       // Offline: still say which profile is set.
     }
+    // A read-only user sees the profile but gets no picker.
+    if (!await _catalog.has('update.update')) {
+      choices.removeWhere((p) => p.id != current);
+    }
     return UpdateProfiles(current: current, choices: choices);
   }
 

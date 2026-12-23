@@ -135,6 +135,27 @@ void main() {
     await stop(tester);
   });
 
+  testWidgets('editing a Secure Boot machine leaves its firmware alone', (
+    tester,
+  ) async {
+    await start(tester);
+    server.vms.first
+      ..['bootloader'] = 'UEFI'
+      ..['enable_secure_boot'] = true
+      ..['bootloader_ovmf'] = 'OVMF_CODE.fd';
+    await tester.tap(find.text('win11'));
+    await settle(tester);
+    await tester.tap(find.byTooltip('Edit'));
+    await settle(tester);
+    await tester.enterText(field('Description'), 'edited');
+    await tester.tap(find.text('Save'));
+    await settle(tester);
+
+    final update = server.calls.firstWhere((c) => c.$1 == 'vm.update');
+    expect(update.$2.last, {'description': 'edited'});
+    await stop(tester);
+  });
+
   testWidgets('no Secure Boot switch without a firmware for it', (
     tester,
   ) async {

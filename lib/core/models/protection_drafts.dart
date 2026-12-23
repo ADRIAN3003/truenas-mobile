@@ -59,7 +59,7 @@ class ReplicationDraft {
         for (final t in json['periodic_snapshot_tasks'] as List<dynamic>? ?? [])
           t is Map ? asInt(t['id']) : asInt(t),
       ]
-      ..namingSchema = schemas.firstOrNull ?? defaultNamingSchema
+      ..namingSchemas = schemas
       ..nameRegex = regex is String && regex.isNotEmpty ? regex : null
       ..auto = json['auto'] != false
       ..schedule = parseSchedule(asMap(json['schedule']))
@@ -89,8 +89,9 @@ class ReplicationDraft {
   /// Periodic snapshot tasks whose snapshots a push sends.
   List<int> snapshotTasks = [];
 
-  /// Which snapshots to send when no snapshot task is bound, or to pull.
-  String namingSchema = defaultNamingSchema;
+  /// Which snapshots to pull, or to push by name: all of them when no
+  /// snapshot task is bound, otherwise on top of the tasks' own.
+  List<String> namingSchemas = [defaultNamingSchema];
 
   /// Set on tasks made elsewhere that match snapshots by regex; kept as is.
   String? nameRegex;
@@ -127,10 +128,8 @@ class ReplicationDraft {
     'recursive': recursive,
     'periodic_snapshot_tasks': push ? snapshotTasks : <int>[],
     if (nameRegex == null) ...{
-      'naming_schema': push ? <String>[] : [namingSchema],
-      'also_include_naming_schema': push && !bound
-          ? [namingSchema]
-          : <String>[],
+      'naming_schema': push ? <String>[] : namingSchemas,
+      'also_include_naming_schema': push ? namingSchemas : <String>[],
     },
     'auto': auto,
     'schedule': auto ? scheduleRequest(schedule, window: true) : null,

@@ -186,6 +186,7 @@ struct TrueNASAppQuery: EntityStringQuery {
 struct StartAppIntent: AppIntent {
   static var title: LocalizedStringResource = "Start an app"
   static var description = IntentDescription("Starts an app on your TrueNAS.")
+  static var authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
 
   @Parameter(title: "App", requestValueDialog: "Which app?")
   var app: TrueNASAppEntity
@@ -202,6 +203,7 @@ struct StartAppIntent: AppIntent {
 struct StopAppIntent: AppIntent {
   static var title: LocalizedStringResource = "Stop an app"
   static var description = IntentDescription("Stops an app on your TrueNAS.")
+  static var authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
 
   @Parameter(title: "App", requestValueDialog: "Which app?")
   var app: TrueNASAppEntity
@@ -229,6 +231,7 @@ struct RestartAppIntent: AppIntent {
   static var title: LocalizedStringResource = "Restart an app"
   static var description = IntentDescription(
     "Restarts (redeploys) an app on your TrueNAS. The server does the work, so the app is back in a minute or so.")
+  static var authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
 
   @Parameter(title: "App", requestValueDialog: "Which app?")
   var app: TrueNASAppEntity
@@ -310,6 +313,7 @@ struct RunCloudSyncIntent: AppIntent {
   static var title: LocalizedStringResource = "Run a cloud sync"
   static var description = IntentDescription(
     "Starts a cloud sync task on your TrueNAS now. The transfer carries on on the server.")
+  static var authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
 
   @Parameter(title: "Cloud sync task", requestValueDialog: "Which cloud sync?")
   var task: TrueNASCloudSyncEntity

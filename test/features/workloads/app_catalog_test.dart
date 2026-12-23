@@ -10,6 +10,8 @@ import 'package:truenas_mobile/features/workloads/app_screen.dart';
 import 'package:truenas_mobile/features/workloads/apps_tab.dart';
 import 'package:truenas_mobile/l10n/generated/app_localizations.dart';
 
+import 'package:truenas_mobile/shared/ui.dart';
+
 import '../../support/fake_truenas_server.dart';
 
 void main() {
@@ -402,6 +404,25 @@ void main() {
       expect(find.text('whoami'), findsOneWidget);
       await disconnect(tester);
     });
+  });
+
+  testWidgets('an app screen that cannot reload says so', (tester) async {
+    await connect(tester);
+    final app = (await tester.runAsync(session.workloads.apps))!.single;
+    await tester.pumpWidget(wrap(AppScreen(session: session, app: app)));
+    await settle(tester);
+    final refresh = tester.widget<AppRefreshIndicator>(
+      find.byType(AppRefreshIndicator),
+    );
+    await tester.runAsync(() async {
+      await server.close();
+      await server.dropConnections();
+      await refresh.onRefresh();
+    });
+    await tester.pump();
+    expect(find.byType(SnackBar), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await tester.runAsync(session.close);
   });
 
   group('edit', () {

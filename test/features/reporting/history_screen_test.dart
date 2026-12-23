@@ -83,7 +83,7 @@ void main() {
     expect(find.text('CPU temperature'), findsOneWidget);
     expect(find.text('ZFS cache (ARC)'), findsOneWidget);
     expect(find.text('Disk temperature'), findsOneWidget);
-    // user + system = 15 to 19; the idle column is left out.
+    // The total column, 15 to 19; the cores are not added to it.
     expect(find.text('Average 17% · peak 19%'), findsOneWidget);
     // Kilobits per second, shown the way the dashboard does.
     expect(find.text('Average 3.0 Mb/s · peak 5.0 Mb/s'), findsOneWidget);

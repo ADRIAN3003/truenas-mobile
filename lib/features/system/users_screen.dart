@@ -63,7 +63,7 @@ class _UsersScreenState extends State<UsersScreen>
       builder: (_) => _NameDialog(
         title: l10n.groupCreate,
         label: l10n.groupName,
-        validate: (v) => _validName(v) ? null : l10n.userUsernameInvalid,
+        validate: (v) => validAccountName(v) ? null : l10n.userUsernameInvalid,
       ),
     );
     if (name == null || !mounted) return;
@@ -293,8 +293,6 @@ class _UsersScreenState extends State<UsersScreen>
   }
 }
 
-bool _validName(String value) => validAccountName(value);
-
 class _UserTile extends StatelessWidget {
   const _UserTile({
     required this.user,
@@ -449,7 +447,7 @@ class _NewUserDialogState extends State<_NewUserDialog> {
                 autofocus: true,
                 autocorrect: false,
                 decoration: InputDecoration(labelText: l10n.userUsername),
-                validator: (v) => _validName(v?.trim() ?? '')
+                validator: (v) => validAccountName(v?.trim() ?? '')
                     ? null
                     : l10n.userUsernameInvalid,
               ),

@@ -188,6 +188,10 @@ class _UserEditorState extends State<UserEditor>
               TextFormField(
                 controller: _fullName,
                 decoration: InputDecoration(labelText: l10n.userFullName),
+                validator: (v) =>
+                    (v ?? '').trim().isEmpty && user.fullName.isNotEmpty
+                    ? l10n.validationRequired
+                    : null,
               ),
               TextFormField(
                 controller: _email,

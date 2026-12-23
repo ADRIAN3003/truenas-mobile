@@ -32,7 +32,7 @@ void main() {
       });
       expect(draft.push, isFalse);
       expect(draft.sshCredentials, 3);
-      expect(draft.namingSchema, 'daily-%Y%m%d');
+      expect(draft.namingSchemas, ['daily-%Y%m%d']);
       expect(
         draft.schedule,
         const CronSchedule(
@@ -85,6 +85,27 @@ void main() {
       expect(json['ssh_credentials'], isNull);
       expect(json.containsKey('compression'), isTrue);
       expect(json['compression'], isNull);
+    });
+
+    test('every naming schema survives an edit, pull and bound push', () {
+      final pull = ReplicationDraft.fromJson({
+        'direction': 'PULL',
+        'naming_schema': ['daily-%Y%m%d', 'weekly-%Y%m%d'],
+      }).toJson();
+      expect(pull['naming_schema'], ['daily-%Y%m%d', 'weekly-%Y%m%d']);
+
+      final bound = ReplicationDraft.fromJson({
+        'direction': 'PUSH',
+        'periodic_snapshot_tasks': [
+          {'id': 4},
+        ],
+        'also_include_naming_schema': ['manual-%Y%m%d', 'extra-%Y%m%d'],
+      }).toJson();
+      expect(bound['also_include_naming_schema'], [
+        'manual-%Y%m%d',
+        'extra-%Y%m%d',
+      ]);
+      expect(bound['naming_schema'], isEmpty);
     });
 
     test('a new push without snapshot tasks sends by name pattern', () {

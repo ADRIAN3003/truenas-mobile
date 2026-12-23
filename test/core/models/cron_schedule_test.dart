@@ -171,5 +171,20 @@ void main() {
         const CronSchedule(minute: '0', hour: '3'),
       );
     });
+
+    test('a preset with a narrower time window stays a cron', () {
+      final daily = SnapshotSchedule.daily.cron;
+      expect(
+        parseSchedule({...daily, 'begin': '00:00', 'end': '23:59'}),
+        SnapshotSchedule.daily,
+      );
+      for (final window in [
+        {'begin': '01:00', 'end': '23:59'},
+        {'begin': '00:00', 'end': '06:00'},
+      ]) {
+        final schedule = parseSchedule({...daily, ...window});
+        expect(scheduleRequest(schedule, window: true), {...daily, ...window});
+      }
+    });
   });
 }

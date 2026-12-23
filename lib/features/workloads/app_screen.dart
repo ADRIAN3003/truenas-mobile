@@ -8,6 +8,7 @@ import '../../core/api/workloads_api.dart';
 import '../../core/models/workloads.dart';
 import '../../core/session/truenas_session.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../../shared/connect_dialogs.dart';
 import 'action_grid.dart';
 import '../../shared/theme.dart';
 import '../../shared/ui.dart';
@@ -54,7 +55,17 @@ class _AppScreenState extends ConsumerState<AppScreen> {
   }
 
   Future<void> _reload() async {
-    final apps = await widget.session.workloads.apps();
+    final List<TrueNasApp> apps;
+    try {
+      apps = await widget.session.workloads.apps();
+    } catch (error) {
+      if (!mounted) return;
+      final l10n = AppLocalizations.of(context);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(describeConnectError(l10n, error))),
+      );
+      return;
+    }
     final app = apps.where((a) => a.name == _app.name).firstOrNull;
     if (!mounted) return;
     if (app == null) {

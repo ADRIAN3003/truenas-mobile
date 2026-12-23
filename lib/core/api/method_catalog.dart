@@ -1,7 +1,8 @@
 import 'json_rpc_client.dart';
 
 /// Finds out which API methods a server offers, one service at a time,
-/// with `core.get_methods(service)`. Results are cached per connection.
+/// with `core.get_methods(service)`. Answers are cached per connection; a
+/// failed lookup counts as "no methods" and is asked again next time.
 ///
 /// Screens use this instead of version numbers, because namespaces move
 /// between releases (for example `zfs.snapshot` in 25.04 became
@@ -18,6 +19,7 @@ class MethodCatalog {
           final result = await _client.call('core.get_methods', [service]);
           return result is Map ? result.keys.cast<String>().toSet() : {};
         } catch (_) {
+          _services.remove(service);
           return <String>{};
         }
       });

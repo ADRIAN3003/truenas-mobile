@@ -225,12 +225,6 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get infoHostname => 'Gépnév';
-
-  @override
-  String get infoVersion => 'TrueNAS verzió';
-
-  @override
   String get infoApiVersion => 'API-verzió';
 
   @override
@@ -293,18 +287,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get memoryTitle => 'Memória';
 
   @override
-  String memoryUsedOf(String used, String total) {
-    return '$used / $total használatban';
-  }
-
-  @override
   String get memoryServices => 'Szolgáltatások';
 
   @override
   String get memoryArc => 'ZFS gyorsítótár';
-
-  @override
-  String get memoryFree => 'Szabad';
 
   @override
   String get networkTitle => 'Hálózat';
@@ -495,9 +481,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String diskRpm(int rpm) {
     return '$rpm f/perc';
   }
-
-  @override
-  String get diskTemperature => 'Hőmérséklet';
 
   @override
   String get diskSmartTitle => 'S.M.A.R.T.';
@@ -744,9 +727,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get datasetNotEncrypted => 'Nem titkosított';
 
   @override
-  String get datasetZvol => 'Zvol';
-
-  @override
   String get datasetDelete => 'Dataset törlése';
 
   @override
@@ -904,9 +884,6 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get shareCreate => 'Megosztás hozzáadása';
-
-  @override
-  String get shareEdit => 'Megosztás szerkesztése';
 
   @override
   String get shareName => 'Megosztás neve';
@@ -1103,6 +1080,11 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String startTitle(String name) {
+    return 'Elindítod ezt: $name?';
+  }
+
+  @override
   String get stopBody => 'Nem érhető el, amíg újra el nem indítod.';
 
   @override
@@ -1180,9 +1162,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String vmSummary(int vcpus, String memory) {
     return '$vcpus vCPU · $memory';
   }
-
-  @override
-  String get vmAutostart => 'Rendszerindításkor elindul';
 
   @override
   String get containerIsVm => 'Incus VM';
@@ -1678,9 +1657,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get shellTitle => 'Shell';
 
   @override
-  String get shellConnecting => 'Shell megnyitása…';
-
-  @override
   String get shellClosed => 'A shell véget ért.';
 
   @override
@@ -1749,6 +1725,11 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get taskRunNow => 'Futtatás most';
+
+  @override
+  String runTitle(String name) {
+    return 'Futtatod most ezt: $name?';
+  }
 
   @override
   String get taskStop => 'Leállítás';
@@ -2080,7 +2061,11 @@ class AppLocalizationsHu extends AppLocalizations {
   String get replicationNamingSchema => 'Pillanatképnév-minta';
 
   @override
-  String get replicationNamingSchemaHint => 'Például auto-%Y-%m-%d_%H-%M';
+  String get replicationNamingSchemaHint =>
+      'Például auto-%Y-%m-%d_%H-%M. Többet vesszővel elválasztva adhatsz meg.';
+
+  @override
+  String get replicationExtraNamingSchema => 'További névminta (nem kötelező)';
 
   @override
   String replicationNameRegex(String regex) {
@@ -3196,9 +3181,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get logShareFailed => 'A napló megosztása nem sikerült';
 
   @override
-  String get logDetails => 'Részletek';
-
-  @override
   String get appLogsTitle => 'Naplók';
 
   @override
@@ -3549,6 +3531,9 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get shortcutTaskMissing =>
       'Ez a szinkronizálási feladat már nem létezik.';
+
+  @override
+  String get shortcutConfirmBody => 'Ezt egy kezdőképernyős parancsikon kérte.';
 
   @override
   String get vmCreateTitle => 'Új virtuális gép';
@@ -4242,6 +4227,14 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get nvmetAllowAny => 'Bármely gép engedélyezése';
+
+  @override
+  String get nvmetAllowAnyTitle =>
+      'Engedélyezed, hogy bármely gép csatlakozzon?';
+
+  @override
+  String get nvmetAllowAnyBody =>
+      'Minden gép, amely eléri ezt a szervert, csatlakozhat, és olvashatja és írhatja a megosztott lemezeket.';
 
   @override
   String get nvmetAddHost => 'Gép hozzáadása';

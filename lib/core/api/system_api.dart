@@ -45,7 +45,8 @@ class SystemApi {
   }) => _client.call('user.create', [
     {
       'username': username,
-      'full_name': fullName,
+      // The server refuses an empty one.
+      'full_name': fullName.isEmpty ? username : fullName,
       'password': password,
       'group_create': true,
       'smb': smb,
@@ -183,7 +184,7 @@ class SystemApi {
       return null;
     }
     if (current.isEmpty) return null;
-    var choices = const <UpdateProfile>[];
+    var choices = <UpdateProfile>[];
     try {
       choices = [
         for (final e in asMap(

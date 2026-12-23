@@ -174,6 +174,10 @@ Object? parseSchedule(Map<String, dynamic> s) => _schedule(s);
 
 Object? _schedule(Map<String, dynamic> s) {
   if (s.isEmpty) return null;
+  // A preset runs all day, so a narrower time window stays a [CronSchedule].
+  if ((s['begin'] ?? '00:00') != '00:00' || (s['end'] ?? '23:59') != '23:59') {
+    return CronSchedule.fromJson(s);
+  }
   final cron = {
     for (final key in const ['minute', 'hour', 'dom', 'month', 'dow'])
       key: (s[key] ?? '*').toString(),

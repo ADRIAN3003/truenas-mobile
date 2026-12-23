@@ -443,9 +443,13 @@ String _testHint(AppLocalizations l10n, SmartTestType type) => switch (type) {
 };
 
 /// How worrying [celsius] is for [disk]: spinning disks run cooler than
-/// flash, so their limits are lower.
+/// flash, and NVMe drives hotter than other flash.
 StatusTone diskTemperatureTone(Disk disk, double celsius) {
-  final (warm, hot) = disk.isSsd ? (60, 70) : (45, 55);
+  final (warm, hot) = disk.name.startsWith('nvme')
+      ? (70, 80)
+      : disk.isSsd
+      ? (60, 70)
+      : (45, 55);
   return celsius >= hot
       ? StatusTone.critical
       : celsius >= warm

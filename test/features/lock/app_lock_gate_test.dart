@@ -8,6 +8,7 @@ import 'package:truenas_mobile/core/security/biometric_auth.dart';
 import 'package:truenas_mobile/core/settings/app_settings.dart';
 import 'package:truenas_mobile/core/settings/settings_provider.dart';
 import 'package:truenas_mobile/features/lock/app_lock_gate.dart';
+import 'package:truenas_mobile/l10n/generated/app_localizations.dart';
 
 import '../../support/biometric_fakes.dart';
 import '../../support/memory_store.dart';
@@ -138,6 +139,53 @@ void main() {
     await tester.pumpAndSettle();
     expect(auth.prompts, hasLength(1));
     expect(find.text('TrueNAS Mobile is locked'), findsNothing);
+  });
+
+  testWidgets('a locked app does not take typing for the field behind', (
+    tester,
+  ) async {
+    final focus = FocusNode();
+    addTearDown(focus.dispose);
+    var submitted = 0;
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          initialSettingsProvider.overrideWithValue(
+            const AppSettings(appLock: true),
+          ),
+          biometricAuthProvider.overrideWithValue(auth),
+        ],
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          builder: (context, child) => AppLockGate(child: child!),
+          home: Scaffold(
+            body: TextField(focusNode: focus, onSubmitted: (_) => submitted++),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.showKeyboard(find.byType(TextField));
+    await tester.pump();
+    expect(focus.hasFocus, isTrue);
+
+    // A notification shade pulled down only covers the app.
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    await tester.pump();
+    expect(focus.hasFocus, isTrue);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+
+    auth.passes = false;
+    await background(tester);
+    await foreground(tester);
+    expect(find.text('TrueNAS Mobile is locked'), findsOneWidget);
+    expect(focus.hasFocus, isFalse);
+    expect(tester.testTextInput.hasAnyClients, isFalse);
+    focus.requestFocus();
+    await tester.pump();
+    expect(focus.hasFocus, isFalse);
+    expect(submitted, 0);
   });
 
   testWidgets('does not lock out a phone that lost its unlock method', (

@@ -126,28 +126,11 @@ class ReportingData {
       }(),
   ];
 
-  /// CPU busy time, 0 to 100: everything the `cpu` graph lists but idle.
-  List<double?> cpuUsage() {
-    final busy = [
-      for (var i = 0; i < legend.length; i++)
-        if (legend[i] != 'idle') columns[i],
-    ];
-    return [
-      for (var row = 0; row < times.length; row++)
-        () {
-          var sum = 0.0;
-          var any = false;
-          for (final c in busy) {
-            final v = c[row];
-            if (v != null) {
-              sum += v.abs();
-              any = true;
-            }
-          }
-          return any ? sum.clamp(0.0, 100.0).toDouble() : null;
-        }(),
-    ];
-  }
+  /// CPU busy time, 0 to 100: the `cpu` graph's total column, or the mean of
+  /// its cores when it has none.
+  List<double?> cpuUsage() => [
+    for (final v in column('cpu') ?? mean()) v?.clamp(0.0, 100.0).toDouble(),
+  ];
 
   /// The mean of all columns, e.g. the cores' temperatures.
   List<double?> mean() => combined((v) => v.reduce((a, b) => a + b) / v.length);

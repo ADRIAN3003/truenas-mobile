@@ -34,6 +34,12 @@ Future<String?> _pickDataset(
 String? _required(AppLocalizations l10n, String? value) =>
     (value ?? '').trim().isEmpty ? l10n.validationRequired : null;
 
+/// The entries of a comma-separated field.
+List<String> _commaList(String text) => [
+  for (final s in text.split(','))
+    if (s.trim().isNotEmpty) s.trim(),
+];
+
 /// Save button and loading state shared by both editors.
 mixin _EditorState<W extends StatefulWidget, T> on LoadState<W, T> {
   final formKey = GlobalKey<FormState>();
@@ -127,8 +133,25 @@ class _ReplicationEditorState extends State<ReplicationEditor>
     text: _draft.sourceDatasets.join(', '),
   );
   late final _target = TextEditingController(text: _draft.targetDataset);
-  late final _schema = TextEditingController(text: _draft.namingSchema);
+  late final _schema = TextEditingController(
+    text: _draft.namingSchemas.isEmpty
+        ? defaultNamingSchema
+        : _draft.namingSchemas.join(', '),
+  );
+  late final TextEditingController _extraSchema;
   late final _keep = TextEditingController(text: '${_draft.lifetimeValue}');
+
+  @override
+  void initState() {
+    super.initState();
+    // Made now, before the user binds or unbinds a snapshot task. A saved push
+    // keeps its patterns through that; a new one starts without the default.
+    _extraSchema = TextEditingController(
+      text: widget.task != null && _draft.push
+          ? _draft.namingSchemas.join(', ')
+          : '',
+    );
+  }
 
   @override
   Future<_ReplicationOptions> fetch() async {
@@ -154,7 +177,7 @@ class _ReplicationEditorState extends State<ReplicationEditor>
 
   @override
   void dispose() {
-    for (final c in [_name, _sources, _target, _schema, _keep]) {
+    for (final c in [_name, _sources, _target, _schema, _extraSchema, _keep]) {
       c.dispose();
     }
     super.dispose();
@@ -163,12 +186,9 @@ class _ReplicationEditorState extends State<ReplicationEditor>
   void _save() {
     _draft
       ..name = _name.text.trim()
-      ..sourceDatasets = [
-        for (final s in _sources.text.split(','))
-          if (s.trim().isNotEmpty) s.trim(),
-      ]
+      ..sourceDatasets = _commaList(_sources.text)
       ..targetDataset = _target.text.trim()
-      ..namingSchema = _schema.text.trim()
+      ..namingSchemas = _commaList((_draft.bound ? _extraSchema : _schema).text)
       ..lifetimeValue = int.tryParse(_keep.text.trim()) ?? 1;
     save(
       () => widget.session.protection.saveReplication(
@@ -330,16 +350,20 @@ class _ReplicationEditorState extends State<ReplicationEditor>
                 ],
               ),
           ],
-          if (!d.bound)
-            TextFormField(
-              controller: _schema,
-              autocorrect: false,
-              decoration: InputDecoration(
-                labelText: l10n.replicationNamingSchema,
-                helperText: l10n.replicationNamingSchemaHint,
-              ),
-              validator: (v) => _required(l10n, v),
+          TextFormField(
+            controller: d.bound ? _extraSchema : _schema,
+            autocorrect: false,
+            decoration: InputDecoration(
+              labelText: d.bound
+                  ? l10n.replicationExtraNamingSchema
+                  : l10n.replicationNamingSchema,
+              helperText: l10n.replicationNamingSchemaHint,
+              helperMaxLines: 3,
             ),
+            validator: (v) => !d.bound && _commaList(v ?? '').isEmpty
+                ? l10n.validationRequired
+                : null,
+          ),
         ],
         AppSwitchTile(
           contentPadding: EdgeInsets.zero,
@@ -548,27 +572,10 @@ class _CloudSyncEditorState extends State<CloudSyncEditor>
           autocorrect: false,
           decoration: InputDecoration(labelText: l10n.cloudSyncFolder),
         ),
-        TextFormField(
+        _LocalPathField(
           controller: _path,
-          autocorrect: false,
-          decoration: InputDecoration(
-            labelText: l10n.cloudSyncPath,
-            helperText: l10n.cloudSyncPathHint,
-            suffixIcon: IconButton(
-              tooltip: l10n.pickDataset,
-              icon: const Icon(Icons.list),
-              onPressed: () async {
-                final picked = await _pickDataset(context, options.datasets);
-                if (picked != null) _path.text = '/mnt/$picked';
-              },
-            ),
-          ),
-          validator: (v) {
-            final path = (v ?? '').trim();
-            return path.startsWith('/mnt/') && path.length > 5
-                ? null
-                : l10n.cloudSyncPathInvalid;
-          },
+          datasets: options.datasets,
+          label: l10n.cloudSyncPath,
         ),
         DropdownButtonFormField<bool>(
           style: Theme.of(context).textTheme.bodyLarge,

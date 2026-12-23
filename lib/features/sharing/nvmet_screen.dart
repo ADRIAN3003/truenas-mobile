@@ -375,6 +375,27 @@ class _NvmetSubsystemScreenState extends State<NvmetSubsystemScreen>
     await run(() => session.sharing.removeNvmetHost(link.id));
   }
 
+  Future<void> _setAllowAny(bool allow) async {
+    final l10n = AppLocalizations.of(context);
+    // Opening the disks to the whole network is not a one-tap change.
+    if (allow &&
+        !await confirmAction(
+          context,
+          title: l10n.nvmetAllowAnyTitle,
+          body: l10n.nvmetAllowAnyBody,
+          confirmLabel: l10n.nvmetAllowAny,
+          cancelLabel: l10n.cancel,
+          destructive: true,
+        )) {
+      return;
+    }
+    if (!mounted) return;
+    await run(
+      () =>
+          session.sharing.updateNvmetSubsystem(_id, {'allow_any_host': allow}),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -604,13 +625,7 @@ class _NvmetSubsystemScreenState extends State<NvmetSubsystemScreen>
               anyHost ? l10n.nvmetAnyHost : l10n.nvmetAllowedHosts,
             ),
             value: anyHost,
-            onChanged: config.can('subsys.update')
-                ? (v) => run(
-                    () => session.sharing.updateNvmetSubsystem(_id, {
-                      'allow_any_host': v,
-                    }),
-                  )
-                : null,
+            onChanged: config.can('subsys.update') ? _setAllowAny : null,
           ),
           if (showHosts)
             for (final (host, link) in allowed)

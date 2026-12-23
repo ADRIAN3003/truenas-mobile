@@ -226,7 +226,12 @@ void main() {
     );
     await tapVisible(tester, find.widgetWithText(FilterChip, 'tank/media'));
     await tester.ensureVisible(find.text('Right after the snapshot task'));
+    // Names on top of the task's snapshots are optional, and start empty.
     expect(find.text('Snapshot name pattern'), findsNothing);
+    expect(
+      find.widgetWithText(TextFormField, 'Extra name pattern (optional)'),
+      findsOneWidget,
+    );
 
     await tester.tap(find.text('Save'));
     await settle(tester);
@@ -282,6 +287,66 @@ void main() {
     expect(update['retention_policy'], 'CUSTOM');
     expect(update['lifetime_value'], 2);
     expect(update['lifetime_unit'], 'WEEK');
+    await disconnect(tester);
+  });
+
+  testWidgets('a bound push keeps and edits its extra name patterns', (
+    tester,
+  ) async {
+    await connect(tester);
+    server.protection['replication']!.first.addAll({
+      'periodic_snapshot_tasks': [
+        {'id': 1},
+      ],
+      'also_include_naming_schema': ['manual-%Y%m%d', 'extra-%Y%m%d'],
+    });
+    await tester.pumpWidget(wrap(ProtectionScreen(session: session)));
+    await settle(tester);
+    await tester.tap(find.text('offsite'));
+    await settle(tester);
+
+    final field = find.widgetWithText(
+      TextFormField,
+      'manual-%Y%m%d, extra-%Y%m%d',
+    );
+    await tester.scrollUntilVisible(
+      field,
+      200,
+      scrollable: find
+          .descendant(of: find.byType(Form), matching: find.byType(Scrollable))
+          .first,
+    );
+    await tester.enterText(field, 'manual-%Y%m%d , other-%Y%m%d,');
+    await tester.tap(find.text('Save'));
+    await settle(tester);
+    final update = lastCall('replication.update', 1);
+    expect(update['also_include_naming_schema'], [
+      'manual-%Y%m%d',
+      'other-%Y%m%d',
+    ]);
+    expect(update['naming_schema'], isEmpty);
+    await disconnect(tester);
+  });
+
+  testWidgets('binding a snapshot task keeps the name patterns', (
+    tester,
+  ) async {
+    await connect(tester);
+    server.protection['replication']!.first.addAll({
+      'periodic_snapshot_tasks': <Object>[],
+      'also_include_naming_schema': ['manual-%Y%m%d'],
+    });
+    await tester.pumpWidget(wrap(ProtectionScreen(session: session)));
+    await settle(tester);
+    await tester.tap(find.text('offsite'));
+    await settle(tester);
+
+    await tapVisible(tester, find.widgetWithText(FilterChip, 'tank/media'));
+    await tester.tap(find.text('Save'));
+    await settle(tester);
+    final update = lastCall('replication.update', 1);
+    expect(update['periodic_snapshot_tasks'], [1]);
+    expect(update['also_include_naming_schema'], ['manual-%Y%m%d']);
     await disconnect(tester);
   });
 

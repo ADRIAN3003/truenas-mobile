@@ -263,6 +263,20 @@ void main() {
     expect(server.calls.firstWhere((c) => c.$1 == 'container.stop').$2[0], 3);
   });
 
+  test('a failed method lookup is asked again, not remembered', () async {
+    await connect(legacy: true);
+    server.snapshotService = 'zfs.snapshot';
+    server.failingMethodLookups = true;
+    expect(await session.workloads.containerBackend(), ContainerBackend.none);
+    // The 25.10 name is the fallback, which this server refuses.
+    await expectLater(session.storage.snapshots('tank'), throwsA(anything));
+
+    server.failingMethodLookups = false;
+    expect(await session.workloads.containerBackend(), ContainerBackend.incus);
+    await session.storage.snapshots('tank');
+    expect(methods().last, 'zfs.snapshot.query');
+  });
+
   test('25.x servers use Incus virt.instance.*', () async {
     await connect(legacy: true);
     expect(await session.workloads.containerBackend(), ContainerBackend.incus);

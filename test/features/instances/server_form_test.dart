@@ -62,6 +62,18 @@ void main() {
   Future<ServerInstance> savedServer() async =>
       (await InstanceRepository(store).load()).single;
 
+  // No pumpAndSettle: the button spins for as long as the test runs, and
+  // the handshake needs as many turns of the real event loop as it needs.
+  Future<void> waitFor(WidgetTester tester, Finder finder) async {
+    for (var i = 0; i < 200 && finder.evaluate().isEmpty; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await tester.pump(const Duration(milliseconds: 500));
+  }
+
   testWidgets('editing never shows the saved password', (tester) async {
     await openForm(tester, edit: _saved);
     expect(secretField(tester).controller!.text, isEmpty);
@@ -108,6 +120,80 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Required'), findsOneWidget);
     expect(await InstanceRepository(store).load(), isEmpty);
+  });
+
+  testWidgets('a new address keeps the certificate Test connection trusted', (
+    tester,
+  ) async {
+    HttpOverrides.global = null;
+    late FakeTrueNasServer server;
+    await tester.runAsync(() async {
+      server = await FakeTrueNasServer.start(tls: testTlsContext());
+    });
+    addTearDown(() => server.close());
+    await openForm(
+      tester,
+      edit: _saved.copyWith(secret: 'secret', pinnedFingerprint: () => 'AA:BB'),
+    );
+    await tester.enterText(
+      find.byKey(const Key('address')),
+      'https://localhost:${server.port}',
+    );
+    await tester.tap(find.text('Test connection'));
+    await waitFor(tester, find.text('Trust'));
+    await tester.tap(find.text('Trust'));
+    await waitFor(tester, find.byType(SnackBar));
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect((await savedServer()).pinnedFingerprint, testCertFingerprint);
+    // Lets the timers of the connection the test made run out.
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(minutes: 1));
+  });
+
+  testWidgets('a new address with the same certificate keeps the pin', (
+    tester,
+  ) async {
+    HttpOverrides.global = null;
+    late FakeTrueNasServer server;
+    await tester.runAsync(() async {
+      server = await FakeTrueNasServer.start(tls: testTlsContext());
+    });
+    addTearDown(() => server.close());
+    await openForm(
+      tester,
+      edit: _saved.copyWith(
+        url: 'https://127.0.0.1:${server.port}',
+        secret: 'secret',
+        pinnedFingerprint: () => testCertFingerprint,
+      ),
+    );
+    await tester.enterText(
+      find.byKey(const Key('address')),
+      'https://localhost:${server.port}',
+    );
+    await tester.tap(find.text('Test connection'));
+    await waitFor(tester, find.byType(SnackBar));
+    expect(find.text('Trust'), findsNothing);
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect((await savedServer()).pinnedFingerprint, testCertFingerprint);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(minutes: 1));
+  });
+
+  testWidgets('a new address forgets the old certificate', (tester) async {
+    await openForm(
+      tester,
+      edit: _saved.copyWith(pinnedFingerprint: () => 'AA:BB'),
+    );
+    await tester.enterText(
+      find.byKey(const Key('address')),
+      'https://other.local',
+    );
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect((await savedServer()).pinnedFingerprint, isNull);
   });
 
   group('Wake-on-LAN', () {

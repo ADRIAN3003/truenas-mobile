@@ -266,6 +266,27 @@ void main() {
     await stop(tester);
   });
 
+  testWidgets('a new disk takes the first free zvol number', (tester) async {
+    await start(tester);
+    // disk1 is attached; disk2 is a zvol left over from a removed device.
+    (server.vmDevices.first['attributes'] as Map)['path'] =
+        '/dev/zvol/tank/win11-disk1';
+    server.diskChoices['/dev/zvol/tank/win11-disk2'] = 'tank/win11-disk2';
+    await tester.tap(find.text('win11'));
+    await settle(tester);
+    await tester.tap(find.byTooltip('Add device'));
+    await settle(tester);
+    await tester.tap(find.text('Disk (zvol)').last);
+    await settle(tester);
+    await tester.tap(find.text('Save'));
+    await settle(tester);
+    final created =
+        server.calls.lastWhere((c) => c.$1 == 'vm.device.create').$2.single
+            as Map;
+    expect((created['attributes'] as Map)['zvol_name'], 'tank/win11-disk3');
+    await stop(tester);
+  });
+
   testWidgets('shows a spinner while the machine loads, then named devices', (
     tester,
   ) async {

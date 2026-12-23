@@ -46,6 +46,9 @@ class _ServerFormScreenState extends ConsumerState<ServerFormScreen> {
   var _obscure = true;
   var _testing = false;
 
+  /// The address the last successful sign-in from this form used.
+  String? _testedUrl;
+
   /// Whether the Wake-on-LAN fields are on screen. They start folded away, as
   /// most servers have none and they push Save off the screen; once open they
   /// stay, so a mistake in one is never hidden.
@@ -125,6 +128,7 @@ class _ServerFormScreenState extends ConsumerState<ServerFormScreen> {
         await session.close();
       }
       _pinnedFingerprint = updated.pinnedFingerprint;
+      _testedUrl = updated.url;
       _lastApiVersion = updated.lastApiVersion;
       if (!mounted) return;
       if (cards.isEmpty) {
@@ -168,6 +172,7 @@ class _ServerFormScreenState extends ConsumerState<ServerFormScreen> {
       final info = await session.systemInfo();
       await session.close();
       _pinnedFingerprint = updated.pinnedFingerprint;
+      _testedUrl = updated.url;
       _lastApiVersion = updated.lastApiVersion;
       messenger.showSnackBar(
         SnackBar(
@@ -192,8 +197,11 @@ class _ServerFormScreenState extends ConsumerState<ServerFormScreen> {
     if (!_formKey.currentState!.validate()) return;
     final previous = widget.instance;
     var instance = _build();
-    // A different address means a different certificate.
-    if (previous != null && previous.url != instance.url) {
+    // A different address means a different certificate, unless signing in from
+    // here has just shown the pin is right for it.
+    if (previous != null &&
+        previous.url != instance.url &&
+        instance.url != _testedUrl) {
       instance = instance.copyWith(pinnedFingerprint: () => null);
     }
     final l10n = AppLocalizations.of(context);

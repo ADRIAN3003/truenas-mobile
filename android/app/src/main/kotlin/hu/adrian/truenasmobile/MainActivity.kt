@@ -94,6 +94,8 @@ class MainActivity : FlutterFragmentActivity() {
     /** What a shortcut of this app says, or null for any other intent. */
     private fun quickActionFrom(intent: Intent?): Map<String, String>? {
         if (intent?.action != ACTION_QUICK_ACTION) return null
+        // Reopened from Recents: the shortcut ran when it was tapped.
+        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return null
         val serverId = intent.getStringExtra("serverId")
         val kind = intent.getStringExtra("kind")
         val target = intent.getStringExtra("target")

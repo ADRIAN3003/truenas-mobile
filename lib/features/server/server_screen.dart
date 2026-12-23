@@ -292,7 +292,13 @@ class _ServerScreenState extends ConsumerState<ServerScreen>
       if (widget.quickAction case final action? when !_ranQuickAction) {
         _ranQuickAction = true;
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) runQuickAction(context, session, action);
+          if (!mounted) return;
+          runQuickAction(
+            context,
+            session,
+            action,
+            appLock: ref.read(settingsProvider).appLock,
+          );
         });
       }
     } catch (error) {

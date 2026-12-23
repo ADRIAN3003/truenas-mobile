@@ -481,7 +481,8 @@ owner's say-so.
   `action` from `onNewIntent`); `pendingQuickActionProvider` ->
   `OpenQuickAction` (inside `OpenDefaultServer`, which steps aside) ->
   `ServerScreen(quickAction:)`, which runs `runQuickAction` once connected,
-  reusing `runWorkloadAction` so Stop and Restart ask first. It opens the
+  reusing `runWorkloadAction` so Stop and Restart ask first (with the app lock on,
+  Start and a cloud sync ask too, so nothing is sent before unlock). It opens the
   app because the saved servers sit in Android secure storage (a Keystore key)
   that Kotlin cannot read; so there is no headless run and no Quick Settings
   tile (a tile would need a configured target). `TrueNasSession.instanceId`
@@ -504,7 +505,8 @@ owner's say-so.
   with `legend` (first entry `time`) and `data` rows `[seconds, v1, v2...]`.
   Units come from the graph's `vertical_label` (`bytesPerUnit`): network is
   kilobits per second (sent may be negative), ARC mebibytes; the fallbacks
-  match that. `cpu` has no total, so usage is every column but `idle`. Every
+  match that. `cpu` lists the total (`cpu`) and then each core (`cpu0`...),
+  with no `idle`, so usage is the `cpu` column. Every
   interface and disk is fetched in one request, so the pickers switch without
   asking again; the busiest interface and hottest disk are the default. The
   entry is a row in the dashboard's gauges card, shown when

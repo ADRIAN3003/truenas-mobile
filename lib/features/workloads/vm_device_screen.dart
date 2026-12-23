@@ -36,7 +36,11 @@ IconData vmDeviceIcon(String dtype) => switch (VmDeviceType.parse(dtype)) {
   null => Icons.extension_outlined,
 };
 
-typedef _Options = ({VmChoices choices, List<String> pools});
+typedef _Options = ({
+  VmChoices choices,
+  List<String> pools,
+  List<VmDevice> devices,
+});
 
 /// Adds a [type] device to a virtual machine, or edits [device]. Pops `true`
 /// once the server has taken it.
@@ -120,8 +124,9 @@ class _VmDeviceScreenState extends State<VmDeviceScreen>
   @override
   Future<_Options> fetch() async {
     final api = widget.session.workloads;
+    // A new disk needs a pool, and a zvol name its siblings don't have.
     final needsPools = _creating && _kind == VmDeviceType.disk;
-    final (choices, pools) = await (
+    final (choices, pools, devices) = await (
       api.vmChoices(),
       needsPools
           ? widget.session.storage.pools().then(
@@ -129,12 +134,13 @@ class _VmDeviceScreenState extends State<VmDeviceScreen>
               onError: (_) => <String>[],
             )
           : Future.value(<String>[]),
+      needsPools ? api.vmDevices(widget.vmId) : Future.value(<VmDevice>[]),
     ).wait;
     _pool ??= pools.firstOrNull;
     if (_creating && _kind == VmDeviceType.nic) {
       _attach ??= choices.nicAttach.keys.firstOrNull;
     }
-    return (choices: choices, pools: pools);
+    return (choices: choices, pools: pools, devices: devices);
   }
 
   @override
@@ -166,7 +172,11 @@ class _VmDeviceScreenState extends State<VmDeviceScreen>
         final pool = _pool;
         if (_creating && _newZvol && pool != null) {
           final name = _zvolName.text.trim().isEmpty
-              ? newZvolName(pool, widget.vmName, 1)
+              ? freeZvolName(pool, widget.vmName, {
+                  // Attached to this machine, or left over on the server.
+                  for (final d in data!.devices) d.attributes['path'],
+                  ...data!.choices.disks.keys,
+                })
               : '$pool/${_zvolName.text.trim()}';
           a
             ..['create_zvol'] = true

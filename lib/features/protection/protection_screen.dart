@@ -311,7 +311,7 @@ class _TaskTile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (detail.isNotEmpty)
-            Text(detail, maxLines: 2, overflow: TextOverflow.ellipsis),
+            Text(detail, maxLines: 3, overflow: TextOverflow.ellipsis),
           Padding(
             padding: const EdgeInsets.only(top: 4),
             child: Wrap(
@@ -419,8 +419,10 @@ class _NewSnapshotTaskDialogState extends State<_NewSnapshotTaskDialog> {
           : SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
+                spacing: 12,
                 children: [
                   DropdownButtonFormField<String>(
+                    style: Theme.of(context).textTheme.bodyLarge,
                     initialValue: dataset,
                     isExpanded: true,
                     decoration: InputDecoration(
@@ -449,7 +451,7 @@ class _NewSnapshotTaskDialogState extends State<_NewSnapshotTaskDialog> {
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       SizedBox(
-                        width: 72,
+                        width: 96,
                         child: TextField(
                           controller: _keep,
                           keyboardType: TextInputType.number,
@@ -462,6 +464,7 @@ class _NewSnapshotTaskDialogState extends State<_NewSnapshotTaskDialog> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: DropdownButtonFormField<LifetimeUnit>(
+                          style: Theme.of(context).textTheme.bodyLarge,
                           initialValue: _unit,
                           isExpanded: true,
                           items: [

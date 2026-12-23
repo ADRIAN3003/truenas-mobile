@@ -8,6 +8,7 @@ class PoolSummary {
     required this.healthy,
     required this.size,
     required this.allocated,
+    this.id,
   });
 
   factory PoolSummary.fromJson(Map<String, dynamic> json) => PoolSummary(
@@ -16,7 +17,11 @@ class PoolSummary {
     healthy: json['healthy'] == true,
     size: asInt(json['size']),
     allocated: asInt(json['allocated']),
+    id: json['id'] is int ? json['id'] as int : null,
   );
+
+  /// The pool's id on the server; null when it did not say.
+  final int? id;
 
   final String name;
 

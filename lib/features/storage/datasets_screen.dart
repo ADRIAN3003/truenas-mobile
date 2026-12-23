@@ -217,6 +217,7 @@ class _CreateDatasetDialogState extends State<_CreateDatasetDialog> {
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
+            spacing: 12,
             children: [
               AppSegments<bool>(
                 // Inside a glass dialog, so no glass control over glass.
@@ -227,8 +228,8 @@ class _CreateDatasetDialogState extends State<_CreateDatasetDialog> {
                 selected: _volume,
                 onChanged: (v) => setState(() => _volume = v),
               ),
-              const SizedBox(height: 16),
               DropdownButtonFormField<String>(
+                style: Theme.of(context).textTheme.bodyLarge,
                 initialValue: _parent,
                 isExpanded: true,
                 decoration: InputDecoration(labelText: l10n.datasetParent),
@@ -241,7 +242,6 @@ class _CreateDatasetDialogState extends State<_CreateDatasetDialog> {
                 ],
                 onChanged: (p) => setState(() => _parent = p ?? _parent),
               ),
-              const SizedBox(height: 8),
               TextFormField(
                 key: const Key('datasetName'),
                 controller: _name,
@@ -253,7 +253,6 @@ class _CreateDatasetDialogState extends State<_CreateDatasetDialog> {
                     : l10n.datasetNameInvalid,
               ),
               if (_volume) ...[
-                const SizedBox(height: 8),
                 TextFormField(
                   key: const Key('datasetSize'),
                   controller: _size,

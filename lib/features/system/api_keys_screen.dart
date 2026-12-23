@@ -190,6 +190,7 @@ class _NewKeyDialogState extends State<_NewKeyDialog> {
       title: Text(l10n.apiKeyCreate),
       content: Column(
         mainAxisSize: MainAxisSize.min,
+        spacing: 12,
         children: [
           TextField(
             controller: _name,
@@ -197,6 +198,7 @@ class _NewKeyDialogState extends State<_NewKeyDialog> {
             decoration: InputDecoration(labelText: l10n.apiKeyName),
           ),
           DropdownButtonFormField<String>(
+            style: Theme.of(context).textTheme.bodyLarge,
             initialValue: user,
             isExpanded: true,
             decoration: InputDecoration(labelText: l10n.apiKeyUser),

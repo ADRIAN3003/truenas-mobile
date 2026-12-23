@@ -46,6 +46,11 @@ class _ServerFormScreenState extends ConsumerState<ServerFormScreen> {
   var _obscure = true;
   var _testing = false;
 
+  /// Whether the Wake-on-LAN fields are on screen. They start folded away, as
+  /// most servers have none and they push Save off the screen; once open they
+  /// stay, so a mistake in one is never hidden.
+  late var _showWol = widget.instance?.wol != null;
+
   @override
   void dispose() {
     for (final c in [
@@ -300,74 +305,86 @@ class _ServerFormScreenState extends ConsumerState<ServerFormScreen> {
                   ? null
                   : l10n.validationRequired,
             ),
-            const SizedBox(height: 32),
-            Text(
-              l10n.wolSection,
-              style: Theme.of(context).textTheme.titleSmall,
-            ),
-            const SizedBox(height: 4),
-            Text(l10n.wolIntro, style: Theme.of(context).textTheme.bodySmall),
-            const SizedBox(height: 12),
-            TextFormField(
-              key: const Key('wolMac'),
-              controller: _wolMac,
-              decoration: InputDecoration(
-                labelText: l10n.wolMac,
-                hintText: l10n.wolMacHint,
+            if (!_showWol) ...[
+              const SizedBox(height: 16),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  onPressed: () => setState(() => _showWol = true),
+                  icon: const Icon(Icons.power_settings_new_rounded),
+                  label: Text(l10n.wolSetUp),
+                ),
               ),
-              autocorrect: false,
-              enableSuggestions: false,
-              textCapitalization: TextCapitalization.characters,
-              textInputAction: TextInputAction.next,
-              validator: (value) =>
-                  value == null ||
-                      value.trim().isEmpty ||
-                      normalizeMac(value) != null
-                  ? null
-                  : l10n.wolMacInvalid,
-            ),
-            const SizedBox(height: 8),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton.icon(
-                onPressed: _testing ? null : _fetchMac,
-                icon: const Icon(Icons.download_rounded),
-                label: Text(l10n.wolFetch),
+            ] else ...[
+              const SizedBox(height: 32),
+              Text(
+                l10n.wolSection,
+                style: Theme.of(context).textTheme.titleSmall,
               ),
-            ),
-            const SizedBox(height: 8),
-            TextFormField(
-              key: const Key('wolBroadcast'),
-              controller: _wolBroadcast,
-              decoration: InputDecoration(
-                labelText: l10n.wolBroadcast,
-                hintText: defaultWolBroadcast,
-                helperText: l10n.wolBroadcastHelp,
-                helperMaxLines: 3,
-              ),
-              keyboardType: TextInputType.url,
-              autocorrect: false,
-              enableSuggestions: false,
-              textInputAction: TextInputAction.next,
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              key: const Key('wolPort'),
-              controller: _wolPort,
-              decoration: InputDecoration(
-                labelText: l10n.wolPort,
-                hintText: '$defaultWolPort',
-              ),
-              keyboardType: TextInputType.number,
-              validator: (value) {
-                final text = value?.trim() ?? '';
-                if (text.isEmpty) return null;
-                final port = int.tryParse(text);
-                return port != null && isValidPort(port)
+              const SizedBox(height: 4),
+              Text(l10n.wolIntro, style: Theme.of(context).textTheme.bodySmall),
+              const SizedBox(height: 12),
+              TextFormField(
+                key: const Key('wolMac'),
+                controller: _wolMac,
+                decoration: InputDecoration(
+                  labelText: l10n.wolMac,
+                  hintText: l10n.wolMacHint,
+                ),
+                autocorrect: false,
+                enableSuggestions: false,
+                textCapitalization: TextCapitalization.characters,
+                textInputAction: TextInputAction.next,
+                validator: (value) =>
+                    value == null ||
+                        value.trim().isEmpty ||
+                        normalizeMac(value) != null
                     ? null
-                    : l10n.wolPortInvalid;
-              },
-            ),
+                    : l10n.wolMacInvalid,
+              ),
+              const SizedBox(height: 8),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  onPressed: _testing ? null : _fetchMac,
+                  icon: const Icon(Icons.download_rounded),
+                  label: Text(l10n.wolFetch),
+                ),
+              ),
+              const SizedBox(height: 8),
+              TextFormField(
+                key: const Key('wolBroadcast'),
+                controller: _wolBroadcast,
+                decoration: InputDecoration(
+                  labelText: l10n.wolBroadcast,
+                  hintText: defaultWolBroadcast,
+                  helperText: l10n.wolBroadcastHelp,
+                  helperMaxLines: 3,
+                ),
+                keyboardType: TextInputType.url,
+                autocorrect: false,
+                enableSuggestions: false,
+                textInputAction: TextInputAction.next,
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                key: const Key('wolPort'),
+                controller: _wolPort,
+                decoration: InputDecoration(
+                  labelText: l10n.wolPort,
+                  hintText: '$defaultWolPort',
+                ),
+                keyboardType: TextInputType.number,
+                validator: (value) {
+                  final text = value?.trim() ?? '';
+                  if (text.isEmpty) return null;
+                  final port = int.tryParse(text);
+                  return port != null && isValidPort(port)
+                      ? null
+                      : l10n.wolPortInvalid;
+                },
+              ),
+            ],
             const SizedBox(height: 32),
             OutlinedButton.icon(
               onPressed: _testing ? null : _test,

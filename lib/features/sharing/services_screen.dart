@@ -4,6 +4,7 @@ import '../../core/api/sharing_api.dart';
 import '../../core/models/sharing.dart';
 import '../../core/session/truenas_session.dart';
 import '../../l10n/generated/app_localizations.dart';
+import '../../shared/theme.dart';
 import '../../shared/ui.dart';
 import '../../shared/widgets.dart';
 import '../storage/storage_helpers.dart';
@@ -83,7 +84,7 @@ class _ServicesScreenState extends State<ServicesScreen>
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                 children: [
                   GroupedCard(
-                    indent: 16,
+                    indent: 72,
                     children: [
                       for (final service in services)
                         _ServiceTile(
@@ -100,6 +101,19 @@ class _ServicesScreenState extends State<ServicesScreen>
     );
   }
 }
+
+/// The icon of a service; the sharing ones match the Shares tab.
+(IconData, Color) _serviceStyle(String service) => switch (service) {
+  'cifs' => (Icons.folder_shared_rounded, AppPalette.tileBlue),
+  'nfs' => (Icons.lan_rounded, AppPalette.tileTeal),
+  'iscsitarget' => (Icons.adjust_rounded, AppPalette.tilePurple),
+  'nvmet' => (Icons.memory_rounded, AppPalette.tileOrange),
+  'ssh' => (Icons.terminal_rounded, AppPalette.tileSlate),
+  'ftp' => (Icons.upload_file_rounded, AppPalette.tileGreen),
+  'snmp' => (Icons.monitor_heart_rounded, AppPalette.tileGreen),
+  'ups' => (Icons.battery_charging_full_rounded, AppPalette.tileRed),
+  _ => (Icons.miscellaneous_services_rounded, AppPalette.tileSlate),
+};
 
 class _ServiceTile extends StatelessWidget {
   const _ServiceTile({
@@ -118,6 +132,7 @@ class _ServiceTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final (icon, color) = _serviceStyle(service.service);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 8, 4),
       child: Column(
@@ -125,6 +140,8 @@ class _ServiceTile extends StatelessWidget {
         children: [
           Row(
             children: [
+              IconTile(icon, color, size: 40),
+              const SizedBox(width: 16),
               Expanded(
                 child: Text(
                   service.displayName,
@@ -157,6 +174,9 @@ class _ServiceTile extends StatelessWidget {
           ),
           Row(
             children: [
+              // Under the name, past the icon, while there is room to.
+              if (MediaQuery.textScalerOf(context).scale(1) <= 1.2)
+                const SizedBox(width: 56),
               Expanded(
                 child: Text(
                   l10n.serviceStartOnBoot,

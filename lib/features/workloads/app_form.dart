@@ -298,6 +298,7 @@ Widget _valueField(
   if (s.choices.isNotEmpty) {
     final known = s.choices.any((c) => c.value == value);
     return DropdownButtonFormField<Object?>(
+      style: Theme.of(context).textTheme.bodyLarge,
       key: ValueKey('$path/${ctx.revision}/$value'),
       initialValue: value,
       isExpanded: true,

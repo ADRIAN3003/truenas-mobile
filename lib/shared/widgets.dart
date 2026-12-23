@@ -48,10 +48,13 @@ class StatusLabel extends StatelessWidget {
         children: [
           Icon(icon, size: 15, color: foreground),
           const SizedBox(width: 5),
-          Text(
-            label,
-            style: Theme.of(context).textTheme.labelMedium
-                ?.copyWith(color: foreground, fontWeight: FontWeight.w600),
+          // Wraps at a large text size instead of running off its row.
+          Flexible(
+            child: Text(
+              label,
+              style: Theme.of(context).textTheme.labelMedium
+                  ?.copyWith(color: foreground, fontWeight: FontWeight.w600),
+            ),
           ),
         ],
       ),

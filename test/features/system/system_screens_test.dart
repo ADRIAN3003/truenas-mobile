@@ -317,7 +317,7 @@ void main() {
     await tester.pumpWidget(wrap(CertificatesScreen(session: session)));
     await settle(tester);
     expect(find.text('truenas_default'), findsOneWidget);
-    expect(find.text('Valid until Tue Oct 13 08:00:00 2026'), findsOneWidget);
+    expect(find.text('Valid until Oct 13, 2026'), findsOneWidget);
     expect(find.text('Expired'), findsOneWidget);
     await disconnect(tester);
   });
@@ -417,12 +417,13 @@ void main() {
     );
     await settle(tester);
 
-    await tester.tap(
-      find.descendant(
-        of: find.widgetWithText(ListTile, '25.10.6'),
-        matching: find.byWidgetPredicate((w) => w is PopupMenuButton),
-      ),
+    final menu = find.descendant(
+      of: find.widgetWithText(ListTile, '25.10.6'),
+      matching: find.byWidgetPredicate((w) => w is PopupMenuButton),
     );
+    await tester.ensureVisible(menu);
+    await tester.pumpAndSettle();
+    await tester.tap(menu);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Use on next boot'));
     await tester.pump(const Duration(milliseconds: 500));

@@ -65,6 +65,15 @@ class AppLocalizationsHu extends AppLocalizations {
   String get fieldAddressHint => 'nas.local vagy https://192.168.1.10';
 
   @override
+  String get alertWasDismissed => 'Riasztás elvetve';
+
+  @override
+  String get alertWasRestored => 'Riasztás visszaállítva';
+
+  @override
+  String get wolSetUp => 'Wake-on-LAN beállítása';
+
+  @override
   String get wolSection => 'Ébresztés hálózaton (Wake-on-LAN)';
 
   @override

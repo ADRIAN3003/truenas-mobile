@@ -65,6 +65,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fieldAddressHint => 'nas.local or https://192.168.1.10';
 
   @override
+  String get alertWasDismissed => 'Alert dismissed';
+
+  @override
+  String get alertWasRestored => 'Alert restored';
+
+  @override
+  String get wolSetUp => 'Set up Wake-on-LAN';
+
+  @override
   String get wolSection => 'Wake-on-LAN';
 
   @override

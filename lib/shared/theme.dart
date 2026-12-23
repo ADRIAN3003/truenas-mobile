@@ -137,12 +137,12 @@ ThemeData buildAppTheme(
         : const Color(0xFF07406F),
     secondary: dark ? const Color(0xFF41D1C4) : const Color(0xFF0E8C85),
     onSecondary: dark ? const Color(0xFF00201E) : Colors.white,
-    secondaryContainer: dark
-        ? const Color(0xFF0F3533)
-        : const Color(0xFFDDF4F1),
+    // Tonal buttons, segments and chips pick this up: the accent's soft tint,
+    // so a selection never looks like a second accent colour.
+    secondaryContainer: p.infoSoft,
     onSecondaryContainer: dark
-        ? const Color(0xFFBDEFEA)
-        : const Color(0xFF07403C),
+        ? const Color(0xFFCDE8FB)
+        : const Color(0xFF07406F),
     tertiary: dark ? const Color(0xFFB9A4FF) : const Color(0xFF6A4CD6),
     onTertiary: dark ? const Color(0xFF1E1147) : Colors.white,
     error: p.critical,
@@ -179,6 +179,8 @@ ThemeData buildAppTheme(
   };
   final text = _tune(base.textTheme, p);
   final radius12 = BorderRadius.circular(12);
+  OutlineInputBorder field([BorderSide side = BorderSide.none]) =>
+      _FilledFieldBorder(borderRadius: radius12, borderSide: side);
   final buttonShape = RoundedRectangleBorder(borderRadius: radius12);
 
   return base.copyWith(
@@ -194,6 +196,9 @@ ThemeData buildAppTheme(
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       scrolledUnderElevation: 0,
+      // iOS centres a title even beside two or more buttons; Flutter would
+      // move it to the left there, on some screens only.
+      centerTitle: cupertino,
       titleTextStyle: text.titleLarge?.copyWith(
         fontWeight: FontWeight.w700,
         letterSpacing: -0.3,
@@ -251,22 +256,12 @@ ThemeData buildAppTheme(
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: scheme.surfaceContainerHighest,
-      border: OutlineInputBorder(
-        borderRadius: radius12,
-        borderSide: BorderSide.none,
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: radius12,
-        borderSide: BorderSide.none,
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: radius12,
-        borderSide: BorderSide(color: primary, width: 1.5),
-      ),
-      errorBorder: OutlineInputBorder(
-        borderRadius: radius12,
-        borderSide: BorderSide(color: p.critical),
-      ),
+      border: field(),
+      enabledBorder: field(),
+      disabledBorder: field(),
+      focusedBorder: field(BorderSide(color: primary, width: 1.5)),
+      errorBorder: field(BorderSide(color: p.critical)),
+      focusedErrorBorder: field(BorderSide(color: p.critical, width: 1.5)),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
@@ -291,6 +286,13 @@ ThemeData buildAppTheme(
       elevation: 2,
       highlightElevation: 4,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+    ),
+    searchBarTheme: SearchBarThemeData(
+      elevation: const WidgetStatePropertyAll(0),
+      backgroundColor: WidgetStatePropertyAll(scheme.surfaceContainerHighest),
+      shape: WidgetStatePropertyAll(
+        RoundedRectangleBorder(borderRadius: radius12),
+      ),
     ),
     chipTheme: ChipThemeData(
       backgroundColor: p.card,
@@ -328,6 +330,32 @@ ThemeData buildAppTheme(
       primaryColor: primary,
       brightness: brightness,
     ),
+  );
+}
+
+/// The border of a filled text field. Not an "outline" to the decorator, so
+/// the floating label stays inside the fill instead of straddling its top
+/// edge, while focus and errors are still drawn all the way round.
+class _FilledFieldBorder extends OutlineInputBorder {
+  const _FilledFieldBorder({super.borderRadius, super.borderSide});
+
+  @override
+  bool get isOutline => false;
+
+  @override
+  _FilledFieldBorder copyWith({
+    BorderSide? borderSide,
+    BorderRadius? borderRadius,
+    double? gapPadding,
+  }) => _FilledFieldBorder(
+    borderSide: borderSide ?? this.borderSide,
+    borderRadius: borderRadius ?? this.borderRadius,
+  );
+
+  @override
+  _FilledFieldBorder scale(double t) => _FilledFieldBorder(
+    borderSide: borderSide.scale(t),
+    borderRadius: borderRadius * t,
   );
 }
 

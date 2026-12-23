@@ -211,6 +211,7 @@ class _UserEditorState extends State<UserEditor>
               ),
               if (shells.isNotEmpty && _shell.isNotEmpty)
                 DropdownButtonFormField<String>(
+                  style: Theme.of(context).textTheme.bodyLarge,
                   initialValue: shells.containsKey(_shell) ? _shell : null,
                   isExpanded: true,
                   decoration: InputDecoration(labelText: l10n.userShell),
@@ -230,6 +231,7 @@ class _UserEditorState extends State<UserEditor>
               ),
               if (!user.builtin && groupNames.containsKey(_primaryGroup))
                 DropdownButtonFormField<int>(
+                  style: Theme.of(context).textTheme.bodyLarge,
                   initialValue: _primaryGroup,
                   isExpanded: true,
                   decoration: InputDecoration(labelText: l10n.userPrimaryGroup),

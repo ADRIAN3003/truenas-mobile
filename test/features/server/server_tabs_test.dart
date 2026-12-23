@@ -214,6 +214,30 @@ void main() {
     await disconnect(tester);
   });
 
+  testWidgets('an alert can be swiped away and brought back', (tester) async {
+    await connect(tester);
+    await tester.pumpWidget(wrap(AlertsTab(session: session)));
+    await settle(tester);
+
+    await tester.drag(
+      find.text('Pool tank state is DEGRADED'),
+      const Offset(-600, 0),
+    );
+    await tester.pumpAndSettle();
+    await settle(tester);
+    await tester.pumpAndSettle();
+    expect(server.alerts.first['dismissed'], isTrue);
+    expect(find.text('Alert dismissed'), findsOneWidget);
+    expect(find.text('No active alerts'), findsOneWidget);
+
+    await tester.tap(find.text('Undo'));
+    await settle(tester);
+    await tester.pumpAndSettle();
+    expect(server.alerts.first['dismissed'], isFalse);
+    expect(find.text('No active alerts'), findsNothing);
+    await disconnect(tester);
+  });
+
   testWidgets('a kind of alert can be muted and unmuted', (tester) async {
     await connect(tester);
     final container = ProviderContainer(
@@ -298,7 +322,7 @@ void main() {
     await tester.pumpWidget(wrap(JobsTab(session: session)));
     await settle(tester);
 
-    expect(find.text('pool.scrub.run'), findsOneWidget);
+    expect(find.text('Scrub · tank'), findsOneWidget);
     expect(find.text('Scrubbing'), findsOneWidget);
     expect(find.byTooltip('Abort'), findsOneWidget);
     await disconnect(tester);
@@ -318,7 +342,7 @@ void main() {
     await tester.pumpWidget(wrap(JobsTab(session: session)));
     await settle(tester);
     expect(
-      tester.getTopLeft(find.text('pool.scrub.run')).dy,
+      tester.getTopLeft(find.text('Scrub · tank')).dy,
       lessThan(tester.getTopLeft(find.text('cronjob.run')).dy),
     );
     await disconnect(tester);
@@ -351,7 +375,7 @@ void main() {
       tester.element(find.byType(JobsTab)),
     );
     expect(find.text('cronjob.run'), findsOneWidget);
-    expect(find.text('pool.scrub.run'), findsOneWidget);
+    expect(find.text('Scrub · tank'), findsOneWidget);
     expect(find.text('Hidden job types'), findsNothing);
 
     // The menu on the cron job (below the running scrub) hides its type.
@@ -362,7 +386,7 @@ void main() {
     await settle(tester);
     expect(container.read(settingsProvider).hiddenJobMethods, {'cronjob.run'});
     expect(find.text('cronjob.run'), findsNothing);
-    expect(find.text('pool.scrub.run'), findsOneWidget);
+    expect(find.text('Scrub · tank'), findsOneWidget);
     expect(find.text('Hidden job types'), findsOneWidget);
 
     // A new job of that type does not show up either.

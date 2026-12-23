@@ -243,7 +243,8 @@ class _UpdateCard extends StatelessWidget {
               ),
             ] else if (update.available) ...[
               const SizedBox(height: 12),
-              Wrap(
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 8,
                 children: [
                   FilledButton.icon(

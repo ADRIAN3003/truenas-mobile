@@ -295,6 +295,7 @@ class _ParamField extends StatelessWidget {
             : null,
       ),
       ParamKind.choice => DropdownButtonFormField<int?>(
+        style: Theme.of(context).textTheme.bodyLarge,
         initialValue: input.choice,
         isExpanded: true,
         decoration: InputDecoration(labelText: label),

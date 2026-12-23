@@ -173,6 +173,7 @@ class _AppInstallScreenState extends State<AppInstallScreen>
                   if (details.versions.length > 1) ...[
                     const SizedBox(height: 16),
                     DropdownButtonFormField<String>(
+                      style: Theme.of(context).textTheme.bodyLarge,
                       initialValue: _version?.version,
                       isExpanded: true,
                       decoration: InputDecoration(

@@ -505,6 +505,7 @@ class _CreateSnapshotDialogState extends State<_CreateSnapshotDialog> {
         key: _formKey,
         child: Column(
           mainAxisSize: MainAxisSize.min,
+          spacing: 12,
           children: [
             TextFormField(
               key: const Key('snapshotName'),

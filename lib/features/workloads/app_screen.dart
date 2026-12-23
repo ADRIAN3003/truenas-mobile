@@ -147,21 +147,23 @@ class _AppScreenState extends ConsumerState<AppScreen> {
                     if (_busy)
                       const LinearProgressIndicator()
                     else
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
+                      _ActionGrid(
+                        primary: actions.contains(WorkloadAction.upgrade)
+                            ? FilledButton.icon(
+                                onPressed: () => _run(WorkloadAction.upgrade),
+                                icon: const Icon(Icons.upgrade),
+                                label: Text(
+                                  actionLabel(l10n, WorkloadAction.upgrade),
+                                ),
+                              )
+                            : null,
+                        buttons: [
                           for (final action in actions)
-                            action == WorkloadAction.upgrade
-                                ? FilledButton.icon(
-                                    onPressed: () => _run(action),
-                                    icon: const Icon(Icons.upgrade),
-                                    label: Text(actionLabel(l10n, action)),
-                                  )
-                                : OutlinedButton(
-                                    onPressed: () => _run(action),
-                                    child: Text(actionLabel(l10n, action)),
-                                  ),
+                            if (action != WorkloadAction.upgrade)
+                              OutlinedButton(
+                                onPressed: () => _run(action),
+                                child: Text(actionLabel(l10n, action)),
+                              ),
                           if (_canEdit)
                             OutlinedButton.icon(
                               onPressed: _edit,
@@ -278,4 +280,35 @@ class _AppScreenState extends ConsumerState<AppScreen> {
       ),
     );
   }
+}
+
+/// The app's actions as buttons of one width: the main one on its own line,
+/// the others side by side.
+class _ActionGrid extends StatelessWidget {
+  const _ActionGrid({required this.primary, required this.buttons});
+
+  final Widget? primary;
+  final List<Widget> buttons;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      // One button a line at large text, so words are not broken.
+      final columns = MediaQuery.textScalerOf(context).scale(1) > 1.3
+          ? 1
+          : constraints.maxWidth >= 480
+          ? 3
+          : 2;
+      final width = (constraints.maxWidth - (columns - 1) * 8) / columns;
+      return Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          if (primary != null)
+            SizedBox(width: constraints.maxWidth, child: primary),
+          for (final button in buttons) SizedBox(width: width, child: button),
+        ],
+      );
+    },
+  );
 }

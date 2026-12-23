@@ -89,6 +89,7 @@ class _ScheduleFieldState extends State<ScheduleField> {
     final l10n = AppLocalizations.of(context);
     final value = widget.value;
     return DropdownButtonFormField<Object?>(
+      style: Theme.of(context).textTheme.bodyLarge,
       key: ValueKey((value, widget.noneLabel != null, _revision)),
       initialValue: value,
       isExpanded: true,
@@ -174,6 +175,7 @@ class _CronEditorState extends State<_CronEditor> {
     required ValueChanged<int> onChanged,
     String Function(int)? format,
   }) => DropdownButtonFormField<int>(
+    style: Theme.of(context).textTheme.bodyLarge,
     key: ValueKey((label, value)),
     initialValue: value,
     isExpanded: true,
@@ -329,6 +331,7 @@ class _CronEditorState extends State<_CronEditor> {
         spacing: 12,
         children: [
           DropdownButtonFormField<CronMode>(
+            style: Theme.of(context).textTheme.bodyLarge,
             key: ValueKey(_draft.mode),
             initialValue: _draft.mode,
             isExpanded: true,

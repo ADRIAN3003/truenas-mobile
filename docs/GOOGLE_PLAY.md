@@ -66,6 +66,18 @@ prints the list in the CI log).
   opens Settings > Release notes (a user-initiated read of public data,
   disclosed in the privacy policy); it never checks for updates by itself.
 
+## Rating prompt
+
+The Play build (and the App Store build) shows the store's own rating card
+through `in_app_review`, sparingly (see `ReviewService` for the limits). Play
+adds its own quota on top and does not say whether a card was shown. To see it,
+the app has to be installed from Play (an internal testing track is enough).
+
+Google's [data safety notes for the In-App Review library](https://developer.android.com/guide/playcore/in-app-review#data-safety)
+say the rating and review text a user enters are sent to Play to publish the
+review. The developer decides how to answer the form; the app itself never sees
+them.
+
 ## Signing with Play App Signing
 
 Play now requires Play App Signing for new apps. Two keys are involved:

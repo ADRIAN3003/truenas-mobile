@@ -510,6 +510,12 @@ class _AppsTabState extends State<AppsTab> with LoadState<AppsTab, _Workloads> {
                             color: VizColors.of(context).series1,
                             label: l10n.appUpdateAvailable,
                           ),
+                        if (app.actionRequired)
+                          StatusLabel(
+                            icon: Icons.error_outline_rounded,
+                            color: VizColors.of(context).series2,
+                            label: l10n.appActionRequired,
+                          ),
                       ],
                     ),
                   ],

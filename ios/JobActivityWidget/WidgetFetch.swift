@@ -145,12 +145,19 @@ enum WidgetShape {
       guard state == "RUNNING" || state == "WAITING" else { continue }
       // `core.bulk` counts as the method it runs.
       let arguments = row["arguments"] as? [Any] ?? []
-      let first = arguments.first as? String
+      // `zpool.scrub.run` (27) wraps the pool as `{pool_name}`.
+      let pool = (arguments.first as? [String: Any])?["pool_name"] as? String
+      let first = arguments.first as? String ?? pool
       var method = row["method"] as? String ?? ""
       if method == "core.bulk", let first = first { method = first }
       let kind: String
       let name: String
-      if method.hasPrefix("pool.scrub") {
+      let progress = row["progress"] as? [String: Any] ?? [:]
+      // Like `TrackedJob.isNoop`: 27's daily scrub check says nothing.
+      if method == "zpool.scrub.run" && (progress["description"] as? String ?? "").isEmpty {
+        continue
+      }
+      if method.hasPrefix("pool.scrub") || method == "zpool.scrub.run" {
         kind = "scrub"
         name = label("jobScrub", "Scrub")
       } else if method == "cloudsync.sync" {
@@ -163,7 +170,6 @@ enum WidgetShape {
         continue
       }
       let target = (kind == "scrub" && row["method"] as? String != "core.bulk") ? first : nil
-      let progress = row["progress"] as? [String: Any] ?? [:]
       let running = state == "RUNNING"
       let percent = running ? (progress["percent"] as? NSNumber).map { $0.doubleValue } : nil
       items.append(

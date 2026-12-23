@@ -143,6 +143,23 @@ void main() {
       expect(await session.workloads.randomMac(), '00:a0:98:aa:bb:cc');
     });
 
+    test('reads the grouped network choices of a 27 server', () async {
+      await connect();
+      server.v27 = true;
+      final choices = await session.workloads.vmChoices();
+      expect(choices.nicAttach, {'br0': 'br0', 'enp1s0': 'enp1s0'});
+    });
+
+    test('keeps the video adapter only where the server has one', () {
+      expect(VmDraft.fromJson({}).toPayload(), isNot(contains('video_model')));
+      final draft = VmDraft.fromJson({'video_model': 'VGA'})
+        ..videoModel = 'VIRTIO';
+      expect(draft.changesFrom({'video_model': 'VGA'}), {
+        ...draft.changesFrom({'video_model': 'VIRTIO'}),
+        'video_model': 'VIRTIO',
+      });
+    });
+
     test('creates a machine with its devices in one call', () async {
       await connect();
       final draft = VmDraft()

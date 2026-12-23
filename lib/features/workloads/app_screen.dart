@@ -11,6 +11,8 @@ import '../../l10n/generated/app_localizations.dart';
 import 'action_grid.dart';
 import '../../shared/theme.dart';
 import '../../shared/ui.dart';
+import '../../shared/viz_colors.dart';
+import '../../shared/widgets.dart';
 import '../server/add_shortcut.dart';
 import '../storage/storage_helpers.dart';
 import 'app_edit_screen.dart';
@@ -132,6 +134,15 @@ class _AppScreenState extends ConsumerState<AppScreen> {
                         ],
                       ),
                       const SizedBox(height: 8),
+                      if (app.actionRequired)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: StatusLabel(
+                            icon: Icons.error_outline_rounded,
+                            color: VizColors.of(context).series2,
+                            label: l10n.appActionRequired,
+                          ),
+                        ),
                       InfoRow(l10n.appVersion, app.version),
                       if (app.upgradeAvailable && app.latestVersion != null)
                         InfoRow(l10n.appLatestVersion, app.latestVersion!),

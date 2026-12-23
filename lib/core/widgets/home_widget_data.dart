@@ -137,7 +137,11 @@ List<Map<String, dynamic>> _jobItems(
   for (final job in jobs) {
     if (!job.state.isActive) continue;
     final tracked = TrackedJob.of(job);
-    if (tracked == null || !_widgetJobKinds.contains(tracked.kind)) continue;
+    if (tracked == null ||
+        tracked.isNoop ||
+        !_widgetJobKinds.contains(tracked.kind)) {
+      continue;
+    }
     final name = switch (tracked.kind) {
       JobKind.scrub => l10n.jobKindScrub,
       JobKind.cloudBackup => l10n.jobKindCloudBackup,

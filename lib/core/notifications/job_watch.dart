@@ -93,6 +93,7 @@ Future<JobWatchResult> watchJobs(
     if (job.state.isActive) {
       active.add(job.id);
     } else if (job.state != JobState.aborted &&
+        !tracked.isNoop &&
         (job.finished == null || job.finished!.isAfter(cutoff))) {
       finished.add(tracked);
     }

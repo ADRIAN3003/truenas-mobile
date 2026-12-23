@@ -352,6 +352,15 @@ class _VmEditScreenState extends State<VmEditScreen>
           value: d.hideFromMsr,
           onChanged: (v) => setState(() => d.hideFromMsr = v),
         ),
+        if (d.videoModel case final video?)
+          gap(
+            vmChoiceField(
+              label: l10n.vmVideoModel,
+              value: video,
+              options: const {'VGA': 'VGA', 'VIRTIO': 'VirtIO', 'QXL': 'QXL'},
+              onChanged: (v) => setState(() => d.videoModel = v ?? video),
+            ),
+          ),
         if (d.trustedPlatformModule case final tpm?)
           AppSwitchTile(
             contentPadding: EdgeInsets.zero,

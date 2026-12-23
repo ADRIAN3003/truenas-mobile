@@ -36,6 +36,7 @@ class ServiceEntry {
     'nvmet' => 'NVMe-oF',
     'smartd' => 'S.M.A.R.T.',
     'webshare' => 'WebShare',
+    'truesearch' => 'TrueSearch',
     'netdata' => 'Netdata',
     'truecommand' => 'TrueCommand',
     _ => service.toUpperCase(),

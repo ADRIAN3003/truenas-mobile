@@ -44,6 +44,7 @@ class TrueNasApp {
     this.title,
     this.iconUrl,
     this.notes,
+    this.actionRequired = false,
   });
 
   factory TrueNasApp.fromJson(Map<String, dynamic> json) {
@@ -72,8 +73,12 @@ class TrueNasApp {
       title: metadata['title'] as String?,
       iconUrl: metadata['icon'] as String?,
       notes: json['notes'] as String?,
+      actionRequired: json['action_required'] == true,
     );
   }
+
+  /// TrueNAS 27: the app asks for something to be done (its notes say what).
+  final bool actionRequired;
 
   /// The instance name chosen at install, also its id.
   final String name;

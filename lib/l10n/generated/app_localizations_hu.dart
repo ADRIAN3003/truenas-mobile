@@ -1150,6 +1150,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get appUpdateAvailable => 'Frissítés érhető el';
 
   @override
+  String get appActionRequired => 'Figyelmet igényel';
+
+  @override
   String get appImageUpdates => 'Újabb képfájlok érhetők el';
 
   @override
@@ -1232,6 +1235,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String userCreated(String name) {
     return 'Hozzáadva: $name';
   }
+
+  @override
+  String get userWebshare => 'WebShare-hozzáférés engedélyezése';
 
   @override
   String get userLocked => 'Zárolva';
@@ -3649,6 +3655,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get vmSectionAdvanced => 'Haladó';
+
+  @override
+  String get vmVideoModel => 'Videokártya';
 
   @override
   String get vmEnsureDisplay => 'Kijelző eszköz hozzáadása';

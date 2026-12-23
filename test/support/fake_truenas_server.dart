@@ -94,6 +94,11 @@ class FakeTrueNasServer {
   /// Behave like 25.04: no `service.control`, no NVMe-oF, SMB `ro` field.
   bool legacy = false;
 
+  /// Behave like 27 where the answers differ: snapshots carry only the
+  /// properties asked for, with `creation` in seconds, and the NIC choices
+  /// are grouped by kind.
+  bool v27 = false;
+
   /// Offer `reporting.*` (history charts). `legacy` gives the 25.04 names
   /// (`netdata_graphs`, `netdata_get_data`), otherwise `graphs`, `get_data`.
   bool reporting = true;
@@ -1440,7 +1445,12 @@ class FakeTrueNasServer {
             vmDevices.removeWhere((d) => d['id'] == params[0]);
             result = true;
           case 'vm.device.nic_attach_choices':
-            result = {'enp1s0': 'enp1s0', 'br0': 'br0'};
+            result = v27
+                ? {
+                    'BRIDGE': ['br0'],
+                    'MACVLAN': ['enp1s0'],
+                  }
+                : {'enp1s0': 'enp1s0', 'br0': 'br0'};
           case 'vm.device.disk_choices':
             result = {'/dev/zvol/tank/win11': 'tank/win11'};
           case 'vm.device.bind_choices':
@@ -2025,7 +2035,22 @@ class FakeTrueNasServer {
   Object? _snapshotCall(String method, List<dynamic> params) {
     switch (method) {
       case 'query':
-        return snapshots;
+        if (!v27) return snapshots;
+        final options = params.length > 1 ? params[1] as Map : const {};
+        final names =
+            (options['extra'] as Map?)?['properties'] as List? ?? const [];
+        return [
+          for (final s in snapshots)
+            {
+              ...s,
+              'properties': {
+                for (final name in names)
+                  name: name == 'creation'
+                      ? {'parsed': _created(s) ~/ 1000}
+                      : (s['properties'] as Map)[name],
+              },
+            },
+        ];
       case 'create':
         final data = params.first as Map<String, dynamic>;
         snapshots.add(

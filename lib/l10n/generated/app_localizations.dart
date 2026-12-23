@@ -6517,6 +6517,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No'**
   String get commonNo;
+
+  /// NVMe-oF screens: Add subsystem
+  ///
+  /// In en, this message translates to:
+  /// **'Add subsystem'**
+  String get nvmetAddSubsystem;
+
+  /// NVMe-oF screens: Name
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get nvmetName;
+
+  /// NVMe-oF screens: Rename
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get nvmetRename;
+
+  /// NVMe-oF screens: Delete subsystem
+  ///
+  /// In en, this message translates to:
+  /// **'Delete subsystem'**
+  String get nvmetDeleteSubsystem;
+
+  /// NVMe-oF screens: Delete {name}?
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}?'**
+  String nvmetDeleteTitle(String name);
+
+  /// NVMe-oF screens: Connected computers lose its disks. The zvols and files themselves are kept.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected computers lose its disks. The zvols and files themselves are kept.'**
+  String get nvmetDeleteBody;
+
+  /// NVMe-oF screens: Subsystem deleted
+  ///
+  /// In en, this message translates to:
+  /// **'Subsystem deleted'**
+  String get nvmetDeleted;
+
+  /// NVMe-oF screens: NQN
+  ///
+  /// In en, this message translates to:
+  /// **'NQN'**
+  String get nvmetNqn;
+
+  /// NVMe-oF screens: Shared storage
+  ///
+  /// In en, this message translates to:
+  /// **'Shared storage'**
+  String get nvmetStorage;
+
+  /// NVMe-oF screens: Add zvol or file
+  ///
+  /// In en, this message translates to:
+  /// **'Add zvol or file'**
+  String get nvmetAddStorage;
+
+  /// NVMe-oF screens: Nothing is shared yet. Add a zvol or a file.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is shared yet. Add a zvol or a file.'**
+  String get nvmetNoStorage;
+
+  /// NVMe-oF screens: Zvol
+  ///
+  /// In en, this message translates to:
+  /// **'Zvol'**
+  String get nvmetZvol;
+
+  /// NVMe-oF screens: File
+  ///
+  /// In en, this message translates to:
+  /// **'File'**
+  String get nvmetFile;
+
+  /// NVMe-oF screens: File name
+  ///
+  /// In en, this message translates to:
+  /// **'File name'**
+  String get nvmetFileName;
+
+  /// NVMe-oF screens: Enter a file name without /
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a file name without /'**
+  String get nvmetFileNameInvalid;
+
+  /// NVMe-oF screens: Size (GiB)
+  ///
+  /// In en, this message translates to:
+  /// **'Size (GiB)'**
+  String get nvmetFileSize;
+
+  /// NVMe-oF screens: Leave empty to share a file that already exists.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty to share a file that already exists.'**
+  String get nvmetFileSizeHelp;
+
+  /// NVMe-oF screens: No unused zvol. Create one under Storage, or share a file.
+  ///
+  /// In en, this message translates to:
+  /// **'No unused zvol. Create one under Storage, or share a file.'**
+  String get nvmetNoZvols;
+
+  /// NVMe-oF screens: Remove
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get nvmetRemove;
+
+  /// NVMe-oF screens: Remove {name}?
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}?'**
+  String nvmetRemoveTitle(String name);
+
+  /// NVMe-oF screens: Connected computers lose this disk. The zvol or file itself is kept.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected computers lose this disk. The zvol or file itself is kept.'**
+  String get nvmetRemoveStorageBody;
+
+  /// NVMe-oF screens: Ports
+  ///
+  /// In en, this message translates to:
+  /// **'Ports'**
+  String get nvmetPorts;
+
+  /// NVMe-oF screens: Add port
+  ///
+  /// In en, this message translates to:
+  /// **'Add port'**
+  String get nvmetAddPort;
+
+  /// NVMe-oF screens: New port…
+  ///
+  /// In en, this message translates to:
+  /// **'New port…'**
+  String get nvmetNewPort;
+
+  /// NVMe-oF screens: Not reachable on the network yet. Add a port.
+  ///
+  /// In en, this message translates to:
+  /// **'Not reachable on the network yet. Add a port.'**
+  String get nvmetNoPorts;
+
+  /// NVMe-oF screens: IP address
+  ///
+  /// In en, this message translates to:
+  /// **'IP address'**
+  String get nvmetPortAddress;
+
+  /// NVMe-oF screens: This server's address. Only fixed ones are listed.
+  ///
+  /// In en, this message translates to:
+  /// **'This server\'s address. Only fixed ones are listed.'**
+  String get nvmetPortAddressHelp;
+
+  /// NVMe-oF screens: Port number
+  ///
+  /// In en, this message translates to:
+  /// **'Port number'**
+  String get nvmetPortNumber;
+
+  /// NVMe-oF screens: {count, plural, =0{No ports} =1{1 port} other{{count} ports}}
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No ports} =1{1 port} other{{count} ports}}'**
+  String nvmetPortCount(int count);
+
+  /// NVMe-oF screens: Computers can no longer reach this subsystem at this address. The port itself is kept.
+  ///
+  /// In en, this message translates to:
+  /// **'Computers can no longer reach this subsystem at this address. The port itself is kept.'**
+  String get nvmetRemovePortBody;
+
+  /// NVMe-oF screens: Who can connect
+  ///
+  /// In en, this message translates to:
+  /// **'Who can connect'**
+  String get nvmetAccess;
+
+  /// NVMe-oF screens: Allow any host
+  ///
+  /// In en, this message translates to:
+  /// **'Allow any host'**
+  String get nvmetAllowAny;
+
+  /// NVMe-oF screens: Add host
+  ///
+  /// In en, this message translates to:
+  /// **'Add host'**
+  String get nvmetAddHost;
+
+  /// NVMe-oF screens: New host…
+  ///
+  /// In en, this message translates to:
+  /// **'New host…'**
+  String get nvmetNewHost;
+
+  /// NVMe-oF screens: Host NQN
+  ///
+  /// In en, this message translates to:
+  /// **'Host NQN'**
+  String get nvmetHostNqn;
+
+  /// NVMe-oF screens: On the other computer: /etc/nvme/hostnqn
+  ///
+  /// In en, this message translates to:
+  /// **'On the other computer: /etc/nvme/hostnqn'**
+  String get nvmetHostNqnHelp;
+
+  /// NVMe-oF screens: No host is allowed, so nothing can connect. Add one, or allow any host.
+  ///
+  /// In en, this message translates to:
+  /// **'No host is allowed, so nothing can connect. Add one, or allow any host.'**
+  String get nvmetNoHosts;
+
+  /// NVMe-oF screens: This computer can no longer connect to this subsystem.
+  ///
+  /// In en, this message translates to:
+  /// **'This computer can no longer connect to this subsystem.'**
+  String get nvmetRemoveHostBody;
 }
 
 class _AppLocalizationsDelegate

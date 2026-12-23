@@ -50,7 +50,11 @@ Widget vmNumberField(
   return TextFormField(
     controller: controller,
     keyboardType: TextInputType.number,
-    decoration: InputDecoration(labelText: label, helperText: helper),
+    decoration: InputDecoration(
+      labelText: label,
+      helperText: helper,
+      helperMaxLines: 3,
+    ),
     validator: (v) {
       final text = (v ?? '').trim();
       if (optional && text.isEmpty) return null;

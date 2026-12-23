@@ -81,7 +81,8 @@ for Android and iOS that talks to the official TrueNAS middleware API
   backup and rsync tasks with their last result. Run, stop, enable or
   disable any of them, and add, edit or delete every kind.
 - **Shares:** SMB and NFS shares (create, edit, delete), services (start,
-  stop, start on boot), and read-only views of iSCSI and NVMe-oF.
+  stop, start on boot), NVMe-oF targets on 25.10 and newer (subsystems, zvols
+  and files, ports, allowed hosts), and a read-only view of iSCSI.
 - **Apps and VMs:** Docker apps (install from the catalog or a Docker Compose
   file, edit their configuration, start, stop, redeploy, upgrade, delete, or
   update all that have a newer version, after listing them), virtual machines

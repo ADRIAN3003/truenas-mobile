@@ -3945,4 +3945,140 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get commonNo => 'Nem';
+
+  @override
+  String get nvmetAddSubsystem => 'Alrendszer hozzáadása';
+
+  @override
+  String get nvmetName => 'Név';
+
+  @override
+  String get nvmetRename => 'Átnevezés';
+
+  @override
+  String get nvmetDeleteSubsystem => 'Alrendszer törlése';
+
+  @override
+  String nvmetDeleteTitle(String name) {
+    return '$name törlése?';
+  }
+
+  @override
+  String get nvmetDeleteBody =>
+      'A csatlakozó gépek elveszítik a lemezeit. A zvolok és fájlok megmaradnak.';
+
+  @override
+  String get nvmetDeleted => 'Alrendszer törölve';
+
+  @override
+  String get nvmetNqn => 'NQN';
+
+  @override
+  String get nvmetStorage => 'Megosztott tárhely';
+
+  @override
+  String get nvmetAddStorage => 'Zvol vagy fájl hozzáadása';
+
+  @override
+  String get nvmetNoStorage =>
+      'Még nincs semmi megosztva. Adj hozzá egy zvolt vagy fájlt.';
+
+  @override
+  String get nvmetZvol => 'Zvol';
+
+  @override
+  String get nvmetFile => 'Fájl';
+
+  @override
+  String get nvmetFileName => 'Fájlnév';
+
+  @override
+  String get nvmetFileNameInvalid => 'Adj meg egy fájlnevet / jel nélkül';
+
+  @override
+  String get nvmetFileSize => 'Méret (GiB)';
+
+  @override
+  String get nvmetFileSizeHelp =>
+      'Hagyd üresen, ha már meglévő fájlt osztasz meg.';
+
+  @override
+  String get nvmetNoZvols =>
+      'Nincs szabad zvol. Hozz létre egyet a Tárhely alatt, vagy ossz meg egy fájlt.';
+
+  @override
+  String get nvmetRemove => 'Eltávolítás';
+
+  @override
+  String nvmetRemoveTitle(String name) {
+    return '$name eltávolítása?';
+  }
+
+  @override
+  String get nvmetRemoveStorageBody =>
+      'A csatlakozó gépek elveszítik ezt a lemezt. A zvol vagy fájl megmarad.';
+
+  @override
+  String get nvmetPorts => 'Portok';
+
+  @override
+  String get nvmetAddPort => 'Port hozzáadása';
+
+  @override
+  String get nvmetNewPort => 'Új port…';
+
+  @override
+  String get nvmetNoPorts =>
+      'A hálózatról még nem érhető el. Adj hozzá egy portot.';
+
+  @override
+  String get nvmetPortAddress => 'IP-cím';
+
+  @override
+  String get nvmetPortAddressHelp =>
+      'A szerver címe. Csak a fix címek jelennek meg.';
+
+  @override
+  String get nvmetPortNumber => 'Portszám';
+
+  @override
+  String nvmetPortCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count port',
+      zero: 'Nincs port',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nvmetRemovePortBody =>
+      'A gépek ezen a címen többé nem érik el az alrendszert. Maga a port megmarad.';
+
+  @override
+  String get nvmetAccess => 'Ki csatlakozhat';
+
+  @override
+  String get nvmetAllowAny => 'Bármely gép engedélyezése';
+
+  @override
+  String get nvmetAddHost => 'Gép hozzáadása';
+
+  @override
+  String get nvmetNewHost => 'Új gép…';
+
+  @override
+  String get nvmetHostNqn => 'A gép NQN-je';
+
+  @override
+  String get nvmetHostNqnHelp => 'A másik gépen: /etc/nvme/hostnqn';
+
+  @override
+  String get nvmetNoHosts =>
+      'Egy gép sincs engedélyezve, így semmi sem tud csatlakozni. Adj hozzá egyet, vagy engedélyezz bármely gépet.';
+
+  @override
+  String get nvmetRemoveHostBody =>
+      'Ez a gép többé nem csatlakozhat ehhez az alrendszerhez.';
 }

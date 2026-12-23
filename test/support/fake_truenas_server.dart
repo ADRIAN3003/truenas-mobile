@@ -94,6 +94,77 @@ class FakeTrueNasServer {
   /// Behave like 25.04: no `service.control`, no NVMe-oF, SMB `ro` field.
   bool legacy = false;
 
+  /// The NVMe-oF tables by service, served unless [legacy].
+  final nvmet = <String, List<Map<String, dynamic>>>{
+    'subsys': [
+      {
+        'id': 1,
+        'name': 'fast',
+        'subnqn': 'nqn.2011-06.com.truenas:uuid:1:fast',
+        'allow_any_host': false,
+      },
+    ],
+    'namespace': [],
+    'port': [
+      {
+        'id': 1,
+        'addr_trtype': 'TCP',
+        'addr_traddr': '192.168.1.10',
+        'addr_trsvcid': 4420,
+        'enabled': true,
+      },
+    ],
+    'port_subsys': [],
+    'host': [],
+    'host_subsys': [],
+  };
+
+  /// A user who may look at NVMe-oF but not change it.
+  bool nvmetReadOnly = false;
+
+  /// Set to make NVMe-oF `create` calls fail with this reason.
+  String? nvmetRejection;
+
+  /// What `nvmet.port.transport_address_choices` lists.
+  Map<String, String> nvmetAddresses = {'192.168.1.10': '192.168.1.10'};
+
+  Object? _nvmet(String method, List<dynamic> params) {
+    final [_, service, verb] = method.split('.');
+    if (verb == 'transport_address_choices') return nvmetAddresses;
+    final rows = nvmet[service]!;
+    switch (verb) {
+      case 'query':
+        return rows;
+      case 'create':
+        final data = params.first as Map<String, dynamic>;
+        rows.add({
+          'id': rows.fold(0, (m, r) => m > r['id'] ? m : r['id'] as int) + 1,
+          if (service == 'subsys') ...{
+            'subnqn': 'nqn.2011-06.com.truenas:uuid:1:${data['name']}',
+            'allow_any_host': false,
+          },
+          if (service == 'namespace') 'enabled': true,
+          ...data,
+          for (final ref in ['subsys', 'port', 'host'])
+            if (data['${ref}_id'] != null) ref: {'id': data['${ref}_id']},
+        });
+        return rows.last;
+      case 'update':
+        final row = rows.firstWhere((r) => r['id'] == params[0]);
+        return row..addAll(params[1] as Map<String, dynamic>);
+      default:
+        rows.removeWhere((r) => r['id'] == params[0]);
+        if (service == 'subsys') {
+          for (final other in ['namespace', 'port_subsys', 'host_subsys']) {
+            nvmet[other]!.removeWhere(
+              (r) => (r['subsys'] as Map)['id'] == params[0],
+            );
+          }
+        }
+        return true;
+    }
+  }
+
   /// Behave like 27 where the answers differ: snapshots carry only the
   /// properties asked for, with `creation` in seconds, and the NIC choices
   /// are grouped by kind.
@@ -1126,8 +1197,15 @@ class FakeTrueNasServer {
                 'disk.smart_attributes': <String, dynamic>{},
               if (service == 'service' && !legacy)
                 'service.control': <String, dynamic>{},
-              if (service == 'nvmet.subsys' && !legacy)
-                'nvmet.subsys.query': <String, dynamic>{},
+              if (service.startsWith('nvmet.') && !legacy)
+                for (final m in [
+                  'query',
+                  if (service == 'nvmet.port') 'transport_address_choices',
+                  if (!nvmetReadOnly) ...['create', 'update', 'delete'],
+                ])
+                  '$service.$m': <String, dynamic>{},
+              if (service == 'iscsi.extent')
+                'iscsi.extent.disk_choices': <String, dynamic>{},
               if (service == 'container' && !legacy)
                 'container.query': <String, dynamic>{},
               if (service == 'virt.instance' && legacy)
@@ -1497,15 +1575,32 @@ class FakeTrueNasServer {
                 'ro': false,
               },
             ];
-          case 'nvmet.subsys.query':
-            result = [
-              {
-                'id': 1,
-                'name': 'fast',
-                'subnqn': 'nqn.2011-06.com.truenas:uuid:fast',
-                'allow_any_host': false,
-              },
+          case 'iscsi.extent.disk_choices':
+            final used = [
+              for (final n in nvmet['namespace']!) n['device_path'],
             ];
+            result = {
+              if (!used.contains('zvol/tank/vm'))
+                'zvol/tank/vm': 'tank/vm (10 GiB)',
+            };
+          case _
+              when nvmetRejection != null &&
+                  method.startsWith('nvmet.') &&
+                  method.endsWith('.create'):
+            socket.add(
+              jsonEncode({
+                'jsonrpc': '2.0',
+                'id': message['id'],
+                'error': {
+                  'code': -32001,
+                  'message': 'Method call error',
+                  'data': {'reason': nvmetRejection},
+                },
+              }),
+            );
+            return;
+          case _ when method.startsWith('nvmet.'):
+            result = _nvmet(method, params);
           case 'user.query':
             final hideBuiltin = (params.first as List).length > 1;
             result = [

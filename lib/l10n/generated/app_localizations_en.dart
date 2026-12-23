@@ -3973,4 +3973,139 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonNo => 'No';
+
+  @override
+  String get nvmetAddSubsystem => 'Add subsystem';
+
+  @override
+  String get nvmetName => 'Name';
+
+  @override
+  String get nvmetRename => 'Rename';
+
+  @override
+  String get nvmetDeleteSubsystem => 'Delete subsystem';
+
+  @override
+  String nvmetDeleteTitle(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String get nvmetDeleteBody =>
+      'Connected computers lose its disks. The zvols and files themselves are kept.';
+
+  @override
+  String get nvmetDeleted => 'Subsystem deleted';
+
+  @override
+  String get nvmetNqn => 'NQN';
+
+  @override
+  String get nvmetStorage => 'Shared storage';
+
+  @override
+  String get nvmetAddStorage => 'Add zvol or file';
+
+  @override
+  String get nvmetNoStorage => 'Nothing is shared yet. Add a zvol or a file.';
+
+  @override
+  String get nvmetZvol => 'Zvol';
+
+  @override
+  String get nvmetFile => 'File';
+
+  @override
+  String get nvmetFileName => 'File name';
+
+  @override
+  String get nvmetFileNameInvalid => 'Enter a file name without /';
+
+  @override
+  String get nvmetFileSize => 'Size (GiB)';
+
+  @override
+  String get nvmetFileSizeHelp =>
+      'Leave empty to share a file that already exists.';
+
+  @override
+  String get nvmetNoZvols =>
+      'No unused zvol. Create one under Storage, or share a file.';
+
+  @override
+  String get nvmetRemove => 'Remove';
+
+  @override
+  String nvmetRemoveTitle(String name) {
+    return 'Remove $name?';
+  }
+
+  @override
+  String get nvmetRemoveStorageBody =>
+      'Connected computers lose this disk. The zvol or file itself is kept.';
+
+  @override
+  String get nvmetPorts => 'Ports';
+
+  @override
+  String get nvmetAddPort => 'Add port';
+
+  @override
+  String get nvmetNewPort => 'New port…';
+
+  @override
+  String get nvmetNoPorts => 'Not reachable on the network yet. Add a port.';
+
+  @override
+  String get nvmetPortAddress => 'IP address';
+
+  @override
+  String get nvmetPortAddressHelp =>
+      'This server\'s address. Only fixed ones are listed.';
+
+  @override
+  String get nvmetPortNumber => 'Port number';
+
+  @override
+  String nvmetPortCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ports',
+      one: '1 port',
+      zero: 'No ports',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nvmetRemovePortBody =>
+      'Computers can no longer reach this subsystem at this address. The port itself is kept.';
+
+  @override
+  String get nvmetAccess => 'Who can connect';
+
+  @override
+  String get nvmetAllowAny => 'Allow any host';
+
+  @override
+  String get nvmetAddHost => 'Add host';
+
+  @override
+  String get nvmetNewHost => 'New host…';
+
+  @override
+  String get nvmetHostNqn => 'Host NQN';
+
+  @override
+  String get nvmetHostNqnHelp => 'On the other computer: /etc/nvme/hostnqn';
+
+  @override
+  String get nvmetNoHosts =>
+      'No host is allowed, so nothing can connect. Add one, or allow any host.';
+
+  @override
+  String get nvmetRemoveHostBody =>
+      'This computer can no longer connect to this subsystem.';
 }

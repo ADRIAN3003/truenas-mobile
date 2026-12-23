@@ -87,6 +87,11 @@ owner's say-so.
   value). A screen that failed to load shows `LoadErrorView` (with Try again),
   and `AsyncBody` does that itself. Secondary (tonal, segment, chip) selection
   is the accent's soft tint, not the teal `secondary`.
+- A list row with controls beside its title and more than a line of detail
+  is a `DetailRow` (`ui.dart`), so the detail gets the full width. Pages cap
+  their content with `ReadableWidth` (`AsyncBody` does it). Home shows health
+  (alerts, pools) before live numbers; rarely needed facts go in its System
+  card. App and VM actions use `ActionGrid`.
 - A tab's list gets `ChromeInsets.pad`: the server screen adds the floating job
   card's height to the bottom inset, and each tab has its own
   `PrimaryScrollController` (tapping the open tab again scrolls to the top).

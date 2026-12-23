@@ -1057,5 +1057,14 @@
   "vmDeviceJsonInvalid": "Ez nem érvényes JSON.",
   "vmDeleteTitle": "Törlöd: {name}?",
   "vmDeleteBody": "A gép és az eszközlistája törlődik. A lemezei megmaradnak, hacsak nem kéred a megsemmisítésüket.",
-  "vmDeleteDisks": "A lemezei megsemmisítése is (az adatok törlődnek)"
+  "vmDeleteDisks": "A lemezei megsemmisítése is (az adatok törlődnek)",
+  "jobsActive": "Folyamatban",
+  "jobsFinished": "Befejezett",
+  "storageDiskCount": "{count, plural, =1{1 lemez} other{{count} lemez}}",
+  "storageHottest": "legmelegebb {temp} °C",
+  "storageTaskCount": "{count, plural, =1{1 feladat} other{{count} feladat}}",
+  "storageTasksFailed": "{count, plural, =1{1 feladat sikertelen} other{{count} feladat sikertelen}}",
+  "dashboardUptime": "{time} óta fut",
+  "commonYes": "Igen",
+  "commonNo": "Nem"
 }

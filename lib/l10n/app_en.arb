@@ -5249,5 +5249,19 @@
   "vmDeleteDisks": "Also destroy its disks (deletes their data)",
   "@vmDeleteDisks": {
     "description": "Virtual machine editor: Also destroy its disks (deletes their data)"
-  }
+  },
+  "jobsActive": "In progress",
+  "jobsFinished": "Finished",
+  "storageDiskCount": "{count, plural, =1{1 disk} other{{count} disks}}",
+  "@storageDiskCount": {"placeholders": {"count": {"type": "int"}}},
+  "storageHottest": "warmest {temp} °C",
+  "@storageHottest": {"placeholders": {"temp": {"type": "String"}}},
+  "storageTaskCount": "{count, plural, =1{1 task} other{{count} tasks}}",
+  "@storageTaskCount": {"placeholders": {"count": {"type": "int"}}},
+  "storageTasksFailed": "{count, plural, =1{1 task failed} other{{count} tasks failed}}",
+  "@storageTasksFailed": {"placeholders": {"count": {"type": "int"}}},
+  "dashboardUptime": "up {time}",
+  "@dashboardUptime": {"placeholders": {"time": {"type": "String"}}},
+  "commonYes": "Yes",
+  "commonNo": "No"
 }

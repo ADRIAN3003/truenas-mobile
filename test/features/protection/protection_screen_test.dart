@@ -87,8 +87,8 @@ void main() {
     expect(find.text('No route to host'), findsOneWidget);
     expect(find.text('Cloud sync'), findsOneWidget);
     expect(find.text('Running · 42%'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('TrueCloud backup'), 100);
-    expect(find.text('No tasks yet.'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('No tasks yet.'), 100);
+    expect(find.text('TrueCloud backup'), findsOneWidget);
     await disconnect(tester);
   });
 
@@ -104,6 +104,8 @@ void main() {
     await settle(tester);
     expect(server.calls.map((c) => c.$1), contains('replication.run'));
 
+    await tester.ensureVisible(menuOf('Photos to B2'));
+    await tester.pumpAndSettle();
     await tester.tap(menuOf('Photos to B2'));
     await tester.pumpAndSettle();
     expect(find.text('Run now'), findsNothing);

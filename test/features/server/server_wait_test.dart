@@ -117,7 +117,7 @@ void main() {
     });
     await settle(tester);
     expect(find.text('Waiting for Home to start…'), findsNothing);
-    expect(find.text('TrueNAS version'), findsOneWidget);
+    expect(find.text('Connected'), findsOneWidget);
     await close(tester);
   });
 
@@ -153,7 +153,7 @@ void main() {
       server = await FakeTrueNasServer.start(port: port);
     });
     await settle(tester, rounds: 6);
-    expect(find.text('TrueNAS version'), findsNothing);
+    expect(find.text('Connected'), findsNothing);
     await close(tester);
   });
 
@@ -171,7 +171,7 @@ void main() {
     // Still answering: that is not it being back.
     await settle(tester, rounds: 4);
     expect(find.text('Waiting for Home to shut down…'), findsOneWidget);
-    expect(find.text('TrueNAS version'), findsNothing);
+    expect(find.text('Connected'), findsNothing);
 
     await tester.runAsync(() => server.close());
     await settle(tester, rounds: 4);
@@ -181,7 +181,7 @@ void main() {
       server = await FakeTrueNasServer.start(port: port);
     });
     await settle(tester);
-    expect(find.text('TrueNAS version'), findsOneWidget);
+    expect(find.text('Connected'), findsOneWidget);
     await close(tester);
   });
 
@@ -211,7 +211,7 @@ void main() {
       server = await FakeTrueNasServer.start(port: port);
     });
     await settle(tester);
-    expect(find.text('TrueNAS version'), findsOneWidget);
+    expect(find.text('Connected'), findsOneWidget);
     await close(tester);
   });
 

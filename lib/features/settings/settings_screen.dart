@@ -47,249 +47,254 @@ class SettingsScreen extends ConsumerWidget {
     final notifier = ref.read(settingsProvider.notifier);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settingsTitle)),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
-        children: [
-          SectionHeader(l10n.settingsAppearance),
-          GroupedCard(
-            children: [
-              _ChoiceRow<ThemeChoice>(
-                icon: Icons.contrast_rounded,
-                color: AppPalette.tilePurple,
-                title: l10n.settingsTheme,
-                value: settings.theme,
-                options: [
-                  (ThemeChoice.system, l10n.settingsSystemDefault),
-                  (ThemeChoice.light, l10n.themeLight),
-                  (ThemeChoice.dark, l10n.themeDark),
-                ],
-                onChanged: (theme) =>
-                    notifier.update((s) => s.copyWith(theme: theme)),
-              ),
-              if (ref.watch(systemLanguagePageProvider))
-                const _SystemLanguageRow()
-              else
-                _ChoiceRow<String?>(
-                  icon: Icons.language_rounded,
-                  color: AppPalette.tileBlue,
-                  title: l10n.settingsLanguage,
-                  value: settings.language,
-                  options: [
-                    (null, l10n.settingsSystemDefault),
-                    // A language is always named in itself.
-                    ('en', 'English'),
-                    ('hu', 'Magyar'),
-                  ],
-                  onChanged: (code) =>
-                      notifier.update((s) => s.copyWith(language: () => code)),
-                ),
-            ],
-          ),
-          if (ref.watch(instancesProvider).value case final servers?
-              when servers.isNotEmpty) ...[
-            SectionHeader(l10n.settingsStartup),
+      body: ReadableWidth(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+          children: [
+            SectionHeader(l10n.settingsAppearance),
             GroupedCard(
               children: [
-                _ChoiceRow<String>(
-                  icon: Icons.dns_rounded,
-                  color: AppPalette.tileBlue,
-                  title: l10n.settingsDefaultServer,
-                  value:
-                      defaultServer(servers, settings.defaultServerId)?.id ??
-                      noDefaultServer,
+                _ChoiceRow<ThemeChoice>(
+                  icon: Icons.contrast_rounded,
+                  color: AppPalette.tilePurple,
+                  title: l10n.settingsTheme,
+                  value: settings.theme,
                   options: [
-                    (noDefaultServer, l10n.settingsDefaultServerNone),
-                    for (final server in servers) (server.id, server.name),
+                    (ThemeChoice.system, l10n.settingsSystemDefault),
+                    (ThemeChoice.light, l10n.themeLight),
+                    (ThemeChoice.dark, l10n.themeDark),
                   ],
-                  onChanged: (id) => notifier.update(
-                    (s) => s.copyWith(defaultServerId: () => id),
-                  ),
+                  onChanged: (theme) =>
+                      notifier.update((s) => s.copyWith(theme: theme)),
                 ),
+                if (ref.watch(systemLanguagePageProvider))
+                  const _SystemLanguageRow()
+                else
+                  _ChoiceRow<String?>(
+                    icon: Icons.language_rounded,
+                    color: AppPalette.tileBlue,
+                    title: l10n.settingsLanguage,
+                    value: settings.language,
+                    options: [
+                      (null, l10n.settingsSystemDefault),
+                      // A language is always named in itself.
+                      ('en', 'English'),
+                      ('hu', 'Magyar'),
+                    ],
+                    onChanged: (code) => notifier.update(
+                      (s) => s.copyWith(language: () => code),
+                    ),
+                  ),
               ],
             ),
-          ],
-          SectionHeader(l10n.settingsGeneral),
-          GroupedCard(
-            indent: 16,
-            children: [
-              AppSwitchTile(
-                title: Text(l10n.settingsHaptics),
-                subtitle: Text(l10n.settingsHapticsHint),
-                value: settings.haptics,
-                onChanged: (on) =>
-                    notifier.update((s) => s.copyWith(haptics: on)),
-              ),
-              AppSwitchTile(
-                title: Text(l10n.settingsConfirmLeave),
-                subtitle: Text(l10n.settingsConfirmLeaveHint),
-                value: settings.confirmLeave,
-                onChanged: (on) =>
-                    notifier.update((s) => s.copyWith(confirmLeave: on)),
-              ),
-            ],
-          ),
-          SectionHeader(l10n.settingsShell),
-          GroupedCard(
-            indent: 16,
-            children: [
-              ListTile(
-                title: Text(l10n.settingsShellFontSize),
-                subtitle: AppSlider(
-                  min: AppSettings.minShellFontSize,
-                  max: AppSettings.maxShellFontSize,
-                  divisions:
-                      (AppSettings.maxShellFontSize -
-                              AppSettings.minShellFontSize)
-                          .round(),
-                  value: settings.shellFontSize,
-                  label: settings.shellFontSize.round().toString(),
-                  onChanged: (size) =>
-                      notifier.update((s) => s.copyWith(shellFontSize: size)),
-                  onChangeEnd: (_) => Haptics.selection(),
-                ),
-                trailing: Text(
-                  settings.shellFontSize.round().toString(),
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-              ),
-              AppSwitchTile(
-                title: Text(l10n.settingsShellKeys),
-                subtitle: Text(l10n.settingsShellKeysHint),
-                value: settings.shellExtraKeys,
-                onChanged: (on) =>
-                    notifier.update((s) => s.copyWith(shellExtraKeys: on)),
-              ),
-            ],
-          ),
-          SectionHeader(l10n.settingsNotifications),
-          _NotificationsCard(
-            alertsSupported: ref
-                .watch(alertNotificationServiceProvider)
-                .isSupported,
-          ),
-          SectionHeader(l10n.settingsSecurity),
-          // Shown while the phone can ask, and also while the lock is on so
-          // it can always be turned off.
-          if (ref.watch(biometricAvailableProvider).value == true ||
-              settings.appLock) ...[
-            const _AppLockTile(),
-            const SizedBox(height: 12),
-          ],
-          GroupedCard(
-            children: [
-              NavRow(
-                icon: Icons.verified_user_rounded,
-                color: AppPalette.tileGreen,
-                title: l10n.settingsCertificates,
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute<void>(
-                    builder: (_) => const TrustedCertificatesScreen(),
+            if (ref.watch(instancesProvider).value case final servers?
+                when servers.isNotEmpty) ...[
+              SectionHeader(l10n.settingsStartup),
+              GroupedCard(
+                children: [
+                  _ChoiceRow<String>(
+                    icon: Icons.dns_rounded,
+                    color: AppPalette.tileBlue,
+                    title: l10n.settingsDefaultServer,
+                    value:
+                        defaultServer(servers, settings.defaultServerId)?.id ??
+                        noDefaultServer,
+                    options: [
+                      (noDefaultServer, l10n.settingsDefaultServerNone),
+                      for (final server in servers) (server.id, server.name),
+                    ],
+                    onChanged: (id) => notifier.update(
+                      (s) => s.copyWith(defaultServerId: () => id),
+                    ),
                   ),
-                ),
+                ],
               ),
             ],
-          ),
-          SectionHeader(l10n.settingsUpdates),
-          // The Google Play build is updated by Play: no update switch, no
-          // check, no installer. Its release notes still read GitHub, but only
-          // when the user opens them.
-          if (ref.watch(selfUpdateAllowedProvider)) ...[
+            SectionHeader(l10n.settingsGeneral),
             GroupedCard(
               indent: 16,
               children: [
                 AppSwitchTile(
-                  title: Text(l10n.settingsCheckUpdates),
-                  subtitle: Text(l10n.settingsCheckUpdatesHint),
-                  value: settings.checkForUpdates,
+                  title: Text(l10n.settingsHaptics),
+                  subtitle: Text(l10n.settingsHapticsHint),
+                  value: settings.haptics,
                   onChanged: (on) =>
-                      notifier.update((s) => s.copyWith(checkForUpdates: on)),
+                      notifier.update((s) => s.copyWith(haptics: on)),
+                ),
+                AppSwitchTile(
+                  title: Text(l10n.settingsConfirmLeave),
+                  subtitle: Text(l10n.settingsConfirmLeaveHint),
+                  value: settings.confirmLeave,
+                  onChanged: (on) =>
+                      notifier.update((s) => s.copyWith(confirmLeave: on)),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
-          ],
-          GroupedCard(
-            children: [
-              if (ref.watch(selfUpdateAllowedProvider))
+            SectionHeader(l10n.settingsShell),
+            GroupedCard(
+              indent: 16,
+              children: [
+                ListTile(
+                  title: Text(l10n.settingsShellFontSize),
+                  subtitle: AppSlider(
+                    min: AppSettings.minShellFontSize,
+                    max: AppSettings.maxShellFontSize,
+                    divisions:
+                        (AppSettings.maxShellFontSize -
+                                AppSettings.minShellFontSize)
+                            .round(),
+                    value: settings.shellFontSize,
+                    label: settings.shellFontSize.round().toString(),
+                    onChanged: (size) =>
+                        notifier.update((s) => s.copyWith(shellFontSize: size)),
+                    onChangeEnd: (_) => Haptics.selection(),
+                  ),
+                  trailing: Text(
+                    settings.shellFontSize.round().toString(),
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
+                AppSwitchTile(
+                  title: Text(l10n.settingsShellKeys),
+                  subtitle: Text(l10n.settingsShellKeysHint),
+                  value: settings.shellExtraKeys,
+                  onChanged: (on) =>
+                      notifier.update((s) => s.copyWith(shellExtraKeys: on)),
+                ),
+              ],
+            ),
+            SectionHeader(l10n.settingsNotifications),
+            _NotificationsCard(
+              alertsSupported: ref
+                  .watch(alertNotificationServiceProvider)
+                  .isSupported,
+            ),
+            SectionHeader(l10n.settingsSecurity),
+            // Shown while the phone can ask, and also while the lock is on so
+            // it can always be turned off.
+            if (ref.watch(biometricAvailableProvider).value == true ||
+                settings.appLock) ...[
+              const _AppLockTile(),
+              const SizedBox(height: 12),
+            ],
+            GroupedCard(
+              children: [
                 NavRow(
-                  icon: Icons.system_update_rounded,
-                  color: AppPalette.tileBlue,
-                  title: l10n.settingsCheckNow,
+                  icon: Icons.verified_user_rounded,
+                  color: AppPalette.tileGreen,
+                  title: l10n.settingsCertificates,
                   onTap: () => Navigator.push(
                     context,
                     MaterialPageRoute<void>(
-                      builder: (_) => const UpdateScreen(),
+                      builder: (_) => const TrustedCertificatesScreen(),
                     ),
                   ),
                 ),
-              NavRow(
-                icon: Icons.history_rounded,
-                color: AppPalette.tileSlate,
-                title: l10n.settingsReleaseNotes,
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute<void>(
-                    builder: (_) => const ReleaseNotesScreen(),
+              ],
+            ),
+            SectionHeader(l10n.settingsUpdates),
+            // The Google Play build is updated by Play: no update switch, no
+            // check, no installer. Its release notes still read GitHub, but only
+            // when the user opens them.
+            if (ref.watch(selfUpdateAllowedProvider)) ...[
+              GroupedCard(
+                indent: 16,
+                children: [
+                  AppSwitchTile(
+                    title: Text(l10n.settingsCheckUpdates),
+                    subtitle: Text(l10n.settingsCheckUpdatesHint),
+                    value: settings.checkForUpdates,
+                    onChanged: (on) =>
+                        notifier.update((s) => s.copyWith(checkForUpdates: on)),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+            ],
+            GroupedCard(
+              children: [
+                if (ref.watch(selfUpdateAllowedProvider))
+                  NavRow(
+                    icon: Icons.system_update_rounded,
+                    color: AppPalette.tileBlue,
+                    title: l10n.settingsCheckNow,
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute<void>(
+                        builder: (_) => const UpdateScreen(),
+                      ),
+                    ),
+                  ),
+                NavRow(
+                  icon: Icons.history_rounded,
+                  color: AppPalette.tileSlate,
+                  title: l10n.settingsReleaseNotes,
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (_) => const ReleaseNotesScreen(),
+                    ),
                   ),
                 ),
-              ),
-            ],
-          ),
-          SectionHeader(l10n.settingsAbout),
-          GroupedCard(
-            children: [
-              const _VersionRow(),
-              NavRow(
-                icon: Icons.fact_check_rounded,
-                color: AppPalette.tileOrange,
-                title: l10n.settingsErrorLog,
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (ref.watch(logEntriesProvider).value?.length
-                        case final count? when count > 0) ...[
-                      Text(
-                        '$count',
-                        style: TextStyle(color: AppPalette.of(context).muted),
-                      ),
-                      const SizedBox(width: 4),
+              ],
+            ),
+            SectionHeader(l10n.settingsAbout),
+            GroupedCard(
+              children: [
+                const _VersionRow(),
+                NavRow(
+                  icon: Icons.fact_check_rounded,
+                  color: AppPalette.tileOrange,
+                  title: l10n.settingsErrorLog,
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (ref.watch(logEntriesProvider).value?.length
+                          case final count? when count > 0) ...[
+                        Text(
+                          '$count',
+                          style: TextStyle(color: AppPalette.of(context).muted),
+                        ),
+                        const SizedBox(width: 4),
+                      ],
+                      const Chevron(),
                     ],
-                    const Chevron(),
-                  ],
+                  ),
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(builder: (_) => const LogScreen()),
+                  ),
                 ),
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute<void>(builder: (_) => const LogScreen()),
+                NavRow(
+                  icon: Icons.description_rounded,
+                  color: AppPalette.tileSlate,
+                  title: l10n.settingsLicences,
+                  onTap: () => showLicensePage(context: context),
                 ),
-              ),
-              NavRow(
-                icon: Icons.description_rounded,
-                color: AppPalette.tileSlate,
-                title: l10n.settingsLicences,
-                onTap: () => showLicensePage(context: context),
-              ),
-              NavRow(
-                icon: Icons.code_rounded,
-                color: AppPalette.tileTeal,
-                title: l10n.settingsSource,
-                trailing: const Icon(Icons.open_in_new_rounded, size: 18),
-                onTap: () =>
-                    launchUrl(_sourceUri, mode: LaunchMode.externalApplication),
-              ),
-              NavRow(
-                icon: Icons.privacy_tip_rounded,
-                color: AppPalette.tileBlue,
-                title: l10n.settingsPrivacyPolicy,
-                trailing: const Icon(Icons.open_in_new_rounded, size: 18),
-                onTap: () => launchUrl(
-                  _privacyUri,
-                  mode: LaunchMode.externalApplication,
+                NavRow(
+                  icon: Icons.code_rounded,
+                  color: AppPalette.tileTeal,
+                  title: l10n.settingsSource,
+                  trailing: const Icon(Icons.open_in_new_rounded, size: 18),
+                  onTap: () => launchUrl(
+                    _sourceUri,
+                    mode: LaunchMode.externalApplication,
+                  ),
                 ),
-              ),
-            ],
-          ),
-        ],
+                NavRow(
+                  icon: Icons.privacy_tip_rounded,
+                  color: AppPalette.tileBlue,
+                  title: l10n.settingsPrivacyPolicy,
+                  trailing: const Icon(Icons.open_in_new_rounded, size: 18),
+                  onTap: () => launchUrl(
+                    _privacyUri,
+                    mode: LaunchMode.externalApplication,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

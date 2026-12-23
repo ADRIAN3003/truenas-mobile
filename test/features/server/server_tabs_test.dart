@@ -97,11 +97,11 @@ void main() {
     expect(find.text('24%'), findsOneWidget);
     expect(find.text('41 °C'), findsOneWidget);
     expect(find.text('12.0 GiB of 32.0 GiB'), findsOneWidget);
+    // Health comes first: alerts and pools above the live numbers.
+    expect(find.text('1 critical'), findsOneWidget);
+    expect(find.text('tank'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('1.0 Mb/s'), 200);
     expect(find.text('In'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('tank'), 200);
-    expect(find.text('tank'), findsOneWidget);
-    expect(find.text('1 critical'), findsOneWidget);
     expect(
       server.subscriptions,
       containsAll(['reporting.realtime', 'alert.list']),

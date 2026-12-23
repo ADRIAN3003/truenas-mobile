@@ -555,6 +555,78 @@ List<Widget> groupedSection(
     GroupedCard(indent: indent, children: rows),
 ];
 
+/// A list row whose details get the full width under the title, so the
+/// controls beside the title never squeeze them.
+class DetailRow extends StatelessWidget {
+  const DetailRow({
+    super.key,
+    required this.leading,
+    required this.title,
+    required this.details,
+    this.trailing,
+    this.onTap,
+  });
+
+  final Widget leading;
+  final String title;
+  final List<Widget> details;
+  final Widget? trailing;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return InkWell(
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            // Only as tall as the icon, so the details sit under the title.
+            child: ListTile(
+              visualDensity: const VisualDensity(vertical: -4),
+              minVerticalPadding: 0,
+              leading: leading,
+              title: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis),
+              trailing: trailing,
+            ),
+          ),
+          if (details.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(72, 0, 16, 12),
+              child: DefaultTextStyle.merge(
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 4,
+                  children: details,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Keeps a page's content a readable width on a tablet or a phone on its side.
+class ReadableWidth extends StatelessWidget {
+  const ReadableWidth({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 760),
+      child: child,
+    ),
+  );
+}
+
 /// A glyph in [color] on a soft tint of it, for status-coloured rows.
 class SoftIcon extends StatelessWidget {
   const SoftIcon(this.icon, this.color, {super.key, this.semanticLabel});

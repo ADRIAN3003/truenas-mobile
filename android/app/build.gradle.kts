@@ -16,7 +16,8 @@ if (keystorePropertiesFile.exists()) {
 
 android {
     namespace = "hu.adrian.truenasmobile"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications 23 needs API 37, one above Flutter's default.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

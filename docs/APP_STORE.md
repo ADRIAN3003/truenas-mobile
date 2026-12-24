@@ -12,7 +12,7 @@ Same code and bundle id (`hu.adrian.truenasmobile`, the widget extension is
 
 ```sh
 flutter build ipa --release --dart-define=APP_STORE=true \
-  --build-name=0.2.3 --build-number=<higher than any build uploaded before>
+  --build-name=0.3.0 --build-number=<higher than any build uploaded before>
 ```
 
 `APP_STORE=true` (`lib/core/distribution.dart`, `appStoreBuild`) switches off

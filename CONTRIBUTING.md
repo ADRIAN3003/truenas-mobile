@@ -73,8 +73,54 @@ reading before a larger change. The main points:
 
 ## Translations
 
-To add a language or fix a translation, follow the steps in the
-[README](README.md#translations).
+The app ships in English (the base) and Hungarian. All UI text lives in the ARB
+files under [`lib/l10n/`](lib/l10n/), with `app_en.arb` as the template. To add
+a language:
+
+1. Copy `lib/l10n/app_en.arb` to `app_<locale>.arb` (for example `app_de.arb`),
+   set `"@@locale"` and translate the values.
+2. Add the locale to `CFBundleLocalizations` in `ios/Runner/Info.plist` and to
+   `android/app/src/main/res/xml/locales_config.xml`, so the phone's per-app
+   language page knows about it.
+3. Run `flutter gen-l10n`.
+
+## Screenshots and store graphics
+
+The screenshots are rendered from the test suite's fake server:
+
+```sh
+SCREENSHOTS=1 flutter test test/screenshots --update-goldens
+```
+
+This writes [`docs/screenshots/`](docs/screenshots/), including the
+`overview.png` shown in the README, and the Google Play phone screenshots in
+[`docs/play-store/`](docs/play-store/). The Play icon and feature graphic come
+from:
+
+```sh
+python3 tools/make-play-graphics.py --icon path/to/app-icon-1024.png
+```
+
+## Releases
+
+Bump `version:` in `pubspec.yaml`, then push a tag such as `v0.3.0`. The release
+workflow builds the APKs, the Google Play bundle and an unsigned IPA and
+attaches them to a GitHub Release. See [docs/GOOGLE_PLAY.md](docs/GOOGLE_PLAY.md)
+and [docs/APP_STORE.md](docs/APP_STORE.md) for the stores.
+
+Android releases are signed with these repository secrets:
+
+| Secret | Value |
+|---|---|
+| `ANDROID_KEYSTORE_BASE64` | `base64 < upload-keystore.jks \| tr -d '\n'` |
+| `ANDROID_KEY_ALIAS` | key alias |
+| `ANDROID_KEY_PASSWORD` | key password |
+| `ANDROID_STORE_PASSWORD` | keystore password |
+
+[`tools/make-android-keystore.sh`](tools/make-android-keystore.sh) makes the key
+and prints the four values. Keep the key file safe. Without the secrets every
+build gets a new debug key, and Android will not install one release over
+another; users then have to uninstall first, which removes their saved servers.
 
 ## AI-assisted contributions
 

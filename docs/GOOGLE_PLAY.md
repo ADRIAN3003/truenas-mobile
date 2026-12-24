@@ -86,7 +86,8 @@ Play now requires Play App Signing for new apps. Two keys are involved:
   download with, and
 - the **upload key**, which you keep and use to sign the `.aab` you upload.
 
-Use the existing release key (the `ANDROID_*` secrets, see the README) as the
+Use the existing release key (the `ANDROID_*` secrets, see
+[CONTRIBUTING.md](../CONTRIBUTING.md#releases)) as the
 **upload key** and let Google generate the app signing key. If the upload key
 is ever lost or leaked, you can ask Play to reset it; the app signing key
 cannot be replaced, so it is better that it is not the one on your computer.
@@ -96,10 +97,10 @@ on GitHub, so a phone can not switch between the two without uninstalling
 
 ## Making and uploading a bundle
 
-1. Make sure the four `ANDROID_*` signing secrets are set (README, Releases).
+1. Make sure the four `ANDROID_*` signing secrets are set (CONTRIBUTING.md, Releases).
 2. Bump `version:` in `pubspec.yaml` if you want a new version name (the build
    number is the workflow's run number, which only goes up, as Play needs).
-3. Create a release with a tag such as `v0.2.3` (GitHub Releases > Draft a new
+3. Create a release with a tag such as `v0.3.0` (GitHub Releases > Draft a new
    release > choose a new tag on `main`), or run the *Release* workflow from the
    Actions tab with an existing tag. It builds the GitHub APKs, the iOS IPA
    and `truenas-mobile-<tag>-play.aab`, and attaches them to the release.

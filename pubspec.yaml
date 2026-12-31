@@ -53,7 +53,7 @@ dependencies:
   liquid_glass_widgets: ">=1.16.1 <1.17.0" # 1.17 makes the iOS 27 look the default
   package_info_plus: ^10.2.2
   local_auth: ^3.0.2
-  workmanager: ^0.10.10
+  workmanager: ^0.10.11
   flutter_local_notifications: ^23.2.0
   home_widget: ^0.10.0
   share_plus: ^13.3.1

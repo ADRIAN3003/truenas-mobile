@@ -57,7 +57,7 @@ dependencies:
   flutter_local_notifications: ^23.2.0
   home_widget: ^0.10.0
   share_plus: ^13.3.1
-  path_provider: ^2.1.6
+  path_provider: ^2.1.7
   in_app_review: ^2.0.12
 dev_dependencies:
   flutter_test:
